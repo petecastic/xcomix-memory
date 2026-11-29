@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161210">
+<title>Crew Pets · X-COMIX Arcade</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Adopt Dkorn, the antlered moose-hybrid. Feed, play, and nap. Free to play in the X-COMIX arcade.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Crew Pets · X-COMIX Arcade">
+<meta name="twitter:description" content="Adopt Dkorn. Feed, play, and nap. He never runs off. Free to play.">
+<meta name="twitter:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/crew-pets.jpg">
+<meta property="og:title" content="Crew Pets · X-COMIX Arcade">
+<meta property="og:description" content="Adopt Dkorn, the antlered moose-hybrid. Feed, play, and nap. Free to play.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://petecastic.github.io/xcomix-memory/crew-pets/">
+<meta property="og:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/crew-pets.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<style>
+:root{
+  --bg:#161210;--panel:#2a221b;--panel2:#3a2f26;--ink:#f4eadc;--muted:#b9a894;
+  --gold:#f0c94d;--vis:#c8e04a;--orange:#ef7a32;--glitch:#b56bff;--good:#7dce6a;
+  --bad:#e07a4a;--line:#4a3d32;--dk:#4a2f1c;--muz:#e2c9a0;--ant:#6b4423;
+  --safe:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:ui-rounded,"Segoe UI",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.back{position:fixed;left:10px;top:10px;z-index:30;font-size:12px;color:#ffd400;text-decoration:none;font-weight:700;letter-spacing:.04em}
+#app{max-width:430px;margin:0 auto;min-height:100dvh;min-height:100vh;
+  display:flex;flex-direction:column;padding:calc(32px + env(safe-area-inset-top,0px)) 14px calc(14px + var(--safe));
+  position:relative;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.brand{display:flex;flex-direction:column}
+.brand h1{font-size:1.15rem;letter-spacing:.14em;margin:0;font-weight:800}
+.brand small{color:var(--muted);font-size:.7rem;letter-spacing:.04em}
+.hud{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;
+  padding:5px 10px;font-size:.75rem;font-weight:700}
+.chip.gold{background:#3a3018;border-color:#7a6320;color:var(--gold)}
+.chip.warn{background:#3a2418;border-color:#7a4020;color:#f0a36a}
+.btn{border:0;border-radius:14px;background:var(--panel2);padding:12px 14px;font-weight:700;
+  touch-action:manipulation}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;transform:none;cursor:default}
+.btn.primary{background:var(--gold);color:#2a1e08}
+.btn.vis{background:var(--vis);color:#1a2408}
+.btn.orange{background:var(--orange);color:#2a1208}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.wide{width:100%}
+.row{display:flex;gap:8px}
+.row>.btn{flex:1}
+.scene-wrap{position:relative;background:linear-gradient(180deg,#2c221c 0%,#1c1612 70%,#14100c 100%);
+  border:1px solid var(--line);border-radius:20px;overflow:hidden;aspect-ratio:4/5;max-height:52dvh}
+.scene-wrap svg{width:100%;height:100%;display:block}
+.badge{position:absolute;top:10px;left:10px;z-index:2;display:flex;flex-direction:column;gap:6px}
+.badge .tag{background:#0008;backdrop-filter:blur(6px);border-radius:999px;padding:4px 10px;
+  font-size:.7rem;font-weight:800;letter-spacing:.04em}
+.badge .tag.stage{color:var(--gold)}
+.clockin{position:absolute;top:10px;right:10px;z-index:2}
+.clockin .btn{padding:7px 12px;font-size:.75rem}
+.meters{display:flex;flex-direction:column;gap:7px;margin:10px 0 8px}
+.meter{display:grid;grid-template-columns:58px 1fr 32px;gap:8px;align-items:center;font-size:.75rem;font-weight:700}
+.meter .track{height:13px;background:#1a1512;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.meter .fill{height:100%;width:0;border-radius:99px;background:var(--good);transition:width .35s,background .3s}
+.meter.low .fill{background:var(--bad)}
+.meter.mid .fill{background:var(--gold)}
+.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.actions .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px}
+.actions .btn span{font-size:.65rem;font-weight:600;color:var(--muted)}
+.more{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.more .btn{font-size:.78rem;padding:10px 8px}
+.bear-row{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:8px 10px}
+.bear-row svg{width:52px;height:52px;flex:0 0 auto}
+.bear-row .txt{flex:1;font-size:.78rem}
+.bear-row .txt b{display:block;font-size:.85rem}
+.bear-row.locked .txt{color:var(--muted)}
+.msg{min-height:2.2em;text-align:center;color:var(--muted);font-size:.82rem;margin:6px 0 2px}
+.sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.open{display:flex}
+.sheet .card{background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;
+  width:100%;max-width:430px;padding:16px 16px calc(16px + var(--safe));max-height:86dvh;overflow:auto}
+.sheet h2{margin:0 0 8px;font-size:1.05rem}
+.sheet p{margin:0 0 10px;color:var(--muted);font-size:.85rem}
+.shop-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.shop-item .meta{flex:1}
+.shop-item b{display:block}
+.shop-item small{color:var(--muted)}
+#toast{position:fixed;left:50%;top:28%;bottom:auto;transform:translate(-50%,12px);
+  background:#0e0c0aee;border:1px solid var(--gold);color:var(--ink);padding:10px 14px;border-radius:12px;
+  font-size:.82rem;font-weight:650;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  z-index:40;max-width:90%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#intro{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 20%,#3a2a20,var(--bg));
+  z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#intro h1{letter-spacing:.18em;margin:0 0 6px}
+#intro .lead{color:var(--muted);margin:0 0 16px}
+#intro .hero{width:220px;height:240px;margin-bottom:8px}
+#toss{position:fixed;inset:0;background:#120e0c;display:none;flex-direction:column;z-index:50;
+  max-width:430px;margin:0 auto}
+#toss.open{display:flex}
+#toss .hud2{display:flex;justify-content:space-between;padding:12px 14px;font-weight:800}
+#toss-stage{flex:1;position:relative;overflow:hidden}
+#toss-stage svg{width:100%;height:100%}
+#toss .hint{text-align:center;padding:0 12px 8px;color:var(--muted);font-size:.8rem}
+#toss .tap{margin:0 14px calc(14px + var(--safe));padding:16px;font-size:1.1rem}
+.ring{position:absolute;width:54px;height:54px;border:7px solid #f0c94d;border-radius:50%;
+  box-shadow:0 0 0 3px #2a1e08,0 6px 16px #0008;pointer-events:none;transform:translate(-50%,-50%)}
+.ring.hit{border-color:var(--vis)}
+.ring.miss{border-color:var(--bad);opacity:.5}
+#share-preview{width:100%;border-radius:12px;background:#000;display:block;margin:8px 0}
+.draft{background:#1a1512;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:.8rem;
+  white-space:pre-wrap;margin:8px 0}
+.glitch-banner{position:absolute;left:10px;right:10px;bottom:10px;z-index:3;background:#2a1038ee;
+  border:1px solid var(--glitch);color:#e9d4ff;border-radius:12px;padding:8px 10px;font-size:.78rem;
+  font-weight:700;text-align:center;display:none}
+.scene-wrap.is-glitch .glitch-banner{display:block}
+/* Dkorn rig */
+.face{display:none}
+.mood-ok .face-ok,.mood-happy .face-happy,.mood-sad .face-sad,.mood-sleep .face-sleep,.mood-grumpy .face-grumpy{display:inline}
+.gear-vest,.gear-hat,.gear-knit,.gear-pretzel,.gear-booties,.gear-toy,.bear-visit{display:none}
+.stage-crew .gear-vest,.stage-foreman .gear-vest,.stage-foreman .gear-hat{display:inline}
+.has-knit:not(.stage-foreman) .gear-knit{display:inline}
+.has-pretzel .gear-pretzel,.has-booties .gear-booties,.has-toy .gear-toy{display:inline}
+.has-bear .bear-visit{display:inline}
+.has-bear .bear-wait{display:none}
+.dkorn{transform-origin:150px 230px;animation:breathe 3.2s ease-in-out infinite}
+.mood-happy .dkorn{animation:bounce 1.1s ease-in-out infinite}
+.mood-sleep .dkorn,.mood-grumpy .dkorn{animation:none;transform:rotate(-78deg) translate(-8px,28px)}
+.zzz{display:none;font:700 16px ui-rounded,system-ui;fill:#f4eadc;opacity:.85}
+.mood-sleep .zzz,.mood-grumpy .zzz{display:inline;animation:floatz 2s ease-in-out infinite}
+.is-glitch .bowl-food{animation:scramble .18s steps(2) infinite}
+.is-glitch .bowl{filter:url(#glitchfilt);cursor:pointer}
+.act-feed .mouth-eat,.act-play .dkorn{ }
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}70%{transform:translateY(-3px)}}
+@keyframes floatz{0%,100%{transform:translate(0,0);opacity:.5}50%{transform:translate(6px,-10px);opacity:1}}
+@keyframes scramble{0%{transform:translate(0,0)}50%{transform:translate(3px,-2px)}100%{transform:translate(-2px,2px)}}
+@keyframes chew{0%,100%{transform:scale(1)}50%{transform:scale(.96,1.04)}}
+.act-feed .dkorn{animation:chew .28s linear 6}
+.act-play .dkorn{animation:bounce .45s ease-in-out 3}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="back" href="../">← Arcade</a>
+<div id="app">
+  <div id="intro">
+    <svg class="hero" viewBox="0 0 280 320" aria-hidden="true"></svg>
+    <h1>CREW PETS</h1>
+    <p class="lead">A virtual pet from the X-Comix arcade.<br>Dkorn is ready to clock in.</p>
+    <button class="btn primary wide" id="btn-meet" type="button">Meet Dkorn</button>
+  </div>
+
+  <header>
+    <div class="brand">
+      <h1>CREW PETS</h1>
+      <small>X-Comix arcade</small>
+    </div>
+    <div class="hud">
+      <div class="chip gold" id="tok" title="In-arcade tokens">$DKORN 7</div>
+      <div class="chip" id="streak-chip">Day 1</div>
+    </div>
+  </header>
+
+  <div class="scene-wrap" id="scene-wrap">
+    <div class="badge">
+      <div class="tag stage" id="stage-tag">Pup</div>
+      <div class="tag" id="mood-tag">Content</div>
+    </div>
+    <div class="clockin" id="clockin-wrap" hidden>
+      <button class="btn vis" id="btn-clock" type="button">Clock in</button>
+    </div>
+    <div class="glitch-banner" id="glitch-banner">The Overmind scrambled the bowl. Tap the bowl to fix it.</div>
+    <svg id="scene" viewBox="0 0 280 320" role="img" aria-label="Dkorn in the yard">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3d2c22"/><stop offset="1" stop-color="#1a1410"/>
+        </linearGradient>
+        <filter id="glitchfilt">
+          <feOffset in="SourceGraphic" dx="2" dy="0" result="r"/>
+          <feColorMatrix in="r" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rr"/>
+          <feOffset in="SourceGraphic" dx="-2" dy="1" result="b"/>
+          <feColorMatrix in="b" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bb"/>
+          <feBlend in="rr" in2="SourceGraphic" mode="lighten"/>
+          <feBlend in="bb" mode="screen"/>
+        </filter>
+      </defs>
+      <rect width="280" height="320" fill="url(#sky)"/>
+      <rect x="18" y="22" width="70" height="54" rx="6" fill="#1c2830" stroke="#5a4a38" stroke-width="3"/>
+      <rect x="22" y="26" width="28" height="21" fill="#6f8ea3"/>
+      <rect x="54" y="26" width="28" height="21" fill="#5e7e94"/>
+      <rect x="22" y="50" width="28" height="21" fill="#4e6e84"/>
+      <rect x="54" y="50" width="28" height="21" fill="#7a99ad"/>
+      <path d="M0 250 H280 V320 H0 Z" fill="#2a211a"/>
+      <path d="M0 250 H280" stroke="#4a3d32" stroke-width="3"/>
+      <ellipse cx="142" cy="288" rx="54" ry="11" fill="#0006"/>
+
+      <!-- toy ring on the ground -->
+      <g class="gear-toy">
+        <ellipse cx="222" cy="276" rx="16" ry="6" fill="#0004"/>
+        <circle cx="222" cy="268" r="13" fill="none" stroke="#f0c94d" stroke-width="5"/>
+      </g>
+
+      <!-- Bear visit (unlocked) -->
+      <g class="bear-visit" transform="translate(12,214)">
+        <ellipse cx="28" cy="62" rx="20" ry="6" fill="#0004"/>
+        <ellipse cx="28" cy="44" rx="20" ry="16" fill="#3a2418"/>
+        <ellipse cx="28" cy="28" rx="16" ry="14" fill="#3a2418"/>
+        <ellipse cx="18" cy="16" rx="7" ry="8" fill="#3a2418"/>
+        <ellipse cx="38" cy="16" rx="7" ry="8" fill="#3a2418"/>
+        <ellipse cx="18" cy="16" rx="3.5" ry="4" fill="#5a3a28"/>
+        <ellipse cx="38" cy="16" rx="3.5" ry="4" fill="#5a3a28"/>
+        <ellipse cx="28" cy="48" rx="10" ry="8" fill="#efe7dc"/>
+        <ellipse cx="16" cy="58" rx="6" ry="4" fill="#efe7dc"/>
+        <ellipse cx="40" cy="58" rx="6" ry="4" fill="#efe7dc"/>
+        <path d="M44 46 C62 40 64 58 50 62" fill="#3a2418"/>
+        <path d="M50 62 C56 64 60 60 58 56" fill="#efe7dc"/>
+        <circle cx="22" cy="26" r="2.1" fill="#1a0f0a"/>
+        <circle cx="32" cy="26" r="2.1" fill="#1a0f0a"/>
+        <ellipse cx="28" cy="32" rx="3.2" ry="2.2" fill="#1a0f0a"/>
+        <path d="M14 40 h28 v10 c0 4-4 6-8 6 h-12 c-4 0-8-2-8-6z" fill="#ef7a32"/>
+        <rect x="24" y="38" width="8" height="7" rx="2" fill="#c85e20"/>
+      </g>
+
+      <!-- Dkorn -->
+      <g class="dkorn" id="dkorn">
+        <!-- antlers (palmate) behind hat -->
+        <path fill="#6b4423" d="M118 108 C104 94 82 84 64 66 C52 52 56 40 72 44 C62 28 76 18 90 30 C92 14 114 16 112 36 C126 24 136 40 126 52 C140 62 136 90 118 108Z"/>
+        <path fill="#5a381c" d="M118 108 C108 96 90 88 78 74 C70 64 76 56 86 60 C80 48 90 40 98 50 C100 38 114 42 110 54 C120 50 124 66 116 74 C124 86 124 100 118 108Z" opacity=".35"/>
+        <path fill="#6b4423" d="M162 108 C176 94 198 84 216 66 C228 52 224 40 208 44 C218 28 204 18 190 30 C188 14 166 16 168 36 C154 24 144 40 154 52 C140 62 144 90 162 108Z"/>
+        <path fill="#5a381c" d="M162 108 C172 96 190 88 202 74 C210 64 204 56 194 60 C200 48 190 40 182 50 C180 38 166 42 170 54 C160 50 156 66 164 74 C156 86 156 100 162 108Z" opacity=".35"/>
+
+        <!-- body -->
+        <ellipse cx="140" cy="214" rx="50" ry="54" fill="#4a2f1c"/>
+        <path fill="#3d2618" d="M96 200 C88 214 96 236 112 244 L104 210Z"/>
+        <path fill="#3d2618" d="M184 200 C192 214 184 236 168 244 L176 210Z"/>
+        <!-- shaggy chest tuft -->
+        <path fill="#5a3a24" d="M140 200 c-10 8-12 28 0 36 c12-8 10-28 0-36z"/>
+
+        <!-- vest -->
+        <g class="gear-vest">
+          <path d="M112 186 L168 186 L174 236 L106 236 Z" fill="#c8e04a"/>
+          <path d="M140 186 V236" stroke="#2a3a10" stroke-width="2"/>
+          <path d="M118 186 L112 200 L118 236" fill="none" stroke="#2a3a10" stroke-width="2"/>
+          <path d="M162 186 L168 200 L162 236" fill="none" stroke="#2a3a10" stroke-width="2"/>
+          <rect x="146" y="206" width="16" height="12" rx="2" fill="#2a3a10" opacity=".35"/>
+        </g>
+
+        <!-- legs -->
+        <rect x="116" y="244" width="16" height="38" rx="8" fill="#4a2f1c"/>
+        <rect x="148" y="244" width="16" height="38" rx="8" fill="#4a2f1c"/>
+        <ellipse cx="124" cy="284" rx="11" ry="6" fill="#2e1c12"/>
+        <ellipse cx="156" cy="284" rx="11" ry="6" fill="#2e1c12"/>
+        <g class="gear-booties">
+          <ellipse cx="124" cy="282" rx="13" ry="8" fill="#8a4a22"/>
+          <ellipse cx="156" cy="282" rx="13" ry="8" fill="#8a4a22"/>
+          <path d="M112 278 h24" stroke="#f0c94d" stroke-width="2"/>
+          <path d="M144 278 h24" stroke="#f0c94d" stroke-width="2"/>
+        </g>
+
+        <!-- arm + pretzel -->
+        <g class="gear-pretzel">
+          <path d="M188 210 C208 200 214 220 198 228" fill="#4a2f1c" stroke="#3d2618" stroke-width="2"/>
+          <path d="M206 214 C214 206 224 214 218 222 C226 220 230 232 220 234 C212 240 204 230 206 222 C198 226 198 214 206 214Z" fill="#c47a3a" stroke="#8a5020" stroke-width="1.2"/>
+          <circle cx="212" cy="220" r="1.1" fill="#efe7dc"/>
+          <circle cx="220" cy="226" r="1.1" fill="#efe7dc"/>
+        </g>
+
+        <!-- head -->
+        <ellipse cx="140" cy="132" rx="46" ry="40" fill="#4a2f1c"/>
+        <!-- ears -->
+        <ellipse cx="98" cy="128" rx="10" ry="16" fill="#4a2f1c"/>
+        <ellipse cx="182" cy="128" rx="10" ry="16" fill="#4a2f1c"/>
+        <ellipse cx="98" cy="130" rx="5" ry="9" fill="#c49a7a"/>
+        <ellipse cx="182" cy="130" rx="5" ry="9" fill="#c49a7a"/>
+        <!-- muzzle -->
+        <ellipse cx="140" cy="156" rx="28" ry="22" fill="#e2c9a0"/>
+        <ellipse cx="140" cy="168" rx="13" ry="9" fill="#2a1810"/>
+        <ellipse cx="135" cy="167" rx="3" ry="2.2" fill="#1a0f0a"/>
+        <ellipse cx="145" cy="167" rx="3" ry="2.2" fill="#1a0f0a"/>
+
+        <!-- knit cap (under antlers visually, before Foreman hat) -->
+        <g class="gear-knit">
+          <path d="M100 118 C104 88 176 88 180 118 Z" fill="#c44a2a"/>
+          <path d="M100 116 H180" stroke="#8a3018" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="140" cy="86" r="7" fill="#efe7dc"/>
+        </g>
+
+        <!-- hard hat (Foreman) -->
+        <g class="gear-hat">
+          <ellipse cx="140" cy="108" rx="50" ry="12" fill="#d4b03a"/>
+          <path d="M98 108 C100 78 180 78 182 108 Z" fill="#f0c94d"/>
+          <path d="M98 108 H182" stroke="#c8a028" stroke-width="3"/>
+          <path d="M116 96 C118 88 122 88 124 98" fill="none" stroke="#4a2f1c" stroke-width="3"/>
+          <path d="M156 96 C158 88 162 88 164 98" fill="none" stroke="#4a2f1c" stroke-width="3"/>
+        </g>
+
+        <!-- faces -->
+        <g class="face face-ok">
+          <circle cx="122" cy="128" r="5.5" fill="#1a0f0a"/>
+          <circle cx="158" cy="128" r="5.5" fill="#1a0f0a"/>
+          <circle cx="124" cy="126.5" r="1.6" fill="#f4eadc"/>
+          <circle cx="160" cy="126.5" r="1.6" fill="#f4eadc"/>
+          <path d="M132 178 Q140 184 148 178" fill="none" stroke="#2a1810" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+        <g class="face face-happy">
+          <path d="M114 128 Q122 122 130 128" fill="none" stroke="#1a0f0a" stroke-width="3" stroke-linecap="round"/>
+          <path d="M150 128 Q158 122 166 128" fill="none" stroke="#1a0f0a" stroke-width="3" stroke-linecap="round"/>
+          <path d="M130 176 Q140 188 150 176" fill="none" stroke="#2a1810" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+        <g class="face face-sad">
+          <circle cx="122" cy="130" r="6" fill="#1a0f0a"/>
+          <circle cx="158" cy="130" r="6" fill="#1a0f0a"/>
+          <circle cx="124" cy="128.5" r="1.6" fill="#f4eadc"/>
+          <path d="M126 138 L120 144" stroke="#7a9ab0" stroke-width="2" stroke-linecap="round"/>
+          <path d="M132 180 Q140 176 148 180" fill="none" stroke="#2a1810" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+        <g class="face face-sleep">
+          <path d="M114 128 H130" stroke="#1a0f0a" stroke-width="3" stroke-linecap="round"/>
+          <path d="M150 128 H166" stroke="#1a0f0a" stroke-width="3" stroke-linecap="round"/>
+          <path d="M134 178 Q140 182 146 178" fill="none" stroke="#2a1810" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <g class="face face-grumpy">
+          <path d="M114 124 L130 130" stroke="#1a0f0a" stroke-width="3" stroke-linecap="round"/>
+          <path d="M166 124 L150 130" stroke="#1a0f0a" stroke-width="3" stroke-linecap="round"/>
+          <path d="M132 182 Q140 176 148 182" fill="none" stroke="#2a1810" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+
+        <g class="zzz">
+          <text x="200" y="90">z</text>
+          <text x="214" y="74" font-size="20">z</text>
+          <text x="230" y="54" font-size="24">z</text>
+        </g>
+      </g>
+
+      <!-- bowl -->
+      <g id="bowl" class="bowl" transform="translate(200,250)">
+        <ellipse cx="24" cy="28" rx="28" ry="8" fill="#0004"/>
+        <ellipse cx="24" cy="18" rx="26" ry="12" fill="#6a5340"/>
+        <ellipse cx="24" cy="14" rx="22" ry="8" fill="#3a2c22"/>
+        <g class="bowl-food">
+          <ellipse cx="24" cy="14" rx="16" ry="5" fill="#c47a3a"/>
+          <circle cx="16" cy="14" r="3" fill="#8a5020"/>
+          <circle cx="28" cy="13" r="3" fill="#d4a06a"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <p class="msg" id="msg">Dkorn is ready whenever you are.</p>
+
+  <div class="meters">
+    <div class="meter" id="m-belly"><span>Belly</span><div class="track"><div class="fill"></div></div><span class="v"></span></div>
+    <div class="meter" id="m-fun"><span>Fun</span><div class="track"><div class="fill"></div></div><span class="v"></span></div>
+    <div class="meter" id="m-energy"><span>Energy</span><div class="track"><div class="fill"></div></div><span class="v"></span></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="btn-feed" type="button">Feed<span>fill a bowl</span></button>
+    <button class="btn" id="btn-play" type="button">Play<span>wiggle time</span></button>
+    <button class="btn" id="btn-nap" type="button">Nap<span>catch zzz</span></button>
+  </div>
+  <div class="more">
+    <button class="btn orange" id="btn-toss" type="button">Ring toss</button>
+    <button class="btn" id="btn-shop" type="button">Shop</button>
+    <button class="btn" id="btn-share" type="button">Share card</button>
+  </div>
+
+  <div class="bear-row locked" id="bear-row">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <g class="bear-wait">
+        <ellipse cx="32" cy="40" rx="16" ry="14" fill="#161210"/>
+        <ellipse cx="32" cy="24" rx="13" ry="12" fill="#161210"/>
+        <ellipse cx="22" cy="14" rx="6" ry="7" fill="#161210"/>
+        <ellipse cx="42" cy="14" rx="6" ry="7" fill="#161210"/>
+        <circle cx="32" cy="28" r="10" fill="#2a221b"/>
+        <rect x="26" y="26" width="12" height="10" rx="2" fill="#f0c94d"/>
+        <path d="M28 31 h8 M32 27 v8" stroke="#161210" stroke-width="2"/>
+      </g>
+      <g class="bear-visit" transform="translate(4,6) scale(.9)">
+        <ellipse cx="28" cy="40" rx="16" ry="12" fill="#3a2418"/>
+        <ellipse cx="28" cy="24" rx="13" ry="12" fill="#3a2418"/>
+        <ellipse cx="18" cy="14" rx="6" ry="7" fill="#3a2418"/>
+        <ellipse cx="38" cy="14" rx="6" ry="7" fill="#3a2418"/>
+        <ellipse cx="28" cy="42" rx="8" ry="6" fill="#efe7dc"/>
+        <circle cx="23" cy="22" r="2" fill="#1a0f0a"/>
+        <circle cx="33" cy="22" r="2" fill="#1a0f0a"/>
+        <path d="M16 36 h24 v8 c0 3-4 5-7 5 h-10 c-3 0-7-2-7-5z" fill="#ef7a32"/>
+      </g>
+    </svg>
+    <div class="txt" id="bear-txt"><b>Bear is on his way</b>A 7-day streak unlocks a visit.</div>
+  </div>
+
+</div>
+
+<div class="sheet" id="sheet-shop">
+  <div class="card">
+    <h2>In-arcade shop</h2>
+    <p>Spend $DKORN you earned by playing. Tokens stay in the arcade — no cash-out, no buying more.</p>
+    <div id="shop-list"></div>
+    <button class="btn wide ghost" data-close="sheet-shop" type="button">Close</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet-share">
+  <div class="card">
+    <h2>Pet Card</h2>
+    <p>Download the card or copy the draft. This prototype does not open any other site.</p>
+    <canvas id="share-canvas" width="540" height="675" hidden></canvas>
+    <img id="share-preview" alt="Pet Card preview">
+    <div class="draft" id="share-draft"></div>
+    <div class="row">
+      <button class="btn vis" id="btn-copy" type="button">Copy text</button>
+      <button class="btn primary" id="btn-dl" type="button">Download PNG</button>
+    </div>
+    <button class="btn wide ghost" data-close="sheet-share" type="button" style="margin-top:8px">Close</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet-note">
+  <div class="card">
+    <h2 id="note-title">Note</h2>
+    <p id="note-body"></p>
+    <button class="btn wide primary" data-close="sheet-note" type="button">Got it</button>
+  </div>
+</div>
+
+<div id="toss">
+  <div class="hud2"><span id="toss-score">0 / 7</span><span id="toss-time">0s</span></div>
+  <div id="toss-stage">
+    <svg viewBox="0 0 280 320" aria-hidden="true">
+      <rect width="280" height="320" fill="#1a1410"/>
+      <path d="M0 250 H280 V320 H0 Z" fill="#2a211a"/>
+      <g transform="translate(-20,10) scale(1.05)">
+        <path fill="#6b4423" d="M118 108 C104 94 82 84 64 66 C52 52 56 40 72 44 C62 28 76 18 90 30 C92 14 114 16 112 36 C126 24 136 40 126 52 C140 62 136 90 118 108Z"/>
+        <path fill="#6b4423" d="M162 108 C176 94 198 84 216 66 C228 52 224 40 208 44 C218 28 204 18 190 30 C188 14 166 16 168 36 C154 24 144 40 154 52 C140 62 144 90 162 108Z"/>
+        <ellipse cx="140" cy="132" rx="46" ry="40" fill="#4a2f1c"/>
+        <ellipse cx="140" cy="156" rx="28" ry="22" fill="#e2c9a0"/>
+        <ellipse cx="140" cy="168" rx="13" ry="9" fill="#2a1810"/>
+        <path d="M114 128 Q122 122 130 128" fill="none" stroke="#1a0f0a" stroke-width="3" stroke-linecap="round"/>
+        <path d="M150 128 Q158 122 166 128" fill="none" stroke="#1a0f0a" stroke-width="3" stroke-linecap="round"/>
+        <rect x="118" y="80" width="10" height="28" rx="3" fill="#f0c94d" opacity=".35"/>
+        <rect x="152" y="80" width="10" height="28" rx="3" fill="#f0c94d" opacity=".35"/>
+      </g>
+    </svg>
+    <div class="ring" id="toss-ring" hidden></div>
+  </div>
+  <div class="hint" id="toss-hint">Tap when the ring is over the antlers.</div>
+  <button class="btn primary tap" id="toss-tap" type="button">TAP</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="xcomix-crew-pets-v1";
+var DAY=86400000, CD=7000, FF_RATE=7*60*1000;
+var DECAY={belly:12.5,fun:10,energy:8.333};
+var SHOP=[
+  {id:"pretzel",name:"Soft pretzel",cost:7,blurb:"A snack to hold."},
+  {id:"hat",name:"Knit cap",cost:7,blurb:"Warm ears, antlers out."},
+  {id:"toy",name:"Spare ring",cost:14,blurb:"A toy by the bowl."},
+  {id:"booties",name:"Work booties",cost:21,blurb:"Tiny hooves, big job."}
+];
+
+function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
+function $(id){return document.getElementById(id);}
+function dateKey(t){
+  var d=new Date(t);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function daysBetween(a,b){
+  var p=a.split("-").map(Number), q=b.split("-").map(Number);
+  return Math.round((Date.UTC(q[0],q[1]-1,q[2])-Date.UTC(p[0],p[1]-1,p[2]))/DAY);
+}
+function addDays(key,n){
+  var p=key.split("-").map(Number);
+  var d=new Date(Date.UTC(p[0],p[1]-1,p[2]+n));
+  return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");
+}
+
+function fresh(t){
+  t=t||Date.now();
+  return {
+    v:1, adoptedAt:t, lastTick:t, clockOffsetMs:0,
+    lastCheckInDay:null, streak:0, streakPaused:false, freezes:2,
+    meters:{belly:70,fun:70,energy:70}, tokens:7,
+    owned:{}, equipped:{},
+    lastGlitch:0, glitch:false, grumpy:false, actions:0,
+    lastAction:{feed:0,play:0,nap:0}, tossBest:0, cardBackNoted:false,
+    seenIntro:false, usedFreezeNote:0, bearNoted:false
+  };
+}
+
+var state, ffOn=false, lastFF=0, toastTimer=0, actTimer=0, ac=null;
+var tossing=false, tossHits=0, tossI=0, tossStart=0, tossRaf=0, ringHit=false, ringGone=false, ringX=0, ringY=0, ringT0=0;
+
+function now(){return Date.now()+(state.clockOffsetMs||0);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(!raw) return fresh();
+    var s=JSON.parse(raw);
+    var b=fresh();
+    for(var k in b) if(s[k]===undefined) s[k]=b[k];
+    s.meters=s.meters||b.meters;
+    s.owned=s.owned||{};
+    s.equipped=s.equipped||{};
+    s.lastAction=s.lastAction||b.lastAction;
+    return s;
+  }catch(e){return fresh();}
+}
+
+function stageOf(st){
+  if(st>=21) return "Foreman";
+  if(st>=7) return "Crew Pup";
+  return "Pup";
+}
+function moodOf(){
+  if(state.grumpy) return "grumpy";
+  var m=state.meters, avg=(m.belly+m.fun+m.energy)/3;
+  var sleeping = m.energy<18 && avg<40 && document.getElementById("scene-wrap").classList.contains("act-nap");
+  if(sleeping) return "sleep";
+  if(avg>=72 && Math.min(m.belly,m.fun,m.energy)>=50) return "happy";
+  if(avg<32 || Math.min(m.belly,m.fun,m.energy)<18) return "sad";
+  return "ok";
+}
+function moodLabel(mood){
+  return {happy:"Happy",ok:"Content",sad:"Needs care",sleep:"Napping",grumpy:"Grumpy nap"}[mood]||"Content";
+}
+
+function applyDecay(){
+  var t=now();
+  var hours=Math.max(0,t-state.lastTick)/3600000;
+  if(hours<=0) return;
+  if(!state.grumpy){
+    state.meters.belly=clamp(state.meters.belly-hours*DECAY.belly,0,100);
+    state.meters.fun=clamp(state.meters.fun-hours*DECAY.fun,0,100);
+    state.meters.energy=clamp(state.meters.energy-hours*DECAY.energy,0,100);
+  }
+  state.lastTick=t;
+  var m=state.meters;
+  if(m.belly<=8 && m.fun<=8 && m.energy<=8) state.grumpy=true;
+}
+
+function processMissed(){
+  if(!state.lastCheckInDay) return;
+  var today=dateKey(now());
+  var from=state.accountedDay||state.lastCheckInDay;
+  var gap=daysBetween(from,today);
+  if(gap<=1) return;
+  var missed=gap-1, used=0;
+  for(var i=0;i<missed;i++){
+    if(state.freezes>0){
+      state.freezes--;
+      state.streak++;
+      used++;
+    } else {
+      state.streakPaused=true;
+      break;
+    }
+  }
+  state.accountedDay=addDays(today,-1);
+  if(used){
+    state.usedFreezeNote=used;
+    maybeGrowthNotes(state.streak-used, state.streak);
+  }
+}
+
+function alreadyIn(){return state.lastCheckInDay===dateKey(now());}
+
+function clockIn(silent){
+  processMissed();
+  if(alreadyIn()) return false;
+  var prev=state.streak;
+  state.lastCheckInDay=dateKey(now());
+  state.accountedDay=state.lastCheckInDay;
+  state.streakPaused=false;
+  state.streak+=1;
+  state.tokens+=7;
+  maybeGrowthNotes(prev, state.streak);
+  if(!silent){
+    var extra="";
+    if(state.usedFreezeNote){
+      extra=" Used "+state.usedFreezeNote+" streak freeze"+(state.usedFreezeNote>1?"s":"")+". "+state.freezes+" left.";
+      state.usedFreezeNote=0;
+    }
+    say("Day "+state.streak+". Dkorn is glad you came by."+extra+" +7 $DKORN");
+    beep(660,.08); setTimeout(function(){beep(880,.1);},80);
+  }
+  save();
+  return true;
+}
+
+function maybeGrowthNotes(prev, cur){
+  if(prev<7 && cur>=7 && !state.bearNoted){
+    state.bearNoted=true;
+    note("Bear dropped by","A 7-day streak unlocked a visit from Bear. He'll hang out in the yard. He is still a guest in this prototype — Dkorn remains the lead pet.");
+  }
+  if(prev<21 && cur>=21 && !state.cardBackNoted){
+    state.cardBackNoted=true;
+    note("Foreman perk","Dkorn made Foreman. A free cosmetic Box Wars card back (Bear or Dkorn look) is unlocked. It is only a look and does not change stats. This prototype just records the note — nothing is minted or posted.");
+  }
+}
+
+function maybeGlitchOnOpen(){
+  if(state.glitch) return;
+  if(state.streak<1 || state.actions<3) return;
+  var t=now();
+  if(t-state.lastGlitch < 7*3600000) return;
+  if(Math.random() < 1/7){
+    state.glitch=true;
+    state.lastGlitch=t;
+  }
+}
+
+function say(t){
+  $("msg").textContent=t;
+  $("toast").textContent=t;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){$("toast").classList.remove("show");},2800);
+}
+function note(title,body){
+  $("note-title").textContent=title;
+  $("note-body").textContent=body;
+  $("sheet-note").classList.add("open");
+}
+function beep(freq,dur,vol){
+  try{
+    ac=ac||new AudioContext();
+    if(ac.state==="suspended") ac.resume();
+    var o=ac.createOscillator(), g=ac.createGain();
+    o.type="sine"; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.04, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+(dur||0.1));
+    o.connect(g); g.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime+(dur||0.1));
+  }catch(e){}
+}
+
+function setAct(name){
+  var w=$("scene-wrap");
+  w.classList.remove("act-feed","act-play","act-nap");
+  if(name) w.classList.add("act-"+name);
+  clearTimeout(actTimer);
+  if(name) actTimer=setTimeout(function(){w.classList.remove("act-"+name); render();}, name==="nap"?2200:900);
+}
+
+function cooling(kind){return now()-state.lastAction[kind]<CD;}
+
+function wake(){
+  if(state.grumpy){
+    state.grumpy=false;
+    state.meters.belly=Math.max(state.meters.belly,12);
+    state.meters.fun=Math.max(state.meters.fun,12);
+    state.meters.energy=Math.max(state.meters.energy,16);
+    return true;
+  }
+  return false;
+}
+
+function doFeed(){
+  applyDecay(); clockIn(true);
+  if(state.glitch){ say("The bowl is scrambled. Tap it to fix the Overmind glitch."); return; }
+  if(cooling("feed")){ say("Give the bowl a moment (7 seconds)."); return; }
+  if(state.meters.belly>=96){ say("Dkorn is already full."); return; }
+  var back=wake();
+  state.meters.belly=clamp(state.meters.belly+35,0,100);
+  state.meters.energy=clamp(state.meters.energy-5,0,100);
+  state.meters.fun=clamp(state.meters.fun+2,0,100);
+  state.lastAction.feed=now();
+  state.actions++;
+  state.tokens+=1;
+  setAct("feed");
+  say(back?"Dkorn took a grumpy nap. He's glad you're back. +1 $DKORN":"Crunch. Belly's up. +1 $DKORN");
+  beep(520,.07); save(); render();
+}
+function doPlay(){
+  applyDecay(); clockIn(true);
+  if(cooling("play")){ say("A short rest between play (7 seconds)."); return; }
+  if(state.meters.energy<14){ say("Dkorn is too tired. Try a nap."); return; }
+  var back=wake();
+  state.meters.fun=clamp(state.meters.fun+22,0,100);
+  state.meters.energy=clamp(state.meters.energy-12,0,100);
+  state.lastAction.play=now();
+  state.actions++;
+  state.tokens+=1;
+  setAct("play");
+  say(back?"He's up and wiggling again. +1 $DKORN":"Antler wiggle! Fun is up. +1 $DKORN");
+  beep(700,.08); save(); render();
+}
+function doNap(){
+  applyDecay(); clockIn(true);
+  if(cooling("nap")){ say("He's still yawning (7 seconds)."); return; }
+  var back=wake();
+  state.meters.energy=clamp(state.meters.energy+40,0,100);
+  state.lastAction.nap=now();
+  state.actions++;
+  state.tokens+=1;
+  setAct("nap");
+  say(back?"A kinder nap this time. Energy's back. +1 $DKORN":"Zz. Energy's climbing. +1 $DKORN");
+  beep(400,.12); save(); render();
+}
+
+function fixGlitch(){
+  if(!state.glitch) return;
+  state.glitch=false;
+  state.lastGlitch=now();
+  state.tokens+=7;
+  say("Bowl fixed. The Overmind blinked off. +7 $DKORN");
+  beep(880,.1); setTimeout(function(){beep(1100,.12);},90);
+  save(); render();
+}
+
+function render(){
+  applyDecay();
+  processMissed();
+  var m=state.meters, mood=moodOf(), stage=stageOf(state.streak);
+  var wrap=$("scene-wrap");
+  var cls="scene-wrap mood-"+mood;
+  if(stage==="Crew Pup") cls+=" stage-crew";
+  if(stage==="Foreman") cls+=" stage-foreman";
+  if(state.equipped.hat) cls+=" has-knit";
+  if(state.equipped.pretzel) cls+=" has-pretzel";
+  if(state.equipped.booties) cls+=" has-booties";
+  if(state.equipped.toy) cls+=" has-toy";
+  if(state.streak>=7) cls+=" has-bear";
+  if(state.glitch) cls+=" is-glitch";
+  ["act-feed","act-play","act-nap"].forEach(function(c){ if(wrap.classList.contains(c)) cls+=" "+c; });
+  wrap.className=cls;
+
+  $("tok").textContent="$DKORN "+state.tokens;
+  var sc="Day "+Math.max(state.streak,0);
+  if(state.streakPaused && !alreadyIn()) sc+=" · paused";
+  if(state.freezes<2 && state.freezes>=0) sc+="";
+  $("streak-chip").textContent=sc;
+  if(state.streakPaused && !alreadyIn()) $("streak-chip").classList.add("warn");
+  else $("streak-chip").classList.remove("warn");
+  $("stage-tag").textContent=stage;
+  $("mood-tag").textContent=moodLabel(mood);
+  $("clockin-wrap").hidden = !state.seenIntro || alreadyIn();
+
+  [["belly",m.belly],["fun",m.fun],["energy",m.energy]].forEach(function(pair){
+    var el=$("m-"+pair[0]), v=Math.round(pair[1]);
+    el.classList.remove("low","mid");
+    if(v<28) el.classList.add("low"); else if(v<55) el.classList.add("mid");
+    el.querySelector(".fill").style.width=v+"%";
+    el.querySelector(".v").textContent=v;
+  });
+
+  $("btn-feed").disabled=!!state.glitch;
+  var br=$("bear-row"), bt=$("bear-txt");
+  if(state.streak>=7){
+    br.classList.remove("locked");
+    br.classList.add("has-bear");
+    bt.innerHTML="<b>Bear stopped by</b>Unlocked with a 7-day streak. He's hanging out in the yard.";
+  } else {
+    br.classList.add("locked");
+    br.classList.remove("has-bear");
+    var left=Math.max(1,7-state.streak);
+    bt.innerHTML="<b>Bear is on his way</b>A 7-day streak unlocks a visit. "+left+" day"+(left===1?"":"s")+" to go.";
+  }
+
+}
+
+function renderShop(){
+  var box=$("shop-list");
+  box.innerHTML="";
+  SHOP.forEach(function(it){
+    var owned=!!state.owned[it.id], eq=!!state.equipped[it.id];
+    var row=document.createElement("div");
+    row.className="shop-item";
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.className="btn "+(owned?(eq?"vis":""):"primary");
+    btn.textContent=owned?(eq?"Unequip":"Equip"):("Spend "+it.cost+" $DKORN");
+    btn.addEventListener("click",function(){
+      if(!owned){
+        if(state.tokens<it.cost){ say("Need "+it.cost+" $DKORN. Play a bit more."); return; }
+        state.tokens-=it.cost;
+        state.owned[it.id]=true;
+        state.equipped[it.id]=true;
+        say("Equipped: "+it.name+".");
+        beep(640,.08);
+      } else {
+        state.equipped[it.id]=!eq;
+      }
+      save(); render(); renderShop();
+    });
+    row.innerHTML="<div class='meta'><b></b><small></small></div>";
+    row.querySelector("b").textContent=it.name+(owned?" · owned":"");
+    row.querySelector("small").textContent=it.blurb;
+    row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
+
+function drawCard(){
+  var c=$("share-canvas"), ctx=c.getContext("2d");
+  var w=c.width, h=c.height;
+  var g=ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,"#3a2a20"); g.addColorStop(1,"#161210");
+  ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle="#7a6320"; ctx.lineWidth=10; ctx.strokeRect(16,16,w-32,h-32);
+  ctx.fillStyle="#f0c94d"; ctx.font="700 36px ui-rounded, system-ui, sans-serif";
+  ctx.textAlign="center"; ctx.fillText("CREW PETS", w/2, 70);
+  ctx.fillStyle="#b9a894"; ctx.font="600 16px system-ui";
+  ctx.fillText("X-Comix arcade", w/2, 96);
+
+  // simplified Dkorn
+  var ox=w/2, oy=330;
+  ctx.save(); ctx.translate(ox-140, oy-200);
+  ctx.fillStyle="#6b4423";
+  pathAntler(ctx,true); pathAntler(ctx,false);
+  ctx.fillStyle="#4a2f1c";
+  ellipse(ctx,140,214,50,54); ellipse(ctx,140,132,46,40);
+  ctx.fillStyle="#e2c9a0"; ellipse(ctx,140,156,28,22);
+  ctx.fillStyle="#2a1810"; ellipse(ctx,140,168,13,9);
+  ctx.fillStyle="#1a0f0a";
+  ctx.beginPath(); ctx.arc(122,128,5.5,0,7); ctx.arc(158,128,5.5,0,7); ctx.fill();
+  if(state.streak>=7){
+    ctx.fillStyle="#c8e04a";
+    ctx.beginPath(); ctx.moveTo(112,186); ctx.lineTo(168,186); ctx.lineTo(174,236); ctx.lineTo(106,236); ctx.closePath(); ctx.fill();
+  }
+  if(state.streak>=21){
+    ctx.fillStyle="#f0c94d";
+    ctx.beginPath(); ctx.ellipse(140,108,50,12,0,0,7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(98,108); ctx.bezierCurveTo(100,78,180,78,182,108); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+
+  var mood=moodLabel(moodOf()), stage=stageOf(state.streak);
+  ctx.fillStyle="#f4eadc"; ctx.font="700 28px system-ui";
+  ctx.fillText("Dkorn  ·  "+stage, w/2, 520);
+  ctx.font="600 22px system-ui"; ctx.fillStyle="#f0c94d";
+  var st="Streak  "+state.streak+" day"+(state.streak===1?"":"s");
+  if(state.streakPaused && !alreadyIn()) st+="  (paused)";
+  ctx.fillText(st, w/2, 556);
+  ctx.fillStyle="#b9a894"; ctx.font="600 18px system-ui";
+  ctx.fillText("Mood  ·  "+mood, w/2, 586);
+  if(state.streak>=21){
+    ctx.fillStyle="#c8e04a"; ctx.font="600 14px system-ui";
+    ctx.fillText("Foreman perk: Box Wars card back  ·  cosmetic, no stats", w/2, 620);
+  }
+  ctx.fillStyle="#7a6a58"; ctx.font="600 13px system-ui";
+  ctx.fillText("Free to play", w/2, 650);
+
+  var url=c.toDataURL("image/png");
+  $("share-preview").src=url;
+  var draft="Crew Pets — X-Comix arcade\n\nDkorn is "+mood.toLowerCase()+" today.\nStage: "+stage+"\n"+st+"\n\n#CrewPets";
+  $("share-draft").textContent=draft;
+  return {url:url, draft:draft};
+}
+function ellipse(ctx,x,y,rx,ry){
+  ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2); ctx.fill();
+}
+function pathAntler(ctx,left){
+  ctx.save();
+  if(!left){ ctx.translate(280,0); ctx.scale(-1,1); }
+  ctx.beginPath();
+  ctx.moveTo(118,108);
+  ctx.bezierCurveTo(104,94,82,84,64,66);
+  ctx.bezierCurveTo(52,52,56,40,72,44);
+  ctx.bezierCurveTo(62,28,76,18,90,30);
+  ctx.bezierCurveTo(92,14,114,16,112,36);
+  ctx.bezierCurveTo(126,24,136,40,126,52);
+  ctx.bezierCurveTo(140,62,136,90,118,108);
+  ctx.fill();
+  ctx.restore();
+}
+
+function openShare(){
+  applyDecay();
+  drawCard();
+  $("sheet-share").classList.add("open");
+}
+
+function startToss(){
+  applyDecay();
+  if(state.meters.energy<10){ say("Dkorn is too tired for ring toss. Try a nap."); return; }
+  clockIn(true);
+  tossing=true; tossHits=0; tossI=0; tossStart=performance.now();
+  $("toast").classList.remove("show");
+  $("toss").classList.add("open");
+  $("toss-hint").textContent="Tap when the ring is over the antlers.";
+  $("toss-tap").textContent="TAP";
+  $("toss-tap").disabled=false;
+  nextRing();
+  loopToss();
+}
+function nextRing(){
+  if(tossI>=7){ endToss(); return; }
+  tossI++; ringHit=false; ringGone=false; ringT0=performance.now();
+  var r=$("toss-ring");
+  r.hidden=false; r.className="ring";
+  $("toss-score").textContent=tossHits+" / 7";
+}
+function loopToss(){
+  if(!tossing) return;
+  var elapsed=(performance.now()-tossStart)/1000;
+  $("toss-time").textContent=Math.min(20,Math.floor(elapsed))+"s";
+  if(!ringGone && tossI>0 && tossI<=7){
+    var t=(performance.now()-ringT0)/2200;
+    if(t>=1){
+      if(!ringHit){ $("toss-ring").classList.add("miss"); ringGone=true; setTimeout(nextRing,280); }
+    } else {
+      var stage=$("toss-stage").getBoundingClientRect();
+      ringX=stage.width*(1.08-t*1.16);
+      ringY=stage.height*(0.28+Math.sin(t*Math.PI)*0.08);
+      var ring=$("toss-ring");
+      ring.style.left=ringX+"px";
+      ring.style.top=ringY+"px";
+    }
+  }
+  if(elapsed>22 && tossI>=7) endToss();
+  tossRaf=requestAnimationFrame(loopToss);
+}
+function tapToss(){
+  if(!tossing || ringHit || ringGone || tossI===0) return;
+  var stage=$("toss-stage").getBoundingClientRect();
+  var target=stage.width*0.42;
+  var d=Math.abs(ringX-target);
+  if(d < stage.width*0.11){
+    ringHit=true; tossHits++;
+    $("toss-ring").classList.add("hit");
+    $("toss-score").textContent=tossHits+" / 7";
+    beep(880,.07);
+    setTimeout(function(){ ringGone=true; nextRing(); },220);
+  } else {
+    ringGone=true;
+    $("toss-ring").classList.add("miss");
+    beep(220,.08);
+    setTimeout(nextRing,280);
+  }
+}
+function endToss(){
+  if(!tossing) return;
+  tossing=false;
+  cancelAnimationFrame(tossRaf);
+  $("toss-ring").hidden=true;
+  var fun=tossHits*8;
+  state.meters.fun=clamp(state.meters.fun+fun,0,100);
+  state.meters.energy=clamp(state.meters.energy-10,0,100);
+  var gain=tossHits+(tossHits===7?7:0);
+  state.tokens+=gain;
+  if(tossHits>state.tossBest) state.tossBest=tossHits;
+  state.actions++;
+  save(); render();
+  $("toss-hint").textContent=tossHits+"/7 rings. Fun +"+fun+". +"+gain+" $DKORN"+(tossHits===7?" (perfect set bonus!)":"")+".";
+  $("toss-tap").textContent="Done";
+}
+function closeToss(){
+  $("toss").classList.remove("open");
+  $("toss-tap").textContent="TAP";
+  render();
+}
+
+function copyDraft(){
+  var t=$("share-draft").textContent;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ say("Draft text copied."); }).catch(function(){ fallbackCopy(t); });
+  } else fallbackCopy(t);
+}
+function fallbackCopy(t){
+  var a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select();
+  try{ document.execCommand("copy"); say("Draft text copied."); }catch(e){ say("Copy the draft from the box."); }
+  a.remove();
+}
+function downloadCard(){
+  var a=document.createElement("a");
+  a.href=$("share-preview").src;
+  a.download="crew-pets-dkorn-day-"+state.streak+".png";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+function openIntroHero(){
+  var hero=document.querySelector("#intro .hero");
+  var src=$("scene").cloneNode(true);
+  src.removeAttribute("id");
+  src.querySelectorAll("[id]").forEach(function(n){ n.removeAttribute("id"); });
+  hero.replaceWith(src);
+  src.classList.add("hero");
+  src.classList.add("mood-ok");
+}
+
+
+function bind(){
+  $("btn-meet").addEventListener("click",function(){
+    state.seenIntro=true;
+    if(!state.lastCheckInDay) clockIn(false);
+    $("intro").style.display="none";
+    save(); render();
+    beep(520,.08);
+  });
+  $("btn-feed").addEventListener("click",doFeed);
+  $("btn-play").addEventListener("click",doPlay);
+  $("btn-nap").addEventListener("click",doNap);
+  $("btn-toss").addEventListener("click",startToss);
+  $("btn-shop").addEventListener("click",function(){ renderShop(); $("sheet-shop").classList.add("open"); });
+  $("btn-share").addEventListener("click",openShare);
+  $("btn-clock").addEventListener("click",function(){ clockIn(false); render(); });
+  $("bowl").addEventListener("click",fixGlitch);
+  $("toss-tap").addEventListener("click",function(){
+    if($("toss-tap").textContent==="Done") closeToss(); else tapToss();
+  });
+  $("btn-copy").addEventListener("click",copyDraft);
+  $("btn-dl").addEventListener("click",downloadCard);
+  document.querySelectorAll("[data-close]").forEach(function(b){
+    b.addEventListener("click",function(){ $(b.getAttribute("data-close")).classList.remove("open"); });
+  });
+}
+
+var lastPaint=0;
+function loop(){
+  if(ffOn){
+    var t=performance.now();
+    if(lastFF) state.clockOffsetMs+=(t-lastFF)/1000*FF_RATE;
+    lastFF=t;
+    if(state && state.seenIntro && t-lastPaint>250){ lastPaint=t; render(); }
+    requestAnimationFrame(loop);
+  } else {
+    lastFF=performance.now();
+  }
+}
+
+state=load();
+bind();
+openIntroHero();
+if(state.seenIntro){
+  $("intro").style.display="none";
+  applyDecay();
+  processMissed();
+  maybeGlitchOnOpen();
+}
+render();
+requestAnimationFrame(loop);
+setInterval(function(){ if(state && state.seenIntro && !ffOn) render(); }, 15000);
+})();
+</script>
+</body>
+</html>
