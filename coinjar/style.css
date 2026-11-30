@@ -67,9 +67,14 @@ p{margin:0 0 12px}
   background:linear-gradient(180deg,#fff,#ffe58a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 14px}
 .chip{background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
-.clock{text-align:center;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;margin:0 0 14px;font-weight:600}
-.clock b{color:var(--lime);font-variant-numeric:tabular-nums;font-weight:800}
-.clock .sub{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px}
+.clock{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:var(--r-md);padding:4px 2px;margin:0 0 14px}
+.lock{padding:10px 14px}
+.lock + .lock{border-top:1px solid var(--line)}
+.lock .lline{display:block;font-weight:600;font-size:15px}
+.lock b{font-variant-numeric:tabular-nums;font-weight:800}
+.lock.ready b{color:var(--lime)}
+.lock.wait b{color:var(--sun)}
+.lock .sub{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px}
 
 /* buttons */
 .btn{display:block;width:100%;margin:0 0 10px;padding:15px 18px;border:0;border-radius:999px;

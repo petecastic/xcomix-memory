@@ -1,6 +1,6 @@
 // X-COMIX Arcade · Coin Jar (Coin Jar program). Browser only. The player's own wallet signs every move.
 // Never asks for, stores, or sends a private key or seed phrase. Never auto-connects, never auto-signs.
-import { DAILY_MAX, JAR_CAP, LEVELS } from "./config.js";
+import { DAILY_MAX, JAR_CAP, LEVELS, DAY_SEC } from "./config.js";
 import {
   buildIxs, compile, simulate, exactCost, errorName, sendSigned, waitFor, fetchMyJar, fetchAllJars,
   fetchWalletCoins, fetchSolLamports, todayIndex, liveStreak,
@@ -76,15 +76,36 @@ function saveNick(clear = false) {
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const short = (a) => (a ? a.slice(0, 4) + "…" + a.slice(-4) : "");
 const sol = (lamports) => (lamports / 1e9).toFixed(9);
-function untilReset() {
-  const s = Math.floor(Date.now() / 1000);
-  const left = 86400 - (s % 86400);
-  const h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), x = left % 60;
-  return [h, m, x].map((n) => String(n).padStart(2, "0")).join(":");
+function secondsUntilUtcReset(nowMs = Date.now()) {
+  const s = Math.floor(nowMs / 1000);
+  return DAY_SEC - (s % DAY_SEC);
 }
-function localReset() {
-  const d = new Date(); d.setUTCHours(24, 0, 0, 0);
-  return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+function fmtLeft(sec) {
+  if (sec <= 0) return "Ready now";
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60;
+  if (h > 0) return m > 0 ? `${h}h ${m}m` : `${h}h`;
+  if (m > 0) return `${m}m`;
+  return `${x}s`;
+}
+function localReadyAt(nowMs = Date.now()) {
+  const d = new Date(nowMs);
+  d.setUTCHours(24, 0, 0, 0);
+  const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const sameDay = d.toLocaleDateString() === new Date(nowMs).toLocaleDateString();
+  if (sameDay) return time;
+  return time + " " + d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+}
+function localReset() { return localReadyAt(); }
+function lockRow(kind, locked) {
+  const label = kind === "drop" ? "Next drop" : "Next take-out";
+  if (!locked) {
+    return `<div class="lock ready" data-lock="${kind}"><span class="lline">${label}: <b>Ready now</b></span></div>`;
+  }
+  const left = secondsUntilUtcReset();
+  return `<div class="lock wait" data-lock="${kind}"><span class="lline">${label} in <b id="cd-${kind}">${fmtLeft(left)}</b></span><span class="sub">Ready at ${esc(localReadyAt())}</span></div>`;
+}
+function clockBox(j, today) {
+  return `<div class="clock" role="status">${lockRow("drop", j.lastDepositDay === today)}${lockRow("take", j.lastWithdrawDay === today)}</div>`;
 }
 function levelFor(streak) {
   let l = LEVELS[0];
@@ -262,7 +283,7 @@ function viewJar() {
     ${jarSvg(j.coins, lvl.id, { label: `Your ${lvl.name} jar with ${j.coins} of ${JAR_CAP} coins`, drop: !dropped })}
     <div class="count"><b>${j.coins}</b><span> / ${JAR_CAP} coins</span></div>
     <div class="chips"><span class="chip">🔥 ${streak}-day streak</span><span class="chip">Best ${j.bestStreak}</span><span class="chip">${esc(lvl.name)} jar</span></div>
-    <div class="clock"><div>New day in <b id="cd">${untilReset()}</b></div><div class="sub">Resets at midnight UTC (${esc(localReset())} your time)</div></div>
+    ${clockBox(j, today)}
     ${msgBox()}
     <button class="btn" data-act="start-drop" ${canDrop ? "" : "disabled"}>${dropped ? "Dropped today ✓" : room < 1 ? "Jar is full" : "Drop coins"}</button>
     <button class="btn secondary" data-act="start-take" ${canTake ? "" : "disabled"}>${took ? "Took a coin today ✓" : "Take out 1 coin"}</button>
@@ -543,7 +564,17 @@ function onClick(ev) {
 
 function boot() {
   $("app")?.addEventListener("click", onClick);
-  setInterval(() => { const el = $("cd"); if (el) el.textContent = untilReset(); }, 1000);
+  let tickDay = todayIndex();
+  setInterval(() => {
+    const left = secondsUntilUtcReset();
+    const text = fmtLeft(left);
+    for (const kind of ["drop", "take"]) {
+      const el = $("cd-" + kind);
+      if (el) el.textContent = text;
+    }
+    const d = todayIndex();
+    if (d !== tickDay) { tickDay = d; render(); }
+  }, 1000);
   const h = (location.hash || "").replace("#", "");
   if (["town", "coming", "how"].includes(h)) state.tab = h;
   if (h === "what" || h === "plan") state.tab = "coming";
