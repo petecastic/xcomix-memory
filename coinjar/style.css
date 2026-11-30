@@ -170,3 +170,17 @@ p{margin:0 0 12px}
 .details[open] summary::after{content:" ▴"}
 .details code,.codes code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--text)}
 .codes{margin:0 0 6px;padding-left:1.4em}
+/* jar names */
+.ownerbar{display:flex;justify-content:center;margin:0 0 4px}
+.owner{display:inline-flex;flex-direction:column;align-items:center;line-height:1.2;min-width:0}
+.oname{font:700 18px/1.2 var(--display);color:#fff;letter-spacing:-.01em}
+.oname em{font-style:normal;background:var(--sun);color:var(--ink);border-radius:6px;padding:1px 6px;font:700 11px var(--font);margin-left:4px;vertical-align:2px}
+.official{display:inline-block;background:rgba(90,209,255,.16);color:var(--sky);border:1px solid rgba(90,209,255,.45);border-radius:999px;padding:1px 7px;font:700 10.5px/1.5 var(--font);vertical-align:3px;margin-left:4px}
+.oaddr{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--muted);margin-top:2px}
+.board .owner{align-items:flex-start}
+.board .oname{font-size:15px}
+.nameform{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;margin:6px 0 10px}
+.nameform label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+.nameform input{width:100%;font:600 17px var(--font);padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.95);color:#0b1533;margin:0 0 8px}
+.nameform .row{display:flex;gap:8px}
+.btn.small{padding:11px 14px;font-size:15px;margin:0}

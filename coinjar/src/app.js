@@ -7,6 +7,7 @@ import {
 } from "./jar.js";
 import { connect as walletConnect, disconnect as walletDisconnect, signAndSend, getProvider } from "./wallet.js";
 import * as legacy from "./lock.js";
+import { checkName, NAME_FAIL_COPY } from "./names.js";
 
 const $ = (id) => document.getElementById(id);
 const OLD_KEY = "xcomix-coinjar-v1";
@@ -27,7 +28,49 @@ let state = {
   sig: null,
   msg: "",
   busy: false,
+  editingName: false,
+  nameMsg: "",
 };
+
+// ---------- names ----------
+// Official jars get a fixed name + badge. Everyone else: a friendly auto name from the address,
+// or a nickname they set (stored only in this browser for now; a shared list comes later).
+const OFFICIAL = { "631dUrPhrXGXJJ38BQGubuCuj5s18HnpxssH8c1D8Q8C": "xcomix" };
+const NAMES_KEY = "xcomix-coinjar-v2-names";
+function localNames() { try { return JSON.parse(localStorage.getItem(NAMES_KEY) || "{}"); } catch { return {}; } }
+function autoName(addr) { return "Jar " + String(addr || "").slice(0, 4).toLowerCase(); }
+function nameFor(addr) {
+  if (OFFICIAL[addr]) return { name: OFFICIAL[addr], official: true };
+  const n = localNames()[addr];
+  if (n && checkName(n).ok) return { name: n, official: false, nick: true };
+  return { name: autoName(addr), official: false };
+}
+function ownerTag(addr, { you = false } = {}) {
+  const n = nameFor(addr);
+  return `<span class="owner"><span class="oname">${esc(n.name)}${n.official ? ' <span class="official" title="Official X-COMIX jar">✓ Official</span>' : ""}${you ? ' <em>you</em>' : ""}</span><code class="oaddr">${esc(short(addr))}</code></span>`;
+}
+function nameEditor() {
+  if (!state.address || OFFICIAL[state.address]) return "";
+  if (!state.editingName) return `<button class="textlink" data-act="name-edit">${nameFor(state.address).nick ? "Change nickname" : "Set a nickname"}</button>`;
+  return `<div class="nameform"><label for="nick">Jar nickname</label>
+    <input id="nick" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(autoName(state.address))}" value="${esc(localNames()[state.address] || "")}">
+    <p class="hint">3 to 16 letters, numbers, spaces or dashes. Pick a nickname, not your real name. Saved on this device for now.</p>
+    ${state.nameMsg ? `<div class="err" role="alert">${esc(state.nameMsg)}</div>` : ""}
+    <div class="row"><button class="btn small" data-act="name-save">Save</button><button class="btn ghost small" data-act="name-cancel">Cancel</button></div>
+    ${localNames()[state.address] ? `<button class="textlink" data-act="name-clear">Use my auto name</button>` : ""}</div>`;
+}
+function saveNick(clear = false) {
+  const all = localNames();
+  if (clear) delete all[state.address];
+  else {
+    const v = (document.getElementById("nick")?.value || "").trim();
+    const r = checkName(v);
+    if (!r.ok) { state.nameMsg = r.reason === "length" ? "Use 3 to 16 characters." : NAME_FAIL_COPY; render(); return; }
+    all[state.address] = r.name;
+  }
+  try { localStorage.setItem(NAMES_KEY, JSON.stringify(all)); } catch {}
+  state.editingName = false; state.nameMsg = ""; render();
+}
 
 // ---------- helpers ----------
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -194,7 +237,7 @@ function viewJar() {
   const j = state.jar;
   if (!j) {
     return `${head()}
-    <section class="card hero">${jarSvg(0, "glass", { label: "Your empty jar" })}
+    <section class="card hero"><div class="ownerbar">${ownerTag(state.address)}</div>${nameEditor()}${jarSvg(0, "glass", { label: "Your empty jar" })}
       <h2 class="center">Open your jar</h2>
       <p class="center">Pick how many coins go in first. Your jar opens with your first drop.</p>
       <p class="center hint">Coins on hand: <b>${state.wallet.coins.toLocaleString()}</b></p>
@@ -214,6 +257,8 @@ function viewJar() {
   const canClose = j.coins === 0 && !dropped && !took;
   return `${head()}
   <section class="card hero">
+    <div class="ownerbar">${ownerTag(state.address)}</div>
+    ${nameEditor()}
     ${jarSvg(j.coins, lvl.id, { label: `Your ${lvl.name} jar with ${j.coins} of ${JAR_CAP} coins`, drop: !dropped })}
     <div class="count"><b>${j.coins}</b><span> / ${JAR_CAP} coins</span></div>
     <div class="chips"><span class="chip">🔥 ${streak}-day streak</span><span class="chip">Best ${j.bestStreak}</span><span class="chip">${esc(lvl.name)} jar</span></div>
@@ -334,10 +379,9 @@ function viewTown() {
   </section>
   <p class="hint center">Counts both new jars and older jars. ${t.live ? "" : "Live count is busy right now; showing what we could read."}</p>
   <section class="card"><h2>Streak board</h2>
-    ${t.board.length ? `<ol class="board">${t.board.map((p) => `<li class="${p.owner === state.address ? "you" : ""}">${jarSvg(40, p.look, { size: "mini", label: looks(p.look) + " jar" })}<span class="who">${p.owner === state.address ? "Your jar <em>you</em>" : esc(looks(p.look)) + " jar"}</span><span class="st">🔥 ${p.streak}</span></li>`).join("")}</ol>`
+    ${t.board.length ? `<ol class="board">${t.board.map((p) => `<li class="${p.owner === state.address ? "you" : ""}">${jarSvg(40, p.look, { size: "mini", label: looks(p.look) + " jar" })}<span class="who">${ownerTag(p.owner, { you: p.owner === state.address })}</span><span class="st">🔥 ${p.streak}</span></li>`).join("")}</ol>`
       : `<p>No streaks yet. Be the first!</p>`}
-    <p class="hint">Streaks and jar looks only. Never how many coins anyone has.</p>
-    <details class="details"><summary>Details</summary><p class="hint">Jar owners, in board order:</p><ol class="codes">${t.board.map((p) => `<li><code>${esc(short(p.owner))}</code></li>`).join("")}</ol></details></section>`;
+    <p class="hint">Streaks and jar looks only. Never how many coins anyone has.</p></section>`;
 }
 
 function viewComing() {
@@ -479,6 +523,10 @@ function onClick(ev) {
   if (tab) { state.tab = tab; state.step = null; state.msg = ""; history.replaceState(null, "", tab === "jar" ? location.pathname : "#" + tab); render(); window.scrollTo(0, 0); if (tab === "town") refreshTown().then(render); return; }
   const act = b.getAttribute("data-act");
   if (act === "connect") connect();
+  if (act === "name-edit") { state.editingName = true; state.nameMsg = ""; render(); document.getElementById("nick")?.focus(); }
+  if (act === "name-cancel") { state.editingName = false; state.nameMsg = ""; render(); }
+  if (act === "name-save") saveNick(false);
+  if (act === "name-clear") saveNick(true);
   if (act === "disconnect") { walletDisconnect(); Object.assign(state, { address: null, jar: null, oldMine: [], step: null }); render(); }
   if (act === "start-open") { state.action = "open"; state.step = "pick"; state.amount = Math.min(10, state.wallet.coins); render(); }
   if (act === "start-drop") { state.action = "drop"; state.step = "pick"; render(); }
