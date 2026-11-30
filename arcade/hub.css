@@ -70,3 +70,7 @@ footer.site .legal{display:block;margin-top:6px;font-size:11px;color:#8d87a3}
   .tile{transition:none}
   .tile:hover,.tile:focus-visible{transform:none}
 }
+/* World card counter (count of story cards only; no prices) */
+.worldcount{display:block;margin:10px auto 0;max-width:40rem;text-align:center;color:#ddd;text-decoration:none}
+.worldcount b{display:inline-block;color:#ffd400;font:900 18px Impact,sans-serif;letter-spacing:.6px;padding:4px 12px;border:2px solid #ffd400;border-radius:8px}
+.worldcount small{display:block;margin-top:6px;font-size:13px;line-height:1.35;color:#bbb}

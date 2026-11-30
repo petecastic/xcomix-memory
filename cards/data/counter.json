@@ -1,0 +1,92 @@
+{
+ "schema": 1,
+ "label": "Card #541 of the X-Comix World",
+ "total": 541,
+ "by_chain": {
+  "solana": 186,
+  "base": 83,
+  "doge": 272
+ },
+ "counted_et": "2026-11-30 08:50 ET",
+ "note": "A count of story cards we made and keep. Not a price or a value.",
+ "rows": [
+  {
+   "chain": "solana",
+   "group": "Series 1",
+   "count": 149,
+   "source": "on-chain"
+  },
+  {
+   "chain": "solana",
+   "group": "Motion",
+   "count": 5,
+   "source": "on-chain"
+  },
+  {
+   "chain": "solana",
+   "group": "Collector Edition",
+   "count": 1,
+   "source": "on-chain"
+  },
+  {
+   "chain": "solana",
+   "group": "Series 2 Orbit Crew",
+   "count": 10,
+   "source": "on-chain"
+  },
+  {
+   "chain": "solana",
+   "group": "Multiverse Dkorn Costume Set",
+   "count": 20,
+   "source": "on-chain"
+  },
+  {
+   "chain": "solana",
+   "group": "Founder #000 (standalone, from receipt)",
+   "count": 1,
+   "source": "receipt"
+  },
+  {
+   "chain": "base",
+   "group": "Base Edition",
+   "count": 52,
+   "source": "on-chain"
+  },
+  {
+   "chain": "base",
+   "group": "Locked Editions",
+   "count": 1,
+   "source": "on-chain"
+  },
+  {
+   "chain": "base",
+   "group": "Series 2 Harbor Watch",
+   "count": 10,
+   "source": "on-chain"
+  },
+  {
+   "chain": "base",
+   "group": "Frame 1 Fill (Blue)",
+   "count": 20,
+   "source": "on-chain"
+  },
+  {
+   "chain": "doge",
+   "group": "Catalog cards (as of 2026-11-26 9:54 PM ET)",
+   "count": 170,
+   "source": "workspace"
+  },
+  {
+   "chain": "doge",
+   "group": "Daily Arc 1 Days 5-8 since catalog",
+   "count": 8,
+   "source": "workspace"
+  },
+  {
+   "chain": "doge",
+   "group": "Frame 1 Fill (Orange)",
+   "count": 94,
+   "source": "workspace"
+  }
+ ]
+}
