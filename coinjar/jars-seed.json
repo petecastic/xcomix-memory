@@ -1,0 +1,24 @@
+{
+  "updated": "2026-11-30T14:09:48Z",
+  "note": "Fallback only if a live read fails. Counts only. No prices.",
+  "escrows": [
+    {
+      "address": "dPzmrpqzna1BCSRiCTrS7TD6f7LSokbwNqLeGkNQn5p",
+      "recipient": "631dUrPhrXGXJJ38BQGubuCuj5s18HnpxssH8c1D8Q8C",
+      "creator": "631dUrPhrXGXJJ38BQGubuCuj5s18HnpxssH8c1D8Q8C",
+      "mint": "A1gRAicaLnYRmKQwRbQCaEEp6iYfu5q5X5gTFAPBeVk",
+      "bump": 254,
+      "updateRecipientMode": 0,
+      "cancelMode": 0,
+      "tokenProgramFlag": 1,
+      "cliffTime": 1796047767,
+      "frequency": 86400,
+      "cliffUnlockAmount": 0,
+      "amountPerPeriod": 1000000,
+      "numberOfPeriod": 1,
+      "totalClaimedAmount": 0,
+      "vestingStartTime": 1796047767,
+      "cancelledAt": 0
+    }
+  ]
+}
