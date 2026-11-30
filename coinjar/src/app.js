@@ -55,43 +55,49 @@ function oldKnownEscrows() {
   } catch { return []; }
 }
 
-// ---------- jar art (SVG, no images) ----------
+// ---------- jar art (SVG; matches the approved Coin Jar promo art: glass jar, slotted lid, glossy coins) ----------
 const LOOK = {
-  glass:  { glass: "#bfe9ff", rim: "#9fe3ff", lid: "#ffd21f", lidEdge: "#a37a00", glow: "none" },
-  copper: { glass: "#ffd2b0", rim: "#e0894a", lid: "#c8642a", lidEdge: "#7a3510", glow: "none" },
-  neon:   { glass: "#c6b8ff", rim: "#ff4fd8", lid: "#38c8ff", lidEdge: "#0b5a8a", glow: "url(#neonGlow)" },
-  kastle: { glass: "#d8dde6", rim: "#8a94a6", lid: "#5b6578", lidEdge: "#2b3140", glow: "none" },
+  glass:  { glass: "#9fdcff", rim: "#8fd3ff", lidTop: "#fffbe6", lid: "#ffd21f", lidEdge: "#b8860b", glow: false },
+  copper: { glass: "#ffc9a3", rim: "#f0a46c", lidTop: "#ffe8d6", lid: "#d9773a", lidEdge: "#8a3f12", glow: false },
+  neon:   { glass: "#d2c4ff", rim: "#ff5ad9", lidTop: "#e8fbff", lid: "#38c8ff", lidEdge: "#0b6aa3", glow: true },
+  kastle: { glass: "#dfe5ee", rim: "#aab4c4", lidTop: "#f1f4f8", lid: "#6c778c", lidEdge: "#343b4a", glow: false },
 };
-export function jarSvg(coins, lookId = "glass", { size = "big", label = "" } = {}) {
+const SLOTS = (() => {
+  const out = [];
+  for (let r = 0; r < 8; r++) {
+    const y = 300 - r * 25;
+    const xs = r % 2 === 0 ? [90, 120, 150, 180, 210] : [105, 135, 165, 195];
+    const order = r % 2 === 0 ? [2, 1, 3, 0, 4] : [1, 2, 0, 3];
+    for (const i of order) out.push([xs[i], y]);
+  }
+  return out;
+})();
+export function jarSvg(coins, lookId = "glass", { size = "big", label = "", drop = false } = {}) {
   const L = LOOK[lookId] || LOOK.glass;
-  const t = Math.max(0, Math.min(1, coins / JAR_CAP));
-  const top = 290, h = 196;
-  const y = top - Math.round(t * h);
-  const rows = [];
-  for (let yy = top - 12; yy >= y; yy -= 12) rows.push(`<ellipse cx="150" cy="${yy}" rx="92" ry="5" fill="none" stroke="#b86e00" stroke-opacity=".45" stroke-width="2"/>`);
-  const kastle = lookId === "kastle"
-    ? `<g fill="${L.lid}" stroke="${L.lidEdge}" stroke-width="3"><rect x="70" y="30" width="22" height="20"/><rect x="139" y="30" width="22" height="20"/><rect x="208" y="30" width="22" height="20"/></g>` : "";
+  const n = coins <= 0 ? 0 : Math.max(1, Math.round((Math.min(coins, JAR_CAP) / JAR_CAP) * SLOTS.length));
   const id = "j" + Math.random().toString(36).slice(2, 7);
-  return `<svg viewBox="0 0 300 320" class="${size === "big" ? "bigjar" : "minijar"}" role="img" aria-label="${esc(label || `Jar with ${coins} of ${JAR_CAP} coins`)}">
+  const coin = (x, y, k) => `<g class="c" style="--i:${k}"><circle cx="${x}" cy="${y}" r="14" fill="url(#${id}c)" stroke="#c98a00" stroke-width="2"/><ellipse cx="${x - 5}" cy="${y - 6}" rx="5" ry="3.5" fill="#fff" opacity=".7"/></g>`;
+  const coinsSvg = SLOTS.slice(0, n).map(([x, y], k) => coin(x, y, k)).join("");
+  const kastle = lookId === "kastle"
+    ? `<g fill="${L.lid}" stroke="${L.lidEdge}" stroke-width="2.5"><rect x="58" y="40" width="26" height="22" rx="3"/><rect x="137" y="40" width="26" height="22" rx="3"/><rect x="216" y="40" width="26" height="22" rx="3"/></g>` : "";
+  const glow = L.glow ? `filter="url(#${id}n)"` : "";
+  return `<svg viewBox="0 0 300 340" class="${size === "big" ? "bigjar" : "minijar"}" role="img" aria-label="${esc(label || `Jar with ${coins} of ${JAR_CAP} coins`)}">
   <defs>
-    <linearGradient id="${id}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".45" stop-color="#ffcc00"/><stop offset="1" stop-color="#d98200"/></linearGradient>
-    <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${L.glass}" stop-opacity=".55"/><stop offset=".3" stop-color="#fff" stop-opacity=".12"/><stop offset=".8" stop-color="${L.glass}" stop-opacity=".12"/><stop offset="1" stop-color="${L.glass}" stop-opacity=".5"/></linearGradient>
-    <clipPath id="${id}k"><path d="M72 78 H228 Q246 78 246 98 V268 Q246 292 222 292 H78 Q54 292 54 268 V98 Q54 78 72 78 Z"/></clipPath>
-    <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <radialGradient id="${id}c" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6b0"/><stop offset=".55" stop-color="#ffd21f"/><stop offset="1" stop-color="#e9a400"/></radialGradient>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.glass}" stop-opacity=".28"/><stop offset="1" stop-color="${L.glass}" stop-opacity=".55"/></linearGradient>
+    <filter id="${id}n" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="${id}k"><rect x="66" y="104" width="168" height="216" rx="30"/></clipPath>
   </defs>
-  <ellipse cx="150" cy="302" rx="108" ry="10" fill="#000" opacity=".25"/>
-  <g clip-path="url(#${id}k)">
-    <rect x="40" y="${y}" width="220" height="${300 - y}" fill="url(#${id}c)"/>
-    ${coins > 0 ? `<ellipse cx="150" cy="${y}" rx="96" ry="8" fill="#ffe680"/>` : ""}
-    ${rows.join("")}
-  </g>
-  <path d="M72 78 H228 Q246 78 246 98 V268 Q246 292 222 292 H78 Q54 292 54 268 V98 Q54 78 72 78 Z" fill="url(#${id}g)" stroke="${L.rim}" stroke-width="5" filter="${L.glow}"/>
-  <path d="M76 104 Q71 180 80 262" stroke="#fff" stroke-opacity=".75" stroke-width="7" fill="none" stroke-linecap="round"/>
-  <path d="M224 110 Q229 150 226 190" stroke="#fff" stroke-opacity=".35" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="150" cy="330" rx="100" ry="8" fill="#000" opacity=".22"/>
+  ${drop ? `<g class="dropcoin"><circle cx="150" cy="22" r="14" fill="url(#${id}c)" stroke="#c98a00" stroke-width="2"/><ellipse cx="145" cy="16" rx="5" ry="3.5" fill="#fff" opacity=".7"/></g>` : ""}
+  <rect x="62" y="100" width="176" height="224" rx="34" fill="url(#${id}g)"/>
+  <g clip-path="url(#${id}k)">${coinsSvg}</g>
+  <rect x="62" y="100" width="176" height="224" rx="34" fill="none" stroke="${L.rim}" stroke-width="6" ${glow}/>
+  <path d="M86 150 Q90 126 100 122 Q110 126 112 150" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="6" stroke-linecap="round"/>
   ${kastle}
-  <rect x="62" y="48" width="176" height="34" rx="12" fill="${L.lid}" stroke="${L.lidEdge}" stroke-width="3"/>
-  <rect x="68" y="51" width="164" height="10" rx="5" fill="#fff" opacity=".35"/>
-  <rect x="126" y="58" width="48" height="9" rx="4.5" fill="#14181f"/>
+  <rect x="48" y="58" width="204" height="46" rx="14" fill="${L.lid}" stroke="${L.lidEdge}" stroke-width="3"/>
+  <rect x="48" y="58" width="204" height="24" rx="12" fill="${L.lidTop}"/>
+  <rect x="124" y="66" width="52" height="12" rx="6" fill="#151a22"/>
 </svg>`;
 }
 
@@ -175,12 +181,13 @@ function viewJar() {
     const here = location.href.split("#")[0];
     const deep = "https://phantom.app/ul/browse/" + encodeURIComponent(here) + "?ref=" + encodeURIComponent("https://petecastic.github.io/xcomix-memory/");
     return `${head("A piggy bank for your $DKORN coins.")}
-    <section class="card hero">${jarSvg(42, "glass", { label: "A Coin Jar" })}
+    <section class="card hero">${jarSvg(42, "glass", { label: "A Coin Jar", drop: true })}
+      <div class="say"><img src="../arcade/dkorn-art/dkorn_face.jpg" alt="Dkorn" width="44" height="44"><p>“One drop a day keeps the streak alive.”</p></div>
       <ul class="bullets"><li>Drop <b>1 to 10</b> coins a day.</li><li>Keep a <b>daily streak</b> and watch your jar change.</li><li>Take <b>1 coin</b> back out a day.</li></ul>
       ${msgBox()}
       ${hasWallet ? `<button class="btn" data-act="connect">Start my jar</button>`
-        : `<a class="btn" href="${esc(deep)}">Open in my wallet app</a><p class="hint center">On a phone, open this page inside your wallet app's browser to play.</p>`}
-      <p class="hint center">Your wallet asks before anything moves. This page never asks for a seed phrase.</p>
+        : `<a class="btn" href="${esc(deep)}">Start my jar</a><p class="hint center">On a phone, this opens the game in your coin app so you can play.</p>`}
+      <p class="hint center">You see every move before it happens.</p>
     </section>
     ${oldNote()}`;
   }
@@ -190,11 +197,11 @@ function viewJar() {
     <section class="card hero">${jarSvg(0, "glass", { label: "Your empty jar" })}
       <h2 class="center">Open your jar</h2>
       <p class="center">Pick how many coins go in first. Your jar opens with your first drop.</p>
-      <p class="center hint">In your wallet: <b>${state.wallet.coins.toLocaleString()}</b> coins · Signed in as ${short(state.address)}</p>
+      <p class="center hint">Coins on hand: <b>${state.wallet.coins.toLocaleString()}</b></p>
       ${msgBox()}
       <button class="btn" data-act="start-open" ${state.wallet.coins < 1 ? "disabled" : ""}>Open my jar</button>
-      ${state.wallet.coins < 1 ? `<p class="hint center">This wallet has no $DKORN coins to drop yet.</p>` : ""}
-      <button class="textlink" data-act="disconnect">Switch wallet</button>
+      ${state.wallet.coins < 1 ? `<p class="hint center">No coins on hand to drop yet.</p>` : ""}
+      <button class="textlink" data-act="disconnect">Sign out</button>
     </section>${oldBlock()}`;
   }
   const streak = liveStreak(j, today);
@@ -207,7 +214,7 @@ function viewJar() {
   const canClose = j.coins === 0 && !dropped && !took;
   return `${head()}
   <section class="card hero">
-    ${jarSvg(j.coins, lvl.id, { label: `Your ${lvl.name} jar with ${j.coins} of ${JAR_CAP} coins` })}
+    ${jarSvg(j.coins, lvl.id, { label: `Your ${lvl.name} jar with ${j.coins} of ${JAR_CAP} coins`, drop: !dropped })}
     <div class="count"><b>${j.coins}</b><span> / ${JAR_CAP} coins</span></div>
     <div class="chips"><span class="chip">🔥 ${streak}-day streak</span><span class="chip">Best ${j.bestStreak}</span><span class="chip">${esc(lvl.name)} jar</span></div>
     <div class="clock"><div>New day in <b id="cd">${untilReset()}</b></div><div class="sub">Resets at midnight UTC (${esc(localReset())} your time)</div></div>
@@ -215,12 +222,22 @@ function viewJar() {
     <button class="btn" data-act="start-drop" ${canDrop ? "" : "disabled"}>${dropped ? "Dropped today ✓" : room < 1 ? "Jar is full" : "Drop coins"}</button>
     <button class="btn secondary" data-act="start-take" ${canTake ? "" : "disabled"}>${took ? "Took a coin today ✓" : "Take out 1 coin"}</button>
     ${j.coins === 0 ? `<button class="btn ghost" data-act="start-close" ${canClose ? "" : "disabled"}>Close my jar</button>` : ""}
-    <p class="hint center">In your wallet: ${state.wallet.coins.toLocaleString()} coins · ${short(state.address)} <button class="textlink inline" data-act="disconnect">Switch</button></p>
+    <p class="hint center">Coins on hand: ${state.wallet.coins.toLocaleString()}</p>
+    ${detailsBox()}
+    <button class="textlink" data-act="disconnect">Sign out</button>
   </section>
   <section class="card levels"><h2>Your jar grows with your streak</h2>
     <div class="lvlrow">${LEVELS.map((l) => `<div class="lvl ${l.id === lvl.id ? "on" : ""}">${jarSvg(Math.min(100, 20 + l.days), l.id, { size: "mini", label: l.name + " jar" })}<span>${esc(l.name)}</span><small>${l.days ? l.days + "-day streak" : "Start"}</small></div>`).join("")}</div>
     <p class="hint">Preview of the coming jar levels. Miss a day and the streak cools off; your coins stay put.</p>
   </section>${oldBlock()}`;
+}
+
+function detailsBox() {
+  if (!state.address) return "";
+  const jar = state.jar ? state.jar.address : null;
+  return `<details class="details"><summary>Details</summary>
+    <p class="hint">Signed in as <code>${esc(short(state.address))}</code>${jar ? ` · Jar <a href="${SOLSCAN}account/${esc(jar)}" target="_blank" rel="noopener"><code>${esc(short(jar))}</code></a>` : ""}</p>
+    <p class="hint">Coins are $DKORN on Solana. Every move is shown with its exact cost before it happens.</p></details>`;
 }
 
 function oldNote() {
@@ -262,6 +279,9 @@ function confirmFacts() {
     <li>This is a game. No rewards, and nothing here is a reason to buy or sell $DKORN.</li></ul>`;
 }
 
+function goLabel() {
+  return { open: `Open my jar + drop ${state.amount}`, drop: `Drop ${state.amount}`, take: "Take out 1", close: "Close my jar", "old-take": "Take out 1" }[state.action] || "OK";
+}
 function viewConfirm() {
   const q = state.quote;
   const titles = { open: `Open your jar and drop ${state.amount}`, drop: `Drop ${state.amount} coin${state.amount === 1 ? "" : "s"}`, take: "Take out 1 coin", close: "Close your jar", "old-take": "Take 1 coin from your older jar" };
@@ -281,8 +301,8 @@ function viewConfirm() {
     : state.action === "close" ? `<ul class="facts"><li>Your empty jar closes and its deposit comes back to your wallet. Your streak starts over if you open a new jar.</li></ul>`
     : `<ul class="facts"><li>1 coin comes back from your older jar to your wallet.</li></ul>`;
   return `${head()}
-  <section class="card confirm"><h2>${esc(titles[state.action])}</h2>${cost}<h3>Before you approve</h3>${facts}
-    <button class="btn" data-act="send" ${q && !q.error && !state.busy ? "" : "disabled"}>${state.busy ? "Waiting for your wallet…" : "Approve in my wallet"}</button>
+  <section class="card confirm"><h2>${esc(titles[state.action])}</h2>${cost}<h3>Before you OK this</h3>${facts}
+    <button class="btn" data-act="send" ${q && !q.error && !state.busy ? "" : "disabled"}>${state.busy ? "Check your coin app…" : esc(goLabel())}</button>
     <button class="textlink" data-act="cancel">Not now</button></section>`;
 }
 
@@ -291,12 +311,12 @@ function viewDone() {
   const lines = {
     open: `Your jar is open with <b>${state.amount}</b> coin${state.amount === 1 ? "" : "s"} inside. Day 1 of your streak!`,
     drop: `<b>${state.amount}</b> in. Streak: <b>${j ? liveStreak(j) : 1}</b> day${j && liveStreak(j) === 1 ? "" : "s"}.`,
-    take: `1 coin is back in your wallet.`,
-    close: `Your jar is closed and its deposit is back in your wallet.`,
-    "old-take": `1 coin from your older jar is back in your wallet.`,
+    take: `1 coin is back on hand.`,
+    close: `Your jar is closed and its deposit is back with you.`,
+    "old-take": `1 coin from your older jar is back on hand.`,
   };
   return `${head()}
-  <section class="card hero">${jarSvg(j ? j.coins : 0, levelFor(j ? liveStreak(j) : 0).id)}
+  <section class="card hero pop">${jarSvg(j ? j.coins : 0, levelFor(j ? liveStreak(j) : 0).id)}
     <h2 class="center">${state.action === "close" ? "All set" : "Nice!"}</h2><p class="center">${lines[state.action] || "Done."}</p>
     ${state.sig ? `<p class="center"><a href="${SOLSCAN}tx/${esc(state.sig)}" target="_blank" rel="noopener">See it on Solscan</a></p>` : ""}
     ${state.action === "drop" || state.action === "open" ? `<p class="center hint">Come back after midnight UTC (${esc(localReset())} your time) for your next drop.</p>` : ""}
@@ -314,22 +334,24 @@ function viewTown() {
   </section>
   <p class="hint center">Counts both new jars and older jars. ${t.live ? "" : "Live count is busy right now; showing what we could read."}</p>
   <section class="card"><h2>Streak board</h2>
-    ${t.board.length ? `<ol class="board">${t.board.map((p) => `<li class="${p.owner === state.address ? "you" : ""}">${jarSvg(40, p.look, { size: "mini", label: looks(p.look) + " jar" })}<span class="who">${esc(short(p.owner))}${p.owner === state.address ? ' <em>you</em>' : ""}</span><span class="st">🔥 ${p.streak}</span></li>`).join("")}</ol>`
+    ${t.board.length ? `<ol class="board">${t.board.map((p) => `<li class="${p.owner === state.address ? "you" : ""}">${jarSvg(40, p.look, { size: "mini", label: looks(p.look) + " jar" })}<span class="who">${p.owner === state.address ? "Your jar <em>you</em>" : esc(looks(p.look)) + " jar"}</span><span class="st">🔥 ${p.streak}</span></li>`).join("")}</ol>`
       : `<p>No streaks yet. Be the first!</p>`}
-    <p class="hint">Streaks and jar looks only. Never how many coins anyone has.</p></section>`;
+    <p class="hint">Streaks and jar looks only. Never how many coins anyone has.</p>
+    <details class="details"><summary>Details</summary><p class="hint">Jar owners, in board order:</p><ol class="codes">${t.board.map((p) => `<li><code>${esc(short(p.owner))}</code></li>`).join("")}</ol></details></section>`;
 }
 
 function viewComing() {
   return `${head("What's coming")}
   <section class="card plan"><p class="lead">Here's where the Coin Jar is headed. Everything below is <b>coming soon</b>, and we'll build it in steps. No dates yet.</p>
   <ol class="roadmap">
-    <li><span class="badge">Coming soon</span><h3>🔥 Daily streaks</h3><p>Drop on back-to-back days to build your streak. Bear or Dkorn reacts to every drop. Miss a day and the streak cools off, but your coins stay put.</p></li>
+    <li><span class="badge">Coming soon</span><h3>🔥 Daily streaks</h3><div class="say small"><img src="../arcade/art/bear_face.jpg" alt="Bear" width="36" height="36"><p>“Bear cheers every drop.”</p></div><p>Drop on back-to-back days to build your streak. Bear or Dkorn reacts to every drop. Miss a day and the streak cools off, but your coins stay put.</p></li>
     <li><span class="badge">Coming soon</span><h3>🫙 Jar levels</h3><p>Your jar grows with your streak: <b>Glass → Copper → Neon → Kastle Vault</b>. Same coins, better jar.</p></li>
     <li><span class="badge">Coming soon</span><h3>📰 A daily comic panel</h3><p>Each day you drop unlocks that day's panel of a running X-COMIX strip. Come back tomorrow to see what happens next.</p></li>
     <li><span class="badge">Coming soon</span><h3>🏪 The Jar Shelf at the Neon Corner Deli</h3><p>A public shelf of everyone's jars showing streaks and jar looks. Never how many coins are inside.</p></li>
     <li><span class="badge">Coming soon</span><h3>📚 The group comic</h3><p>When enough jars get a drop in a week, a group comic unlocks for everybody. It counts <b>how many people drop, not how much</b>. It starts weekly and moves to monthly as the town grows.</p>
       <div class="tiers"><div><b>Tier 1</b><span>Small crowd goal</span></div><div><b>Tier 2</b><span>Bigger goal, bigger comic</span></div><div><b>Tier 3</b><span>Town-wide special</span></div></div>
       <p class="hint">Goals scale up as more players join, and we'll run them in seasons.</p></li>
+    <li><span class="badge">Coming soon</span><h3>🃏 The card swap counter</h3><p>Trade X-COMIX cards with other players, card for card, right here in the arcade. $DKORN coins work like arcade tokens at the counter. You always see exactly which card you give and which card you get.</p><p class="hint">No mystery packs: every swap shows both cards up front.</p></li>
     <li><span class="badge">Coming soon</span><h3>🎭 Crowd-panel cameos</h3><p>Jars that helped unlock a group comic can show up in the crowd panel, drawn as your jar art. Never your face.</p></li>
   </ol>
   <p class="hint">All of this is free to play. No rewards, and nothing here is a reason to buy or sell $DKORN.</p></section>`;
@@ -338,15 +360,15 @@ function viewComing() {
 function viewHow() {
   return `${head("How it works")}
   <section class="card how"><ol class="steps">
-    <li><b>Start your jar.</b> Connect your wallet and pick 1 to ${DAILY_MAX} coins. Your jar opens with your first drop.</li>
+    <li><b>Start your jar.</b> Tap Start my jar and pick 1 to ${DAILY_MAX} coins. Your jar opens with your first drop.</li>
     <li><b>Drop once a day.</b> One drop per day, 1 to ${DAILY_MAX} coins. The day flips at midnight UTC (${esc(localReset())} your time).</li>
     <li><b>Take out 1 a day.</b> Any day, you can take 1 coin back out.</li>
     <li><b>Fill it up.</b> A jar holds up to ${JAR_CAP} coins.</li>
     <li><b>Close it when it's empty</b> to get the jar deposit back.</li></ol>
-    <p>Every move shows its exact cost and the full rules on the confirm screen before your wallet asks you to approve.</p></section>
-  <section class="card" id="old"><h2>Older jars</h2><p>Jars made before 30 Nov 2026 used an earlier version. They keep working: connect the same wallet and an "older jar" card shows up on My Jar so you can take coins back out when they're ready. They count on the Town board too. New drops go into the new jar.</p></section>
-  <section class="card"><h2>Safety</h2><p>This page never asks for a seed phrase or private key. Your wallet shows every move before it happens. If something looks off, just cancel.</p>
-  <p class="hint">Game program: <a href="${SOLSCAN}account/4wDqS3v2vKQQS1sa9m4MkRFfMbLEjo6oeRstSGtXyJrc" target="_blank" rel="noopener">view on Solscan</a></p></section>`;
+    <p>Every move shows its exact cost and the full rules on the confirm screen first.</p></section>
+  <section class="card" id="old"><h2>Older jars</h2><p>Jars made before 30 Nov 2026 used an earlier version. They keep working: sign in the same way and an "older jar" card shows up on My Jar so you can take coins back out when they're ready. They count on the Town board too. New drops go into the new jar.</p></section>
+  <section class="card"><h2>Safety</h2><p>This page never asks for a seed phrase or private key. Every move shows its exact cost first, and nothing happens until you OK it. If something looks off, just cancel.</p>
+  <details class="details"><summary>Details</summary><p class="hint">Coins are $DKORN on Solana. Game program: <code>4wDq…yJrc</code> <a href="${SOLSCAN}account/4wDqS3v2vKQQS1sa9m4MkRFfMbLEjo6oeRstSGtXyJrc" target="_blank" rel="noopener">view on Solscan</a></p></details></section>`;
 }
 
 function render() {
@@ -444,7 +466,7 @@ async function connect() {
     state.busy = true; render();
     await refreshMine();
   } catch (e) {
-    state.msg = e?.code === "NO_PROVIDER" ? "No wallet found in this browser." : "Wallet connection was cancelled.";
+    state.msg = e?.code === "NO_PROVIDER" ? "Open this page in your coin app to play." : "Sign-in was cancelled.";
   }
   state.busy = false;
   render();
