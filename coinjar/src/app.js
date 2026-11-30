@@ -60,10 +60,26 @@ function namesMap() {
   return out;
 }
 
+const REPORT_MAIL = "petecastic@mail.grokbot.com";
+const REPORT_SUBJECT = "Coin Jar name report";
+
 function displayName(p) {
   if (p?.name) return p.name;
   if (p?.address && p.address === state.address && state.name) return state.name;
   return shortCode(p?.address || "");
+}
+
+function reportMailto(p) {
+  const code = shortCode(p?.address || "");
+  const chosen = (p?.name || (p?.address && p.address === state.address && state.name) || "").trim();
+  const body = "Short code: " + code + "\nName: " + (chosen || "(none)");
+  return "mailto:" + REPORT_MAIL
+    + "?subject=" + encodeURIComponent(REPORT_SUBJECT)
+    + "&body=" + encodeURIComponent(body);
+}
+
+function reportLink(p) {
+  return '<a class="report" href="' + escapeAttr(reportMailto(p)) + '">Report this name</a>';
 }
 
 function today() { return dayIndex(nowSec()); }
@@ -620,16 +636,17 @@ function viewBoard() {
   const rows = list.length ? list.map((p, i) => {
     const you = state.address && p.address === state.address;
     const name = escapeHtml(displayName(p));
+    const jar = `<div class="jarcell"><span>${name}${you ? ' <span class="you">You</span>' : ""}</span> ${reportLink(p)}</div>`;
     const cells = tab === "jar"
-      ? `<td>${name}${you ? ' <span class="you">You</span>' : ""}</td><td>${p.inJar}</td><td>${p.streak}</td><td>${p.best}</td>`
-      : `<td>${name}${you ? ' <span class="you">You</span>' : ""}</td><td>${p.streak}</td><td>${p.inJar}</td><td>${p.best}</td>`;
+      ? `<td>${jar}</td><td>${p.inJar}</td><td>${p.streak}</td><td>${p.best}</td>`
+      : `<td>${jar}</td><td>${p.streak}</td><td>${p.inJar}</td><td>${p.best}</td>`;
     return `<tr class="${you ? "yourow" : ""}"><td>${i + 1}</td>${cells}</tr>`;
   }).join("") : `<tr><td colspan="5">No jars on the board yet.</td></tr>`;
   const medals = top.map((p, i) => {
     const extra = tab === "jar"
       ? `${p.inJar} in jar · ${p.streak}-day streak`
       : `${p.streak}-day streak · ${p.inJar} in jar`;
-    return `<li><b>${i + 1}.</b> ${escapeHtml(displayName(p))} · ${extra}</li>`;
+    return `<li><span class="rank">${i + 1}.</span> ${escapeHtml(displayName(p))} · ${extra} ${reportLink(p)}</li>`;
   }).join("");
   return `${header("Coin Jar", "The board")}
     <div class="tabs" role="tablist" aria-label="Board sort">
@@ -668,7 +685,7 @@ function viewWhat() {
       <p>When you drop coins, real $DKORN tokens move from your wallet into a public on-chain jar. Deposits are visible to everyone. You can take out 1 coin per day. No rewards.</p>
       <p>A free Jupiter Lock holds each personal jar on the chain. The game page asks for one drop a day of 1 to 10 coins, and one take-out of 1 coin a day. A jar holds up to 100 coins. Arcade scores and the boards count only up to those caps, even if something outside the game sends more.</p>
       <p>The town jar is only a meter. It adds up everyone’s personal jars. No coins move into a shared pot. When the meter fills, a new look unlocks for everyone. Looks, streaks, stickers, and jar names are for fun. No rewards.</p>
-      <p>You can pick a jar name for the board, 3 to 16 letters. Names can’t be slurs or hate, can’t copy a real person or a brand, and can’t be a web address or a ticker. You can change your name. A report path for names will be added.</p>
+      <p>You can pick a jar name for the board, 3 to 16 letters. Names can’t be slurs or hate, can’t copy a real person or a brand, and can’t be a web address or a ticker. You can change your name or report one.</p>
       <p>The house rules stay the same every day, no matter what is going on outside the game.</p>
       <p>We never ask for a key or a seed phrase. A small network fee may apply when coins move. Each drop opens a new public jar lock and holds a refundable network deposit of about ${RENT_SOL_ABOUT} SOL until that lock is later closed. If you skip some take-outs, more than 1 coin may be ready on the chain. This page still asks for 1 coin per day. Nobody can cancel a Coin Jar lock or change who can take coins out of it.</p>
       <p>$TUFD and $DOGED appear on the board only as parody spots. They are not playable jars.</p>
