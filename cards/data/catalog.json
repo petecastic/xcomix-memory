@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "updated_et": "2026-11-26 9:54 PM ET",
+  "updated_et": "2026-11-30 9:04 AM ET",
   "source": "Box mint receipts and inscription ledgers. Minted items only.",
   "counts": {
-    "total": 402,
+    "total": 404,
     "solana": 161,
     "base": 57,
-    "doge": 184,
-    "cards": 388,
+    "doge": 186,
+    "cards": 390,
     "support": 14,
     "by_collection": {
       "founder": 1,
@@ -25,7 +25,7 @@
       "doge_game": 56,
       "doge_show": 28,
       "doge_pause": 1,
-      "doge_arc1": 9,
+      "doge_arc1": 11,
       "doge_yard_issue": 10,
       "multiverse_dkorn": 20
     }
@@ -4973,6 +4973,30 @@
       "asset": "9ff5e5bf28d2059fe1855c9d9bb52913a418fdefdbb01915ce5b8af00a3bdc1fi0",
       "explorer": "https://thedoginalsexplorer.com/inscription/9ff5e5bf28d2059fe1855c9d9bb52913a418fdefdbb01915ce5b8af00a3bdc1fi0",
       "thumb": "thumbs/doge-tg-backup-feast.webp",
+      "minted": true
+    },
+    {
+      "id": "doge-a1-the-lens-turns",
+      "chain": "doge",
+      "collection": "doge_arc1",
+      "num": "A1-17",
+      "name": "The Lens Turns",
+      "kind": "card",
+      "asset": "5532b7bdff5d54fd2cde7b7212f73ceb20ac75cf9b27b8d30101ca7a391e6c10i0",
+      "explorer": "https://thedoginalsexplorer.com/inscription/5532b7bdff5d54fd2cde7b7212f73ceb20ac75cf9b27b8d30101ca7a391e6c10i0",
+      "thumb": "thumbs/doge-a1-the-lens-turns.webp",
+      "minted": true
+    },
+    {
+      "id": "doge-a1-three-flashes-north",
+      "chain": "doge",
+      "collection": "doge_arc1",
+      "num": "A1-18",
+      "name": "Three Flashes North",
+      "kind": "card",
+      "asset": "d9df68a21fae6820af1d43fe7dcec52a021423f7cfe61fb7b71ad35763f9fe13i0",
+      "explorer": "https://thedoginalsexplorer.com/inscription/d9df68a21fae6820af1d43fe7dcec52a021423f7cfe61fb7b71ad35763f9fe13i0",
+      "thumb": "thumbs/doge-a1-three-flashes-north.webp",
       "minted": true
     }
   ]
