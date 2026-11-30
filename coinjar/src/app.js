@@ -499,11 +499,12 @@ function boot() {
   const h = (location.hash || "").replace("#", "");
   if (["town", "coming", "how"].includes(h)) state.tab = h;
   if (h === "what" || h === "plan") state.tab = "coming";
+  if (h === "board") state.tab = "town";
   render();
   refreshTown().then(() => { if (state.tab === "town") render(); }).catch(() => {});
   window.addEventListener("hashchange", () => {
     const x = (location.hash || "").replace("#", "");
-    const t = x === "what" || x === "plan" ? "coming" : ["town", "coming", "how"].includes(x) ? x : "jar";
+    const t = x === "what" || x === "plan" ? "coming" : x === "board" ? "town" : ["town", "coming", "how"].includes(x) ? x : "jar";
     if (t !== state.tab) { state.tab = t; state.step = null; render(); window.scrollTo(0, 0); if (t === "town") refreshTown().then(render); }
   });
 }

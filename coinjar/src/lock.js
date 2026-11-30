@@ -1,4 +1,5 @@
-// Jupiter Lock helpers for personal Coin Jars. Builds and simulates only when asked.
+// LEGACY Jupiter Lock helpers: read old jars and take coins out of them. The old deposit flow is removed;
+// new drops only go into the Coin Jar program (jar.js).
 // The ephemeral base keypair lives in memory for one drop, is never written, and is dropped after use.
 import {
   Connection,
@@ -135,36 +136,6 @@ export function parseJarMemo(text) {
   const n = s.slice(MEMO_PREFIX.length).trim();
   if (!n || n === "-") return { name: null };
   return { name: n };
-}
-
-export function createVestingEscrowV2Ix({
-  base, escrow, escrowToken, sender, senderToken, recipient,
-  start, cliff, frequency = FREQ_SEC, cliffUnlock = 0,
-  amountPerPeriod = COIN_UNITS, numberOfPeriod, updateRecipientMode = 0, cancelMode = 0,
-}) {
-  const data = concatBytes([
-    new Uint8Array(CREATE_VESTING_ESCROW_V2_DISC),
-    u64le(start), u64le(cliff), u64le(frequency),
-    u64le(cliffUnlock), u64le(amountPerPeriod), u64le(numberOfPeriod),
-    new Uint8Array([updateRecipientMode, cancelMode, 0]), // last 0 = remaining_accounts_info None
-  ]);
-  return new TransactionInstruction({
-    programId: programId(),
-    keys: [
-      { pubkey: pk(base), isSigner: true, isWritable: true },
-      { pubkey: pk(escrow), isSigner: false, isWritable: true },
-      { pubkey: mintPk(), isSigner: false, isWritable: false },
-      { pubkey: pk(escrowToken), isSigner: false, isWritable: true },
-      { pubkey: pk(sender), isSigner: true, isWritable: true },
-      { pubkey: pk(senderToken), isSigner: false, isWritable: true },
-      { pubkey: pk(recipient), isSigner: false, isWritable: false },
-      { pubkey: token22(), isSigner: false, isWritable: false },
-      { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
-      { pubkey: eventAuthority(), isSigner: false, isWritable: false },
-      { pubkey: programId(), isSigner: false, isWritable: false },
-    ],
-    data,
-  });
 }
 
 export function claimV2Ix({ escrow, escrowToken, recipient, recipientToken, maxAmount }) {
@@ -417,38 +388,6 @@ export function townFromPlayers(players) {
 
 function LOOKS_LEN() { return 5; }
 
-export function buildDropPlan({ owner, amountCoins, name, start = nowSec() }) {
-  if (amountCoins < 1 || amountCoins > DAILY_CAP) throw new Error("BAD_AMOUNT");
-  const ownerPk = pk(owner);
-  const base = Keypair.generate(); // in memory only; never written
-  const [escrow] = escrowPda(base.publicKey);
-  const escrowToken = ataAddress(escrow, mintPk(), token22(), true);
-  const ownerAta = ataAddress(ownerPk);
-  const ixs = [
-    ComputeBudgetProgram.setComputeUnitLimit({ units: CU_LIMIT_DROP }),
-    ComputeBudgetProgram.setComputeUnitPrice({ microLamports: CU_PRICE }),
-    createAtaIdempotentIx({ payer: ownerPk, ata: escrowToken, owner: escrow }),
-    createVestingEscrowV2Ix({
-      base: base.publicKey,
-      escrow,
-      escrowToken,
-      sender: ownerPk,
-      senderToken: ownerAta,
-      recipient: ownerPk,
-      start,
-      cliff: start,
-      numberOfPeriod: amountCoins,
-    }),
-    memoIx(jarMemo(name), ownerPk),
-  ];
-  return {
-    base, escrow, escrowToken, ownerAta, ixs,
-    start, firstUnlock: start + FREQ_SEC,
-    amountCoins,
-    // caller must discard base after sign; we never persist secretKey
-  };
-}
-
 export function buildClaimPlan({ owner, escrow, maxCoins = 1 }) {
   const ownerPk = pk(owner);
   const escrowPk = pk(escrow.address || escrow);
@@ -467,16 +406,6 @@ export function buildClaimPlan({ owner, escrow, maxCoins = 1 }) {
     }),
   ];
   return { ixs, escrowToken, recipientToken };
-}
-
-export function buildRenamePlan({ owner, name }) {
-  const ownerPk = pk(owner);
-  const ixs = [
-    ComputeBudgetProgram.setComputeUnitLimit({ units: 20_000 }),
-    ComputeBudgetProgram.setComputeUnitPrice({ microLamports: CU_PRICE }),
-    memoIx(jarMemo(name), ownerPk),
-  ];
-  return { ixs };
 }
 
 export async function compileAndPartialSign({ payer, ixs, extraSigners = [] }) {
