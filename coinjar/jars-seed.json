@@ -1,6 +1,9 @@
 {
-  "updated": "2026-11-30T14:09:48Z",
-  "note": "Fallback only if a live read fails. Counts only. No prices.",
+  "updated": "2026-11-30T19:15:00Z",
+  "note": "Fallback only if a live read fails. Addresses and counts only. No prices.",
+  "jars": [
+    "BoCF9sYomcTzp9YMP1rJUwoRJswn9cNftcwP77bxbDev"
+  ],
   "escrows": [
     {
       "address": "dPzmrpqzna1BCSRiCTrS7TD6f7LSokbwNqLeGkNQn5p",

@@ -16,7 +16,7 @@ import {
   CU_LIMIT_DROP, CU_LIMIT_CLAIM, CU_PRICE, RPCS, MEMO_PREFIX,
   CREATE_VESTING_ESCROW_V2_DISC, CLAIM_V2_DISC, VESTING_ESCROW_DISC,
   ESCROW_SIZE, MINT_OFFSET,
-} from "./config.js";
+} from "./legacy-config.js";
 
 const EVENT_SEED = "__event_authority";
 
