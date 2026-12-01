@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "updated_et": "2026-11-30 9:04 AM ET",
+  "updated_et": "2026-12-01 9:14 AM ET",
   "source": "Box mint receipts and inscription ledgers. Minted items only.",
   "counts": {
-    "total": 404,
+    "total": 406,
     "solana": 161,
     "base": 57,
-    "doge": 186,
-    "cards": 390,
+    "doge": 188,
+    "cards": 392,
     "support": 14,
     "by_collection": {
       "founder": 1,
@@ -25,7 +25,7 @@
       "doge_game": 56,
       "doge_show": 28,
       "doge_pause": 1,
-      "doge_arc1": 11,
+      "doge_arc1": 13,
       "doge_yard_issue": 10,
       "multiverse_dkorn": 20
     }
@@ -4997,6 +4997,30 @@
       "asset": "d9df68a21fae6820af1d43fe7dcec52a021423f7cfe61fb7b71ad35763f9fe13i0",
       "explorer": "https://thedoginalsexplorer.com/inscription/d9df68a21fae6820af1d43fe7dcec52a021423f7cfe61fb7b71ad35763f9fe13i0",
       "thumb": "thumbs/doge-a1-three-flashes-north.webp",
+      "minted": true
+    },
+    {
+      "id": "doge-a1-old-bay-on-the-reef",
+      "chain": "doge",
+      "collection": "doge_arc1",
+      "num": "A1-19",
+      "name": "Old Bay on the Reef",
+      "kind": "card",
+      "asset": "3415208abfb41b0ed70453589e078de7e3816ee6f90810f0555d8319e8ebc886i0",
+      "explorer": "https://thedoginalsexplorer.com/inscription/3415208abfb41b0ed70453589e078de7e3816ee6f90810f0555d8319e8ebc886i0",
+      "thumb": "thumbs/doge-a1-old-bay-on-the-reef.webp",
+      "minted": true
+    },
+    {
+      "id": "doge-a1-the-jar-lid-lantern",
+      "chain": "doge",
+      "collection": "doge_arc1",
+      "num": "A1-20",
+      "name": "The Jar-Lid Lantern",
+      "kind": "card",
+      "asset": "09efc759be00e8e39b4fc3d1dc40b7e7ea91d513cccd2e85b57f5023d677d48ai0",
+      "explorer": "https://thedoginalsexplorer.com/inscription/09efc759be00e8e39b4fc3d1dc40b7e7ea91d513cccd2e85b57f5023d677d48ai0",
+      "thumb": "thumbs/doge-a1-the-jar-lid-lantern.webp",
       "minted": true
     }
   ]
