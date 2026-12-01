@@ -30,6 +30,7 @@ let state = {
   busy: false,
   editingName: false,
   nameMsg: "",
+  longLocks: null,     // null = loading | { ok, list }
 };
 
 // ---------- names ----------
@@ -106,6 +107,71 @@ function lockRow(kind, locked) {
 }
 function clockBox(j, today) {
   return `<div class="clock" role="status">${lockRow("drop", j.lastDepositDay === today)}${lockRow("take", j.lastWithdrawDay === today)}</div>`;
+}
+function fmtDkorn(units) {
+  return (Number(units) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 6 });
+}
+function fmtEtDate(unix) {
+  return new Date(unix * 1000).toLocaleString("en-US", {
+    timeZone: "America/New_York",
+    month: "short", day: "numeric", year: "numeric",
+  });
+}
+function fmtYearsDays(unix, nowMs = Date.now()) {
+  const sec = unix - Math.floor(nowMs / 1000);
+  if (sec <= 0) return "Unlocked";
+  const days = Math.floor(sec / 86400);
+  const years = Math.floor(days / 365);
+  const rem = days % 365;
+  const dpart = (n) => (n === 1 ? "1 day" : n.toLocaleString("en-US") + " days");
+  if (years <= 0) return dpart(days) + " left";
+  const ypart = years === 1 ? "1 year" : years + " years";
+  return rem === 0 ? ypart + " left" : `${ypart}, ${dpart(rem)} left`;
+}
+function longLockRow(e, i) {
+  const years = legacy.lockYears(e);
+  const final = legacy.finalUnlockTime(e);
+  const next = legacy.nextUnlockTime(e);
+  const amount = fmtDkorn(legacy.remainingUnits(e));
+  const title = `${years}-year lock`;
+  const proof = `https://lock.jup.ag/escrow/${e.address}`;
+  const scan = `${SOLSCAN}account/${e.address}`;
+  let schedule = "";
+  if (e.numberOfPeriod > 0 && e.amountPerPeriod > 0) {
+    const per = fmtDkorn(e.amountPerPeriod);
+    schedule = `${per} DKORN each year`;
+    if (next && next < final) schedule += `. Next unlock ${fmtEtDate(next)}`;
+    schedule += ".";
+  }
+  const unlocked = final - Math.floor(Date.now() / 1000) <= 0;
+  return `<div class="lock ${unlocked ? "ready" : "wait"}" data-lock="long-${i}">
+    <span class="lline">${esc(title)}</span>
+    <span class="sub">Unlocks ${esc(fmtEtDate(final))}</span>
+    <span class="left"><b id="cd-long-${i}">${esc(fmtYearsDays(final))}</b></span>
+    <span class="qty">${esc(amount)} DKORN${schedule ? " · " + esc(schedule) : ""}</span>
+    <span class="qty"><a class="proof" href="${esc(proof)}" target="_blank" rel="noopener">Proof</a> <a class="proof" href="${esc(scan)}" target="_blank" rel="noopener">Solscan</a></span>
+  </div>`;
+}
+function longLocksBox() {
+  const box = state.longLocks;
+  let body;
+  if (!box) body = `<div class="lock"><span class="lline">Reading the long locks from the chain…</span></div>`;
+  else if (!box.ok) body = `<div class="lock"><span class="lline">Couldn't read the long locks right now.</span></div>`;
+  else if (!box.list.length) body = `<div class="lock"><span class="lline">No long locks found on the chain.</span></div>`;
+  else body = box.list.map(longLockRow).join("");
+  return `<section class="card longlocks" id="long-locks">
+    <h2>Long locks</h2>
+    <p class="hint">Coins locked for years, read live from the chain. These are not the daily jar drops.</p>
+    <div class="clock" role="status">${body}</div>
+  </section>`;
+}
+async function refreshLongLocks() {
+  try {
+    const list = await legacy.fetchLongLocks();
+    state.longLocks = { ok: true, list };
+  } catch {
+    state.longLocks = { ok: false, list: [] };
+  }
 }
 function levelFor(streak) {
   let l = LEVELS[0];
@@ -253,7 +319,8 @@ function viewJar() {
         : `<a class="btn" href="${esc(deep)}">Start my jar</a><p class="hint center">On a phone, this opens the game in your coin app so you can play.</p>`}
       <p class="hint center">You see every move before it happens.</p>
     </section>
-    ${oldNote()}`;
+    ${oldNote()}
+    ${longLocksBox()}`;
   }
   const j = state.jar;
   if (!j) {
@@ -266,7 +333,7 @@ function viewJar() {
       <button class="btn" data-act="start-open" ${state.wallet.coins < 1 ? "disabled" : ""}>Open my jar</button>
       ${state.wallet.coins < 1 ? `<p class="hint center">No coins on hand to drop yet.</p>` : ""}
       <button class="textlink" data-act="disconnect">Sign out</button>
-    </section>${oldBlock()}`;
+    </section>${longLocksBox()}${oldBlock()}`;
   }
   const streak = liveStreak(j, today);
   const lvl = levelFor(streak);
@@ -292,6 +359,7 @@ function viewJar() {
     ${detailsBox()}
     <button class="textlink" data-act="disconnect">Sign out</button>
   </section>
+  ${longLocksBox()}
   <section class="card levels"><h2>Your jar grows with your streak</h2>
     <div class="lvlrow">${LEVELS.map((l) => `<div class="lvl ${l.id === lvl.id ? "on" : ""}">${jarSvg(Math.min(100, 20 + l.days), l.id, { size: "mini", label: l.name + " jar" })}<span>${esc(l.name)}</span><small>${l.days ? l.days + "-day streak" : "Start"}</small></div>`).join("")}</div>
     <p class="hint">Preview of the coming jar levels. Miss a day and the streak cools off; your coins stay put.</p>
@@ -572,6 +640,11 @@ function boot() {
       const el = $("cd-" + kind);
       if (el) el.textContent = text;
     }
+    const locks = state.longLocks && state.longLocks.ok && state.longLocks.list || [];
+    locks.forEach((e, i) => {
+      const el = $("cd-long-" + i);
+      if (el) el.textContent = fmtYearsDays(legacy.finalUnlockTime(e));
+    });
     const d = todayIndex();
     if (d !== tickDay) { tickDay = d; render(); }
   }, 1000);
@@ -579,12 +652,15 @@ function boot() {
   if (["town", "coming", "how"].includes(h)) state.tab = h;
   if (h === "what" || h === "plan") state.tab = "coming";
   if (h === "board") state.tab = "town";
+  if (h === "locks") state.tab = "jar";
   render();
   refreshTown().then(() => { if (state.tab === "town") render(); }).catch(() => {});
+  refreshLongLocks().then(() => { render(); if ((location.hash || "").replace("#", "") === "locks") $("long-locks")?.scrollIntoView({ block: "start" }); }).catch(() => {});
   window.addEventListener("hashchange", () => {
     const x = (location.hash || "").replace("#", "");
-    const t = x === "what" || x === "plan" ? "coming" : x === "board" ? "town" : ["town", "coming", "how"].includes(x) ? x : "jar";
+    const t = x === "what" || x === "plan" ? "coming" : x === "board" ? "town" : x === "locks" ? "jar" : ["town", "coming", "how"].includes(x) ? x : "jar";
     if (t !== state.tab) { state.tab = t; state.step = null; render(); window.scrollTo(0, 0); if (t === "town") refreshTown().then(render); }
+    if (x === "locks") $("long-locks")?.scrollIntoView({ block: "start" });
   });
 }
 

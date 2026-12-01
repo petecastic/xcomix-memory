@@ -303,6 +303,55 @@ export async function fetchEscrowsByAddress(addresses) {
   return out;
 }
 
+// Long-term $DKORN Jupiter Locks (not daily Coin Jar drips). Read-only.
+export const LONG_LOCK_ESCROWS = [
+  "ubsQ1M34RdLFwDgydiRRTctpvYKeYCF76weWk7QfUVa",
+  "7G65aFzB7eK31GTuhieZArHXmw8PNf8HrSfEZE91D3RL",
+  "9Y7mbo36s8KXEE5sfZriHbAcye54364GBwAZTn3Y31bh",
+  "5UF9En4LtRkGSeDFVdMWjGDnjaHhGKYh5jpUSWRs8Aiv",
+  "C1UmdjhMgoBL7No8CvbinBuUckjWiBXHMp5qG5ZvaZqr",
+];
+
+export function finalUnlockTime(e) {
+  return e.numberOfPeriod > 0 ? e.cliffTime + e.frequency * e.numberOfPeriod : e.cliffTime;
+}
+
+export function nextUnlockTime(e, now = nowSec()) {
+  if (e.cancelledAt && e.cancelledAt > 0) return null;
+  const final = finalUnlockTime(e);
+  if (now >= final) return null;
+  if (now < e.cliffTime) return e.cliffTime;
+  if (!e.numberOfPeriod || !e.frequency) return final;
+  const n = Math.floor((now - e.cliffTime) / e.frequency) + 1;
+  return Math.min(final, e.cliffTime + n * e.frequency);
+}
+
+export function lockYears(e) {
+  const start = e.vestingStartTime || e.cliffTime;
+  return Math.round((finalUnlockTime(e) - start) / 31_536_000);
+}
+
+export async function fetchLongLocks(addresses = LONG_LOCK_ESCROWS) {
+  const uniq = [...new Set((addresses || []).filter(Boolean))];
+  const out = [];
+  for (let i = 0; i < uniq.length; i += 100) {
+    const chunk = uniq.slice(i, i + 100);
+    const res = await rpc("getMultipleAccounts", [chunk, { encoding: "base64", commitment: "confirmed" }]);
+    const values = res?.value || [];
+    values.forEach((v, j) => {
+      if (!v?.data?.[0]) return;
+      const raw = Uint8Array.from(atob(v.data[0]), (c) => c.charCodeAt(0));
+      const e = decodeEscrow(raw, chunk[j]);
+      if (!e || e.mint !== MINT) return;
+      if (e.cancelledAt && Number(e.cancelledAt) > 0) return;
+      if (isCoinJarEscrow(e)) return;
+      out.push(e);
+    });
+  }
+  out.sort((a, b) => finalUnlockTime(a) - finalUnlockTime(b));
+  return out;
+}
+
 export function aggregatePlayers(escrows, { names = {}, now = nowSec() } = {}) {
   const by = new Map();
   for (const e of escrows) {

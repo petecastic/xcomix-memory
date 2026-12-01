@@ -75,6 +75,12 @@ p{margin:0 0 12px}
 .lock.ready b{color:var(--lime)}
 .lock.wait b{color:var(--sun)}
 .lock .sub{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px}
+.longlocks .clock{margin:0}
+.longlocks .lock{padding:12px 14px}
+.longlocks .lline{font-size:16px}
+.longlocks .left{display:block;margin:2px 0 4px}
+.longlocks .qty{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px;line-height:1.45}
+.longlocks a.proof{color:var(--sky);font-weight:600;text-decoration:none;margin-right:10px}
 
 /* buttons */
 .btn{display:block;width:100%;margin:0 0 10px;padding:15px 18px;border:0;border-radius:999px;
