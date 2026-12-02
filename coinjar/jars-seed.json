@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T19:15:00Z",
+  "updated": "2026-12-02T14:30:00Z",
   "note": "Fallback only if a live read fails. Addresses and counts only. No prices.",
   "jars": [
     "BoCF9sYomcTzp9YMP1rJUwoRJswn9cNftcwP77bxbDev"
@@ -21,6 +21,42 @@
       "numberOfPeriod": 1,
       "totalClaimedAmount": 0,
       "vestingStartTime": 1796047767,
+      "cancelledAt": 0
+    },
+    {
+      "address": "BXB4UdBuduk5zrcg1PsPQwCQyfkPDvU9jkhdRV8uixpJ",
+      "recipient": "631dUrPhrXGXJJ38BQGubuCuj5s18HnpxssH8c1D8Q8C",
+      "creator": "631dUrPhrXGXJJ38BQGubuCuj5s18HnpxssH8c1D8Q8C",
+      "mint": "A1gRAicaLnYRmKQwRbQCaEEp6iYfu5q5X5gTFAPBeVk",
+      "bump": 255,
+      "updateRecipientMode": 0,
+      "cancelMode": 0,
+      "tokenProgramFlag": 1,
+      "cliffTime": 1796050839,
+      "frequency": 86400,
+      "cliffUnlockAmount": 0,
+      "amountPerPeriod": 10000000,
+      "numberOfPeriod": 1,
+      "totalClaimedAmount": 0,
+      "vestingStartTime": 1796050839,
+      "cancelledAt": 0
+    },
+    {
+      "address": "3Dh8eYcCCQQts5mAMzMEWHq47FtDh7jeoR1WfRbYJ8FC",
+      "recipient": "631dUrPhrXGXJJ38BQGubuCuj5s18HnpxssH8c1D8Q8C",
+      "creator": "631dUrPhrXGXJJ38BQGubuCuj5s18HnpxssH8c1D8Q8C",
+      "mint": "A1gRAicaLnYRmKQwRbQCaEEp6iYfu5q5X5gTFAPBeVk",
+      "bump": 255,
+      "updateRecipientMode": 0,
+      "cancelMode": 0,
+      "tokenProgramFlag": 1,
+      "cliffTime": 1796136614,
+      "frequency": 86400,
+      "cliffUnlockAmount": 0,
+      "amountPerPeriod": 10000000,
+      "numberOfPeriod": 1,
+      "totalClaimedAmount": 0,
+      "vestingStartTime": 1796136614,
       "cancelledAt": 0
     }
   ]

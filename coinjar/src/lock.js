@@ -196,8 +196,12 @@ export function isCoinJarEscrow(e) {
   if (e.recipient !== e.creator) return false;
   if (e.frequency !== FREQ_SEC) return false;
   if (e.cliffUnlockAmount !== 0) return false;
-  if (e.amountPerPeriod !== COIN_UNITS) return false;
-  if (e.numberOfPeriod < 1 || e.numberOfPeriod > DAILY_CAP) return false;
+  // Shape A (original): 1 coin a day for 1..10 days.
+  const dripShape = e.amountPerPeriod === COIN_UNITS && e.numberOfPeriod >= 1 && e.numberOfPeriod <= DAILY_CAP;
+  // Shape B (daily-routine drops): one single period holding 1..10 whole coins.
+  const lumpShape = e.numberOfPeriod === 1 && e.amountPerPeriod >= COIN_UNITS
+    && e.amountPerPeriod <= DAILY_CAP * COIN_UNITS && e.amountPerPeriod % COIN_UNITS === 0;
+  if (!dripShape && !lumpShape) return false;
   if (e.cancelledAt && Number(e.cancelledAt) > 0) return false;
   return true;
 }
