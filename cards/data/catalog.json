@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "updated_et": "2026-12-01 9:14 AM ET",
+  "updated_et": "2026-12-02 9:09 AM ET",
   "source": "Box mint receipts and inscription ledgers. Minted items only.",
   "counts": {
-    "total": 406,
+    "total": 408,
     "solana": 161,
     "base": 57,
-    "doge": 188,
-    "cards": 392,
+    "doge": 190,
+    "cards": 394,
     "support": 14,
     "by_collection": {
       "founder": 1,
@@ -25,7 +25,7 @@
       "doge_game": 56,
       "doge_show": 28,
       "doge_pause": 1,
-      "doge_arc1": 13,
+      "doge_arc1": 15,
       "doge_yard_issue": 10,
       "multiverse_dkorn": 20
     }
@@ -5021,6 +5021,30 @@
       "asset": "09efc759be00e8e39b4fc3d1dc40b7e7ea91d513cccd2e85b57f5023d677d48ai0",
       "explorer": "https://thedoginalsexplorer.com/inscription/09efc759be00e8e39b4fc3d1dc40b7e7ea91d513cccd2e85b57f5023d677d48ai0",
       "thumb": "thumbs/doge-a1-the-jar-lid-lantern.webp",
+      "minted": true
+    },
+    {
+      "id": "doge-a1-under-slip-seven",
+      "chain": "doge",
+      "collection": "doge_arc1",
+      "num": "A1-21",
+      "name": "Under Slip 7",
+      "kind": "card",
+      "asset": "be867643d405437500b779eea0a1ab5013b3bbdc11b8fb5a81e18721511bcfbci0",
+      "explorer": "https://thedoginalsexplorer.com/inscription/be867643d405437500b779eea0a1ab5013b3bbdc11b8fb5a81e18721511bcfbci0",
+      "thumb": "thumbs/doge-a1-under-slip-seven.webp",
+      "minted": true
+    },
+    {
+      "id": "doge-a1-gully-on-the-crate",
+      "chain": "doge",
+      "collection": "doge_arc1",
+      "num": "A1-22",
+      "name": "Gully on the Crate",
+      "kind": "card",
+      "asset": "55e2d15959820edfbe8f5a87f0528e364f0746a57809d68198c81e531a6bc3f2i0",
+      "explorer": "https://thedoginalsexplorer.com/inscription/55e2d15959820edfbe8f5a87f0528e364f0746a57809d68198c81e531a6bc3f2i0",
+      "thumb": "thumbs/doge-a1-gully-on-the-crate.webp",
       "minted": true
     }
   ]
