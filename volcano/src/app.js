@@ -519,21 +519,21 @@ async function send() {
     if (!sim || sim.err) throw friendly(explain(sim?.err, sim?.logs));
     let asked = false;
     try {
-    asked = true;
-    const sig = await signAndSend(tx, { sendRaw: (signed) => sendSigned(signed) });
-    state.sig = sig;
-    state.note = "pending";
-    state.screen = "success";
-    state.busy = false;
-    render();
-    const mine = ++waitGen;
-    const res = await waitFor(sig);
-    if (mine !== waitGen) return;
-    if (res.ok) advanceLine();
-    if (state.sig !== sig) return;
-    state.note = res.ok ? "confirmed" : (res.err === "TIMEOUT" ? "pending" : "failed");
-    refreshFed();
-    refreshBurns().then(() => { if (state.screen === "success") render(); }).catch(() => {});
+      asked = true;
+      const sig = await signAndSend(tx, { sendRaw: (signed) => sendSigned(signed) });
+      state.sig = sig;
+      state.note = "pending";
+      state.screen = "success";
+      state.busy = false;
+      render();
+      const mine = ++waitGen;
+      const res = await waitFor(sig);
+      if (mine !== waitGen) return;
+      if (res.ok) advanceLine();
+      if (state.sig !== sig) return;
+      state.note = res.ok ? "confirmed" : (res.err === "TIMEOUT" ? "pending" : "failed");
+      refreshFed();
+      refreshBurns().then(() => { if (state.screen === "success") render(); }).catch(() => {});
     } catch (e) {
       if (e?.code === "WRONG_CLUSTER") {
         state.screen = "blocked";
