@@ -1,0 +1,58 @@
+/* Vault Wall · arcade nav, cabinet clocks */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{background:#0a0812}
+body{min-height:100vh;color:#fff6ee;font:400 16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:
+    radial-gradient(70% 36% at 50% 0%,rgba(255,210,74,.16),transparent 70%),
+    linear-gradient(180deg,#2a1038 0%,#14081c 40%,#0c0610 100%)}
+a{color:#ffd24a}
+:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+.top{background:#0a0812;border-bottom:4px solid #ff2e63;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:6;flex-wrap:wrap}
+.logo{font:900 22px Impact,"Arial Black",sans-serif;color:#fff;letter-spacing:.5px;text-shadow:2px 2px 0 #ff2e63;text-decoration:none;line-height:1}
+.logo span{color:#ffd400}
+.logo small{display:block;font:900 11px Impact,sans-serif;letter-spacing:2px;color:#fff;text-shadow:none}
+.sitenav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 0 100%;order:3;min-width:0;padding-bottom:2px}
+.sitenav a{flex:none;text-decoration:none;color:#000;background:linear-gradient(#fff,#cfd8ff);border:2px solid #000;border-radius:20px;padding:6px 12px;font:900 15px Impact,sans-serif;letter-spacing:.4px;line-height:1}
+.sitenav a[aria-current="page"]{background:linear-gradient(#ffe27a,#f0b429);color:#1a0c08}
+.clk{margin-left:auto;font:900 13px "Courier New",monospace;background:#f5e6b8;color:#000;border:2px solid #000;border-radius:20px;padding:4px 8px;flex:none}
+@media (min-width:900px){
+  .logo small{display:inline;margin-left:6px}
+  .sitenav{order:0;flex:1 1 auto;width:auto}
+}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 16px 40px}
+h1{margin:0;text-align:center;font:900 46px/1 Impact,"Arial Black",sans-serif;color:#ffd400;-webkit-text-stroke:1.5px #000;text-shadow:3px 3px 0 #ff2e63}
+.lead{text-align:center;max-width:38rem;margin:8px auto 6px;color:#f0d7c4}
+.src{text-align:center;color:#e7c3b2;font-size:13px;margin:0 0 14px}
+.fed{display:block;max-width:420px;margin:0 auto 16px;text-align:center;text-decoration:none;color:#fff6ee;
+  background:linear-gradient(180deg,rgba(255,120,40,.18),rgba(255,255,255,.05));
+  border:1px solid rgba(255,180,80,.4);border-radius:24px;padding:14px 16px}
+.fed span{display:block;font:700 12px/1 sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ffb15a}
+.fed b{display:block;margin-top:4px;font:800 48px/1 Impact,"Arial Black",sans-serif;color:#ffd24a;text-shadow:0 0 18px rgba(255,90,31,.45)}
+.fed small{display:block;margin-top:4px;color:#e7c3b2}
+.fed small[hidden]{display:none}
+.doors{text-align:center;font:900 13px "Courier New",monospace;color:#2ee6ff;letter-spacing:1px;margin:0 0 10px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.tile{background:#120814;border:3px solid #000;border-radius:18px;padding:14px 14px 12px;box-shadow:4px 4px 0 #000}
+.tile h2{margin:0 0 6px;font:900 20px/1.15 Impact,"Arial Black",sans-serif;color:#ffd400;letter-spacing:.3px}
+.amt{margin:0 0 8px;font:800 22px/1.2 sans-serif;color:#fff}
+.clock{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.unit{flex:1 1 90px;background:#050806;border:2px solid #143;border-radius:12px;text-align:center;padding:8px 4px 6px}
+.unit b{display:block;font:900 clamp(28px,6vw,42px)/1 "Courier New",monospace;color:#39ff9c;text-shadow:0 0 10px #39ff9c88;font-variant-numeric:tabular-nums}
+.unit span{display:block;margin-top:2px;font:700 10px/1 "Courier New",monospace;letter-spacing:1px;color:#7dff8a;text-transform:uppercase}
+.unit.sm b{font-size:22px}
+.tick{flex:1 0 100%;margin:0;text-align:center;font:700 12px "Courier New",monospace;color:#7dff8a}
+.when,.note{margin:0 0 4px;color:#e7c3b2;font-size:14px}
+.open{margin:0 0 8px;font:900 22px Impact,sans-serif;color:#7dff5a}
+.go{display:inline-block;margin-top:8px;text-decoration:none;color:#1a0c08;background:linear-gradient(#ffe27a,#f0b429);border:2px solid #000;border-radius:999px;padding:6px 12px;font:900 14px Impact,sans-serif}
+.empty{text-align:center;color:#e7c3b2}
+.foot{text-align:center;color:#c7b3c4;font-size:12px;margin:18px 0 0}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.noscript{max-width:40rem;margin:16px auto;background:#fff8f3;color:#2a140f;padding:16px;border-radius:16px}
+@media (max-width:640px){
+  h1{font-size:36px}
+  .fed b{font-size:40px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
