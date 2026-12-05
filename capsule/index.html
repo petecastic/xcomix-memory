@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Family Capsule · X-COMIX Arcade</title>
+<meta name="theme-color" content="#140e28">
+<meta name="description" content="Seal a family keepsake of $DKORN until a day you pick, or open a shared family wallet. Signed in your own Phantom. Fan arcade fun.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Family Capsule · X-COMIX Arcade">
+<meta name="twitter:description" content="A family keepsake sealed until the day you pick. Your Phantom signs. The arcade never sees a key.">
+<meta property="og:title" content="Family Capsule · X-COMIX Arcade">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://petecastic.github.io/xcomix-memory/capsule/">
+<meta property="og:description" content="A family keepsake sealed until the day you pick. Your Phantom signs. The arcade never sees a key.">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../arcade/common.css">
+<link rel="stylesheet" href="../arcade/hub.css">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body class="hub capsule">
+<a class="sr" href="#sheet">Skip to the capsule</a>
+<header class="top">
+  <a class="logo" href="../">X-<span>COMIX</span> <small>ARCADE</small></a>
+  <nav class="sitenav" aria-label="Arcade">
+    <a href="../">Games</a>
+    <a href="../doge-yard/">Doge Yard</a>
+    <a href="../shop/">Shop</a>
+    <a href="../cards/">Cards</a>
+    <a href="../binder/">Binder</a>
+    <a href="../vault-clock/">Clock</a>
+    <a href="./" aria-current="page">Capsule</a>
+  </nav>
+  <div class="clk" title="The mill clock, stuck">12:49</div>
+</header>
+<div class="wrap">
+  <div class="hero">
+    <h1 class="free">FAMILY CAPSULE</h1>
+    <p class="tagline">Seal it. Date it. Leave it with the family.</p>
+    <p class="lead">Put a little $DKORN in a capsule until a birthday, a reunion, or a year from tonight. Or make a family wallet first, a shared cabinet that opens only when enough Phantoms agree. Your wallet signs. The arcade never sees a key.</p>
+  </div>
+  <div class="sheet" id="sheet">
+    <section class="box wallet" aria-label="Phantom">
+      <div class="row spread">
+        <div>
+          <p class="kicker">Your Phantom</p>
+          <p id="walletLine">Connect the Phantom that will sign. Each family member uses their own.</p>
+          <p id="balances" class="hint"></p>
+        </div>
+        <div class="row tight">
+          <button type="button" class="on" id="connect">Connect Phantom</button>
+          <button type="button" id="disconnect" hidden>Disconnect</button>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="dry"> Practice mode. Build the transaction and stop before Phantom signs.</label>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Capsule">
+      <button type="button" class="on" id="tabFamily" role="tab" aria-selected="true" aria-controls="panelFamily">Family wallet</button>
+      <button type="button" id="tabSeal" role="tab" aria-selected="false" aria-controls="panelSeal">Seal a capsule</button>
+      <button type="button" id="tabMine" role="tab" aria-selected="false" aria-controls="panelMine">My capsules</button>
+    </div>
+    <p class="banner" id="banner" hidden></p>
+    <p class="status" id="status" role="status"></p>
+    <p class="err" id="err" role="alert" hidden></p>
+
+    <section id="panelFamily" role="tabpanel" class="box" aria-labelledby="tabFamily">
+      <h2>Family wallet</h2>
+      <p>A Squads cabinet. Add the other Phantoms, pick how many have to agree, and create it. The vault address is the family wallet. Copy it before you send anything there.</p>
+      <p class="hint">You are member one. Add at least one more address. Before anything is signed, the page shows the rent and the Squads creation fee.</p>
+      <label for="memberIn">Another family Phantom</label>
+      <div class="row pair">
+        <input id="memberIn" autocomplete="off" spellcheck="false" placeholder="Solana address" enterkeyhint="done">
+        <button type="button" id="memberAdd">Add</button>
+      </div>
+      <ul class="members" id="memberList"></ul>
+      <label for="threshold">How many have to agree</label>
+      <select id="threshold"></select>
+      <p class="hint" id="thresholdHint"></p>
+      <button type="button" class="on" id="reviewFamily">Review family wallet</button>
+      <div id="familyResult"></div>
+      <h3>Made in this browser</h3>
+      <ul class="saved" id="savedFamilies"></ul>
+    </section>
+
+    <section id="panelSeal" role="tabpanel" class="box" hidden aria-labelledby="tabSeal">
+      <h2>Seal a capsule</h2>
+      <p>One opening, on the day you pick. The whole amount waits until then. After that, the person you named can claim it.</p>
+      <div class="warnbox" id="sealWarn">Once it is sealed, nobody can open it early. The default is permanent: nobody can cancel it, and nobody can change who it opens for.</div>
+      <label for="amount">Amount of $DKORN</label>
+      <input id="amount" inputmode="decimal" autocomplete="off" placeholder="1" value="1">
+      <label for="unlock">Unlock date and time</label>
+      <input id="unlock" type="datetime-local">
+      <div class="row wrap">
+        <button type="button" id="presetSoon" class="ghost">10 minutes</button>
+        <button type="button" id="presetYear" class="ghost">1 year</button>
+        <button type="button" id="presetYearDay" class="ghost">New Year noon</button>
+      </div>
+      <label for="birth">Their birthday, if you want the 18th</label>
+      <div class="row">
+        <input id="birth" type="date" autocomplete="off">
+        <button type="button" id="preset18" class="ghost">Their 18th birthday</button>
+      </div>
+      <p class="hint">The birthdate stays in this box. It is not saved and it is not sent. Only the unlock moment is written on chain.</p>
+      <fieldset>
+        <legend>Who it opens for</legend>
+        <label class="choice"><input type="radio" name="who" value="me" checked> This Phantom</label>
+        <label class="choice"><input type="radio" name="who" value="family"> A family wallet from this browser</label>
+        <select id="familyPick"></select>
+        <label class="choice"><input type="radio" name="who" value="other"> Another address</label>
+        <input id="otherAddr" autocomplete="off" spellcheck="false" placeholder="Solana address or a vault address">
+      </fieldset>
+      <label for="title">Title</label>
+      <input id="title" maxlength="48" autocomplete="off" placeholder="For the porch light">
+      <button type="button" class="on" id="reviewSeal">Review capsule</button>
+      <div id="sealResult"></div>
+    </section>
+
+    <section id="panelMine" role="tabpanel" class="box" hidden aria-labelledby="tabMine">
+      <h2>My capsules</h2>
+      <p>Escrows of this $DKORN mint where the connected Phantom is the creator or the one it opens for.</p>
+      <div class="row pair">
+        <input id="lookup" autocomplete="off" spellcheck="false" placeholder="Look up an escrow address">
+        <button type="button" id="lookupGo">Look up</button>
+      </div>
+      <div id="lookupResult"></div>
+      <div id="capsuleList"></div>
+    </section>
+
+    <details class="box slim">
+      <summary>Network</summary>
+      <p class="hint">Public RPC by default. Paste another https endpoint if this one is busy. A devnet URL will not seal mainnet $DKORN. Phantom has to be on the same network as this RPC.</p>
+      <label for="rpc">RPC URL</label>
+      <input id="rpc" autocomplete="off" spellcheck="false" placeholder="https://solana-rpc.publicnode.com">
+      <div class="row">
+        <button type="button" id="rpcSave">Use this RPC</button>
+        <button type="button" id="rpcReset" class="ghost">Use the public default</button>
+      </div>
+      <p class="hint" id="rpcNow"></p>
+    </details>
+  </div>
+  <footer class="site">X-COMIX MULTIVERSE · Family Capsule · “X-COMIX, we never close.”<span class="legal">Fan arcade keepsake. Not financial advice. $DKORN moves only when your Phantom signs.</span></footer>
+</div>
+
+<dialog id="confirm" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle"></h2>
+  <dl id="confirmRows"></dl>
+  <p class="warnbox" id="confirmWarn"></p>
+  <h3>SOL this signature spends</h3>
+  <ul id="confirmFees"></ul>
+  <p id="confirmTotal" class="total"></p>
+  <p class="hint" id="confirmNote"></p>
+  <div class="row">
+    <button type="button" id="confirmBack">Go back</button>
+    <button type="button" class="on" id="confirmGo">Sign</button>
+  </div>
+  <button type="button" id="confirmPractice" class="ghost wide">Practice run (do not sign)</button>
+</dialog>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
