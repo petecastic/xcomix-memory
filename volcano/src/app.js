@@ -3,7 +3,7 @@
 // It never auto-connects and never auto-signs. Coins are burned from the player's own token account.
 // They are not transferred to the arcade, to Dkorn, or to anyone else.
 
-import { MINT, SOLSCAN } from "./config.js";
+import { SOLSCAN } from "./config.js";
 import {
   parseAmount, formatRaw, formatSol, buildBurnIxs, compile, simulate, networkFee,
   fetchHolding, fetchSol, fetchFed, fetchRecentBurns, topFeeders,
@@ -14,13 +14,13 @@ import { connect as walletConnect, disconnect as walletDisconnect, signAndSend, 
 const $ = (id) => document.getElementById(id);
 const PRESETS = [1, 10, 100, 1000];
 const PRESET_NAME = { 1: "A pebble", 10: "A snack", 100: "A bucket", 1000: "A crate" };
-const BLURB = "The Quiet Stack is a blown transformer stack past Sub-Station 13, in the 3 AM Valley. The Circuit 13 blowout was at 12:49. Dkorn, the antlered ape-moose, feeds it coins from his own pocket. The stack keeps every coin.";
+const BLURB = "Out past the buzzing fence at Sub-Station 13, in the 3 AM Valley, a blown transformer stack learned to glow like a little volcano. That's Dkorn's volcano — home turf of the antlered ape-moose who keeps the night shift quiet. After the Circuit 13 blowout at 12:49, leftover grid-static settled into arcade coins. They rattle. They fizz. They would wake Kernel if you left them on the truck. So Dkorn feeds them to the stack. One toss, one swallow, one soft burp of blue spark. The coins are gone for good. The baby sleeps. The grid can wait.";
 const LINES = [
-  "Past Sub-Station 13. The Quiet Stack is still warm from 12:49.",
-  "Circuit 13 blew at 12:49. The stack never cooled.",
-  "Blown transformer. Hungry crater. I tip the bucket.",
-  "The 3 AM Valley keeps this stack. I keep feeding it.",
-  "Antlers back. Coins in. The Quiet Stack does not give them back.",
+  "Gone forever. Kernel didn’t even stir.",
+  "The stack burped a blue spark and went back to sleep.",
+  "That’s one less rattle in the truck.",
+  "The grid can wait. The baby cannot.",
+  "Antlers up. Quiet Mode holds.",
 ];
 const LINE_KEY = "xcomix-volcano-line";
 
@@ -89,13 +89,9 @@ function stageClass() {
 }
 
 function stage() {
-  return `<section class="${stageClass()}" aria-label="Dkorn's volcano">
-    <img class="scene" src="assets/volcano-placeholder.svg" alt="Art placeholder. A cartoon volcano with Dkorn, the antlered ape-moose, on the rim. Replace volcano/assets/volcano-placeholder.svg.">
-    <span class="ribbon">Art placeholder</span>
-    <span class="glow" aria-hidden="true"></span>
-    <span class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-    <span class="coins" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-    <span class="burst" aria-hidden="true"></span>
+  return `<section class="${stageClass()}" aria-label="Dkorn at the Quiet Stack">
+    <img class="scene" src="assets/volcano_hero_1600x900.webp" alt="Dkorn, the antlered ape-moose in a hard hat, beside the glowing Quiet Stack" width="1600" height="900">
+    <span class="toss" role="img" aria-label="A coin tosses into the stack"></span>
   </section>`;
 }
 
@@ -134,11 +130,7 @@ function advanceLine() {
 function loreBlock() {
   return `<aside class="lore" id="lore">
     <p class="blurb" id="loreText">${esc(BLURB)}</p>
-  </aside>
-  <figure class="artslot">
-    <img src="assets/dkorn-placeholder.svg" alt="Art placeholder for Dkorn at the crater. Replace volcano/assets/dkorn-placeholder.svg." width="120" height="140">
-    <figcaption>Art placeholder · Dkorn at the rim</figcaption>
-  </figure>`;
+  </aside>`;
 }
 
 function feedList() {
@@ -175,7 +167,7 @@ function how() {
   </ol>
   <p class="hint">This is a game in the arcade. It is not a reason to buy or sell $DKORN.</p>
   <details class="details"><summary>Details</summary>
-    <p class="hint">Coins are $DKORN on Solana mainnet. Mint <a href="${SOLSCAN}token/${MINT}" target="_blank" rel="noopener"><code>${esc(short(MINT))}</code></a>. The feed is a Token-2022 burn. Your wallet is the only signer.</p>
+    <p class="hint">The coins are $DKORN on Solana. Feeding burns them from your own wallet. This page never holds them, and your wallet is the only signer.</p>
   </details></section>`;
 }
 
@@ -295,9 +287,15 @@ function viewSuccess() {
   const link = state.sig
     ? `<p class="center"><a class="receipt" href="${SOLSCAN}tx/${esc(state.sig)}" target="_blank" rel="noopener">See it on Solscan</a></p>`
     : "";
-  return `${stage()}${counter()}
+  return `<section class="fedshot">
+    <img src="assets/volcano_fed_panel_1080.png" alt="Dkorn cheers on the Quiet Stack. The volcano is fed." width="1080" height="1080">
+  </section>
+  <div class="burst">
+    <img src="assets/fed_burst_blank_transparent.png" alt="">
+    <p>${esc(state.line)}</p>
+  </div>
+  ${counter()}
   <section class="card hero pop">
-    ${say()}
     <h2 class="center">${title}</h2>
     <p class="center">${body}</p>
     ${link}

@@ -45,40 +45,21 @@ p{margin:0 0 12px}
   padding:16px;margin:0 0 14px;box-shadow:0 12px 30px rgba(0,0,0,.28)}
 .hero{background:radial-gradient(80% 60% at 50% 0%,rgba(255,90,31,.2),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.04))}
 
-.stage{position:relative;border-radius:28px;overflow:hidden;margin:0 0 14px;aspect-ratio:16/10;
-  border:1px solid rgba(255,180,80,.4);box-shadow:0 16px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.4);
+.stage{position:relative;border-radius:28px;overflow:hidden;margin:0 0 14px;aspect-ratio:16/9;
+  border:1px solid rgba(255,180,80,.4);box-shadow:0 16px 40px rgba(0,0,0,.35);
   background:#1a0a12}
-.scene{width:100%;height:100%;object-fit:cover;display:block}
-.ribbon{position:absolute;top:10px;left:10px;z-index:2;font:700 10px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;
-  color:#1a0c08;background:var(--sun);border-radius:999px;padding:6px 8px}
-.glow{position:absolute;left:38%;top:33%;width:28%;height:18%;border-radius:50%;z-index:1;pointer-events:none;
-  background:radial-gradient(circle,rgba(255,220,120,.85),rgba(255,80,20,.35) 55%,transparent 72%);
-  filter:blur(2px);animation:pulse 2.4s ease-in-out infinite}
-.embers{position:absolute;inset:0;pointer-events:none;z-index:1}
-.embers i{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffd24a;opacity:.8;bottom:30%;
-  animation:ember 3.2s linear infinite}
-.embers i:nth-child(1){left:48%}
-.embers i:nth-child(2){left:54%;animation-delay:.6s}
-.embers i:nth-child(3){left:42%;animation-delay:1.1s;width:4px;height:4px}
-.embers i:nth-child(4){left:58%;animation-delay:1.7s}
-.embers i:nth-child(5){left:50%;animation-delay:2.2s;width:5px;height:5px}
-.coins{position:absolute;inset:0;pointer-events:none;z-index:2}
-.coins i{position:absolute;left:50%;top:8%;width:16px;height:16px;margin-left:-8px;border-radius:50%;
-  background:radial-gradient(circle at 35% 35%,#fff6c2,#f5b400 55%,#a85a00);
-  box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);opacity:0}
-.stage.feeding .coins i,.stage.erupt .coins i{animation:fall 1.6s ease-in infinite}
-.stage .coins i:nth-child(2){animation-delay:.25s;margin-left:-22px}
-.stage .coins i:nth-child(3){animation-delay:.5s;margin-left:10px}
-.stage .coins i:nth-child(4){animation-delay:.8s}
-.stage .coins i:nth-child(5){animation-delay:1.05s;margin-left:-14px}
-.stage:not(.feeding):not(.erupt) .coins i:first-child{animation:fall 3.4s ease-in infinite}
-.burst{position:absolute;left:50%;top:42%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none;z-index:3;
-  background:radial-gradient(circle,#fff 0%,#ffd24a 35%,#ff5a1f 70%,transparent 72%)}
-.stage.erupt .burst{animation:boom .9s ease-out both}
-@keyframes pulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.08);opacity:1}}
-@keyframes ember{0%{transform:translateY(0) scale(1);opacity:0}15%{opacity:.9}100%{transform:translateY(-90px) scale(.4);opacity:0}}
-@keyframes fall{0%{transform:translateY(0) scale(1);opacity:0}12%{opacity:1}72%{opacity:1}100%{transform:translateY(150px) scale(.45);opacity:0}}
-@keyframes boom{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(16)}}
+.scene{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
+.toss{position:absolute;width:148px;height:148px;right:7%;bottom:7%;
+  background:url("assets/coin_drop_spritesheet_12x384.png") 0 0 / 1776px 148px no-repeat;
+  animation:cointoss 1.2s steps(12) infinite;pointer-events:none}
+.stage.feeding .toss,.stage.erupt .toss{animation-duration:.7s}
+@keyframes cointoss{to{background-position:-1776px 0}}
+.fedshot{margin:0 auto 8px;max-width:520px;border-radius:28px;overflow:hidden;border:1px solid rgba(255,180,80,.4);background:#1a0a12}
+.fedshot>img{width:100%;height:auto;display:block}
+.burst{position:relative;width:min(240px,70%);margin:-28px auto 14px}
+.burst img{width:100%;height:auto;display:block}
+.burst p{position:absolute;inset:30% 16%;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;
+  color:#2a1008;font:800 16px/1.2 var(--display)}
 
 .countlabel{text-align:center;font:700 12px/1 var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--ember);margin:0 0 4px}
 .count{text-align:center;margin:0}
@@ -169,5 +150,5 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .coins i{opacity:.85}
+  .toss{animation:none;background-position:0 0}
 }

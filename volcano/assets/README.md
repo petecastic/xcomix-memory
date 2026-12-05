@@ -1,10 +1,13 @@
-# Art placeholders
+# Volcano art and lore
 
-The lore is approved and lives in `../LORE.md` and `lore.txt`. Art is still a stand-in.
+Lore is locked in `LORE.md`. The page shows the blurb and the five flavor lines from that file.
 
-- `volcano-placeholder.svg` — the crater scene. A small "Art placeholder" ribbon sits on it until this drawing is replaced.
-- `dkorn-placeholder.svg` — the stand-in of Dkorn at the rim (antlered ape-moose, hard hat, hi-vis). Shown in the dashed art slot under the lore.
+Used on the page:
 
-The hub tile is `arcade/promo/volcano.png`. Replace that too when the final poster is ready.
+- `volcano_hero_1600x900.webp` — header, no title text
+- `volcano_hero_1600x900_titled.webp` — the same picture with the gold title, used on the arcade board and link previews
+- `coin_drop_spritesheet_12x384.png` — 12 frames, animated with CSS `steps(12)`
+- `volcano_fed_panel_1080.png` — the success picture
+- `fed_burst_blank_transparent.png` — burst with the flavor line laid on top
 
-Tone: fan arcade. No investment, profit, or price language. Dkorn is the antlered ape-moose.
+The duplicate hero PNG, the individual coin frames, and the burst that already has words on it are not in this branch. The page uses the lighter webp heroes.
