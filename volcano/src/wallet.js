@@ -64,21 +64,22 @@ export async function signAndSend(tx, { sendRaw } = {}) {
     err.code = "NO_PROVIDER";
     throw err;
   }
-  try {
-    if (typeof p.signAndSendTransaction === "function") {
+  // One prompt per feed. If the wallet can sign and send, that is the only ask.
+  // A failure there must not open a second signTransaction prompt.
+  if (typeof p.signAndSendTransaction === "function") {
+    try {
       const out = await p.signAndSendTransaction(tx);
       const sig = asSig(out);
       if (!sig) throw new Error("NO_SIG");
       return sig;
+    } catch (e) {
+      if (cancelled(e)) {
+        const err = new Error("CANCELLED");
+        err.code = "CANCELLED";
+        throw err;
+      }
+      throw e;
     }
-  } catch (e) {
-    if (cancelled(e)) {
-      const err = new Error("CANCELLED");
-      err.code = "CANCELLED";
-      throw err;
-    }
-    // fall through to sign + send
-    if (!sendRaw) throw e;
   }
   let signed;
   try {

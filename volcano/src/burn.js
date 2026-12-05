@@ -272,6 +272,8 @@ const BURN_TYPES = new Set(["burn", "burnChecked"]);
 function pushBurn(out, ix, when, signature) {
   const parsed = ix?.parsed;
   if (!parsed || !BURN_TYPES.has(parsed.type)) return;
+  const program = ix.program || "";
+  if (program && program !== "spl-token" && program !== "spl-token-2022") return;
   const info = parsed.info || {};
   if (info.mint !== MINT) return;
   const amount = info.tokenAmount?.amount ?? info.amount;
@@ -302,7 +304,7 @@ export function burnsFromTx(tx, signature) {
 }
 
 // Recent burns that mention the mint. Stops early if a public RPC rate-limits us.
-export async function fetchRecentBurns({ limit = 25, maxFetch = 12 } = {}) {
+export async function fetchRecentBurns({ limit = 8, maxFetch = 4 } = {}) {
   let sigs;
   try {
     sigs = await rpc("getSignaturesForAddress", [MINT, { limit, commitment: "confirmed" }]);

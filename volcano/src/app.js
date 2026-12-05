@@ -37,6 +37,7 @@ const state = {
   burnsNote: "",
   feeders: [],
   quote: null,
+  again: "",
   sig: null,
   note: "", // pending | confirmed | failed
   msg: "",
@@ -151,10 +152,10 @@ function feedList() {
       </li>`).join("")}</ol>`
     : (unknown ? "" : `<p>No feeds yet. The crater is quiet.</p>`);
   const board = state.feeders.length
-    ? `<h3>Recent feeders</h3><ol class="board">${state.feeders.map((f) => `<li class="${f.owner === state.address ? "you" : ""}"><a href="${SOLSCAN}account/${esc(f.owner)}" target="_blank" rel="noopener">${esc(short(f.owner))}</a><b>${esc(formatRaw(f.raw))}</b></li>`).join("")}</ol><p class="hint">From the latest feeds we could read. Not a full history.</p>`
-    : (unknown ? "" : `<p class="hint">Top feeders show up here once someone feeds the mountain.</p>`);
+    ? `<h3>Loudest rumbles</h3><ol class="board">${state.feeders.map((f) => `<li class="${f.owner === state.address ? "you" : ""}"><a href="${SOLSCAN}account/${esc(f.owner)}" target="_blank" rel="noopener">${esc(short(f.owner))}</a><b>${esc(formatRaw(f.raw))}</b></li>`).join("")}</ol><p class="hint">A fun list from the burns above.</p>`
+    : (unknown ? "" : `<p class="hint">No rumbles yet.</p>`);
   const showNote = note && !quiet;
-  return `<section class="card"><h2>Recent feeds</h2>${rows}${showNote ? `<p class="hint">${esc(note)}</p>` : ""}${board}</section>`;
+  return `<section class="card"><h2>Recent feeds</h2><p class="hint">Latest we could read.</p>${rows}${showNote ? `<p class="hint">${esc(note)}</p>` : ""}${board}</section>`;
 }
 
 function how() {
@@ -210,6 +211,12 @@ function amountHint(parsed) {
 function amountReady(parsed) {
   return !!(state.holding && parsed.ok && parsed.raw <= state.holding.raw && parsed.raw > 0n);
 }
+const BIG_RAW = 10_000n * 1_000_000n;
+function isBigFeed(raw) {
+  const hold = state.holding?.raw || 0n;
+  if (!raw || raw <= 0n) return false;
+  return raw > BIG_RAW || (hold > 0n && raw * 100n > hold * 25n);
+}
 
 function viewPlay() {
   const parsed = parseAmount(state.amountText);
@@ -253,12 +260,19 @@ function viewConfirm() {
     </tbody></table>
     <p class="ok">Test run passed. Nothing has moved yet.</p>`;
   }
-  const canSend = !!(state.quote?.sim) && !state.busy;
+  const big = !!(state.quote?.raw && isBigFeed(state.quote.raw));
+  const again = parseAmount(state.again || "");
+  const againOk = !big || (again.ok && again.raw === state.quote.raw);
+  const canSend = !!(state.quote?.sim) && !state.busy && againOk;
+  const extra = big ? `<label class="amtlabel" for="againAmt">This is a big feed. Type ${esc(formatRaw(state.quote.raw))} again.</label>
+    <input id="againAmt" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(state.again || "")}" aria-describedby="againHint">
+    <p class="hint center" id="againHint">${againOk ? "Amount matches." : "The numbers have to match before this can continue."}</p>` : "";
   return `${stage()}${counter()}
   <section class="card confirm">
     <h2>Feed the volcano?</h2>
     <p class="warn" role="alert">${esc(sentence)}</p>
     ${status}
+    ${extra}
     <p class="hint">Your wallet keeps the coins until you approve. Closing the prompt feeds nothing. Nobody else receives the coins.</p>
     <button class="btn" type="button" data-act="send" ${canSend ? "" : "disabled"}>${state.busy ? "Check your wallet…" : "Feed it"}</button>
     <button class="textlink" type="button" data-act="back" ${state.busy ? "disabled" : ""}>Not now</button>
@@ -496,9 +510,16 @@ async function send() {
     const parsed = parseAmount(state.amountText);
     if (!parsed.ok || parsed.raw !== state.quote.raw) throw friendly("The amount changed. Start the feed again.");
     if (parsed.raw > holding.raw) throw friendly("That's more than you have on hand.");
+    if (isBigFeed(parsed.raw)) {
+      const again = parseAmount(state.again || "");
+      if (!again.ok || again.raw !== parsed.raw) throw friendly("Type that amount again before this big feed. Nothing was fed.");
+    }
     const { tx } = await compile(state.address, buildBurnIxs(state.address, holding.address, parsed.raw));
     const sim = await simulate(tx);
     if (!sim || sim.err) throw friendly(explain(sim?.err, sim?.logs));
+    let asked = false;
+    try {
+    asked = true;
     const sig = await signAndSend(tx, { sendRaw: (signed) => sendSigned(signed) });
     state.sig = sig;
     state.note = "pending";
@@ -513,13 +534,29 @@ async function send() {
     state.note = res.ok ? "confirmed" : (res.err === "TIMEOUT" ? "pending" : "failed");
     refreshFed();
     refreshBurns().then(() => { if (state.screen === "success") render(); }).catch(() => {});
+    } catch (e) {
+      if (e?.code === "WRONG_CLUSTER") {
+        state.screen = "blocked";
+      } else if (!asked || e?.code === "CANCELLED") {
+        state.msg = e?.code === "CANCELLED"
+          ? "You cancelled in your wallet. Nothing was fed."
+          : (e.friendly || "That didn't go through, and nothing was fed.");
+        state.screen = "play";
+        state.quote = null;
+        state.sig = null;
+      } else {
+        state.msg = "We couldn't confirm it. Check your wallet or Solscan.";
+        state.screen = "play";
+        state.quote = null;
+        state.sig = null;
+        refreshMine().catch(() => {});
+        refreshFed();
+      }
+    }
   } catch (e) {
-    if (e?.code === "WRONG_CLUSTER") {
-      state.screen = "blocked";
-    } else {
-      state.msg = e?.code === "CANCELLED"
-        ? "You cancelled in your wallet. Nothing was fed."
-        : (e.friendly || "That didn't go through, and nothing was fed.");
+    if (e?.code === "WRONG_CLUSTER") state.screen = "blocked";
+    else {
+      state.msg = e.friendly || "That didn't go through, and nothing was fed.";
       state.screen = "play";
       state.quote = null;
       state.sig = null;
@@ -557,6 +594,7 @@ function onClick(ev) {
     const parsed = parseAmount(state.amountText);
     if (!amountReady(parsed)) { state.msg = amountHint(parsed); render(); return; }
     state.msg = "";
+    state.again = "";
     state.screen = "confirm";
     state.quote = null;
     state.busy = true;
@@ -591,6 +629,16 @@ function syncAmount() {
 }
 
 function onInput(ev) {
+  if (ev.target.id === "againAmt") {
+    state.again = ev.target.value;
+    const again = parseAmount(state.again);
+    const ok = !!(state.quote?.raw && again.ok && again.raw === state.quote.raw);
+    const hint = $("againHint");
+    const btn = document.querySelector("[data-act='send']");
+    if (hint) hint.textContent = ok ? "Amount matches." : "The numbers have to match before this can continue.";
+    if (btn) btn.disabled = !state.quote?.sim || state.busy || !ok;
+    return;
+  }
   if (ev.target.id !== "amt") return;
   state.amountText = ev.target.value;
   state.msg = "";
@@ -606,9 +654,17 @@ $("app")?.addEventListener("keydown", (ev) => {
   }
 });
 
-setInterval(() => { if (state.screen !== "boot" && state.screen !== "blocked") refreshFed(); }, 45_000);
+let lastFedAt = 0;
+function refreshFedIfDue(minGap) {
+  if (state.screen === "boot" || state.screen === "blocked") return;
+  const now = Date.now();
+  if (now - lastFedAt < minGap) return;
+  lastFedAt = now;
+  refreshFed();
+}
+setInterval(() => refreshFedIfDue(0), 120_000);
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && state.screen !== "boot") refreshFed();
+  if (document.visibilityState === "visible") refreshFedIfDue(60_000);
 });
 
 boot();

@@ -33,6 +33,7 @@ button,input{font:inherit}
   .sitenav{order:0;flex:1 1 auto;width:auto}
 }
 
+.need{text-align:center;max-width:40rem;margin:14px auto 0;padding:0 16px;color:#ffe7c2;font-weight:650}
 .wrap{max-width:480px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
 h1,h2,h3{font-family:var(--display);letter-spacing:-.02em}
 h2{font-size:22px;margin:0 0 8px}
@@ -100,7 +101,7 @@ p{margin:0 0 12px}
 .pill.on small{color:#6a4a10}
 .pill:disabled{opacity:.35;cursor:not-allowed}
 .amtlabel{display:block;font-weight:700;font-size:13px;margin:0 0 6px;color:var(--muted)}
-input#amt{width:100%;font:700 28px/1 var(--display);padding:12px 14px;border-radius:14px;border:1px solid var(--line);
+input#amt,input#againAmt{width:100%;font:700 28px/1 var(--display);padding:12px 14px;border-radius:14px;border:1px solid var(--line);
   background:#fff8ef;color:#1a0c08;margin:0 0 8px}
 
 .err{background:rgba(80,0,20,.55);border:1px solid rgba(255,120,140,.7);color:#fff;border-radius:var(--r-md);padding:10px 12px;font-weight:650;margin:0 0 12px}
