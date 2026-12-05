@@ -1,0 +1,75 @@
+{
+  "source": "github.com/jup-ag/jup-lock-starter idl/idl.json (locker). github.com/jup-ag/jup-lock returned 404 on 2026-12-05. Program address matches the live Jupiter Lock program.",
+  "address": "LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn",
+  "instructions": {
+    "create_vesting_escrow_v2": {
+      "discriminator": [181, 155, 104, 183, 182, 128, 35, 47],
+      "accounts": [
+        "base",
+        "escrow",
+        "token_mint",
+        "escrow_token",
+        "sender",
+        "sender_token",
+        "recipient",
+        "token_program",
+        "system_program",
+        "event_authority",
+        "program"
+      ],
+      "params": [
+        "vesting_start_time",
+        "cliff_time",
+        "frequency",
+        "cliff_unlock_amount",
+        "amount_per_period",
+        "number_of_period",
+        "update_recipient_mode",
+        "cancel_mode"
+      ],
+      "then": "remaining_accounts_info option, 0 = none"
+    },
+    "create_vesting_escrow_metadata": {
+      "discriminator": [93, 78, 33, 103, 173, 125, 70, 0],
+      "accounts": ["escrow", "creator", "escrow_metadata", "payer", "system_program"],
+      "params": ["name", "description", "creator_email", "recipient_email"]
+    },
+    "claim_v2": {
+      "discriminator": [229, 87, 46, 162, 21, 157, 231, 114],
+      "accounts": [
+        "escrow",
+        "token_mint",
+        "escrow_token",
+        "recipient",
+        "recipient_token",
+        "memo_program",
+        "token_program",
+        "event_authority",
+        "program"
+      ],
+      "args": ["max_amount", "remaining_accounts_info"]
+    }
+  },
+  "vestingEscrow": {
+    "discriminator": [244, 119, 183, 4, 73, 116, 135, 195],
+    "size": 296,
+    "fields": [
+      { "name": "recipient", "offset": 8 },
+      { "name": "token_mint", "offset": 40 },
+      { "name": "creator", "offset": 72 },
+      { "name": "base", "offset": 104 },
+      { "name": "escrow_bump", "offset": 136 },
+      { "name": "update_recipient_mode", "offset": 137 },
+      { "name": "cancel_mode", "offset": 138 },
+      { "name": "token_program_flag", "offset": 139 },
+      { "name": "cliff_time", "offset": 144 },
+      { "name": "frequency", "offset": 152 },
+      { "name": "cliff_unlock_amount", "offset": 160 },
+      { "name": "amount_per_period", "offset": 168 },
+      { "name": "number_of_period", "offset": 176 },
+      { "name": "total_claimed_amount", "offset": 184 },
+      { "name": "vesting_start_time", "offset": 192 },
+      { "name": "cancelled_at", "offset": 200 }
+    ]
+  }
+}

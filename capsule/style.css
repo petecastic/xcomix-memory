@@ -1,0 +1,62 @@
+/* Family Capsule. Arcade cabinet colors from the hub: night purple, ticket yellow, marquee pink. */
+.capsule .sheet{max-width:760px;margin:0 auto}
+.capsule .hero{padding-bottom:8px}
+.capsule .kicker{font:900 12px Impact,sans-serif;letter-spacing:1px;color:#2ee6ff;margin:0 0 4px}
+.capsule h2{font:900 28px Impact,sans-serif;color:#ffd400;letter-spacing:.4px;margin:0 0 8px;-webkit-text-stroke:1px #000}
+.capsule h3{font:900 16px Impact,sans-serif;color:#fff;margin:16px 0 6px}
+.capsule .box{background:#241838;border:3px solid #000;border-radius:16px;box-shadow:5px 5px 0 #ff2e63;padding:16px;margin:0 0 14px;color:#fff}
+.capsule .box.slim{box-shadow:4px 4px 0 #000}
+.capsule .box p{color:#eee}
+.capsule .hint{color:#c8c0dc;font:600 13px/1.4 system-ui,sans-serif;margin:6px 0}
+.capsule .wallet .row.spread{align-items:flex-start;justify-content:space-between}
+.capsule .row{display:flex;gap:8px;align-items:center}
+.capsule .row.wrap{flex-wrap:wrap;margin-top:8px}
+.capsule .row.tight{flex:none}
+.capsule .row > *{flex:1}
+.capsule .row.pair > button{flex:none}
+.capsule .row.tight > *{flex:none}
+.capsule label{display:block;font:900 14px Impact,sans-serif;letter-spacing:.4px;color:#ffd400;margin:12px 0 4px}
+.capsule label.choice,.capsule label.check{font:700 15px/1.35 system-ui,sans-serif;color:#fff;letter-spacing:0;display:flex;gap:8px;align-items:flex-start;margin:8px 0}
+.capsule label.check{margin-top:12px}
+.capsule input,.capsule select{width:100%;font:700 16px system-ui,sans-serif;padding:10px 12px;border:3px solid #000;border-radius:12px;background:#fff;color:#000}
+.capsule input[type="checkbox"],.capsule input[type="radio"]{width:1.15rem;height:1.15rem;flex:none;padding:0;accent-color:#ffd400}
+.capsule fieldset{border:3px solid #000;border-radius:12px;margin:12px 0;padding:8px 12px 12px;background:#1b132c}
+.capsule legend{font:900 14px Impact,sans-serif;color:#ffd400;padding:0 6px}
+.capsule .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.capsule .tabs button{flex:1;min-width:140px;background:linear-gradient(#fff,#cfd8ff);color:#000}
+.capsule .tabs button[aria-selected="true"],.capsule .tabs button.on{background:linear-gradient(#7dff5a,#1fae1f);color:#000}
+.capsule button.ghost{background:#1b132c;color:#fff}
+.capsule button.wide{width:100%;margin-top:8px}
+.capsule .warnbox{background:#ff2e63;color:#fff;border:3px solid #000;border-radius:12px;padding:10px 12px;font:800 14px/1.35 system-ui,sans-serif;box-shadow:3px 3px 0 #000;margin:8px 0 12px}
+.capsule .banner{background:#ffd400;color:#000;border:3px solid #000;border-radius:12px;padding:8px 12px;font-weight:800}
+.capsule .status{min-height:0;color:#7dff5a;font-weight:700}
+.capsule .err{background:#3a1020;color:#ffd0dc;border:3px solid #ff2e63;border-radius:12px;padding:8px 12px;font-weight:700}
+.capsule .members,.capsule .saved{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.capsule .members li,.capsule .saved li,.capsule .cap{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#120c20;border:2px solid #000;border-radius:12px;padding:8px 10px}
+.capsule .addr{font:700 13px/1.35 "Courier New",monospace;word-break:break-all;color:#fff}
+.capsule .cap{align-items:flex-start;flex-direction:column}
+.capsule .cap .toprow{display:flex;width:100%;justify-content:space-between;gap:8px;align-items:baseline}
+.capsule .cap b{color:#ffd400;font:900 18px Impact,sans-serif}
+.capsule .clock{font:900 20px "Courier New",monospace;color:#7dff5a}
+.capsule .clock.wait{color:#ffd400}
+.capsule .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.capsule .links a,.capsule .mini{font:800 13px system-ui,sans-serif;color:#000;background:#ffd400;border:2px solid #000;border-radius:999px;padding:4px 10px;text-decoration:none}
+.capsule .mini{cursor:pointer}
+.capsule dialog{border:4px solid #000;border-radius:16px;background:#1b1b2b;color:#fff;box-shadow:8px 8px 0 #ff2e63;max-width:460px;width:calc(100% - 24px);max-height:min(92vh,760px);overflow:auto;padding:16px;margin:auto}
+.capsule dialog::backdrop{background:#000c}
+.capsule dialog h2{margin-top:0}
+.capsule dialog dl{margin:0 0 8px}
+.capsule dialog dt{font:900 12px Impact,sans-serif;color:#ffd400;margin-top:8px}
+.capsule dialog dd{margin:0;font:700 15px/1.35 system-ui,sans-serif;word-break:break-all}
+.capsule dialog ul{margin:0 0 8px;padding-left:18px}
+.capsule .total{font:900 18px Impact,sans-serif;color:#ffd400}
+.capsule details summary{cursor:pointer;font:900 16px Impact,sans-serif;color:#ffd400}
+.capsule .empty{color:#c8c0dc;border:3px dashed #5a5370;border-radius:12px;padding:14px;text-align:center}
+@media (max-width:680px){
+  .capsule .wallet .row.spread{flex-direction:column}
+  .capsule .tabs button{min-width:100%}
+  .capsule dialog{max-height:calc(100% - 24px);overflow:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  .capsule .tile,.capsule button{transition:none}
+}
