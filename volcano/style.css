@@ -137,8 +137,7 @@ input#amt{width:100%;font:700 28px/1 var(--display);padding:12px 14px;border-rad
 .cost td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
 .cost .quiet{display:block;font-weight:550;color:#7a5346;font-size:12px;letter-spacing:0;text-transform:none}
 
-.lore{border:1px dashed rgba(255,210,74,.7);border-radius:var(--r-md);padding:12px 14px;margin:0 0 14px;background:rgba(0,0,0,.2)}
-.lore .ph{font:700 11px/1.3 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--sun);margin:0 0 8px}
+.lore{border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;margin:0 0 14px;background:rgba(0,0,0,.22)}
 .lore .blurb{margin:0}
 .artslot{margin:0 0 14px;padding:10px;border:1px dashed rgba(255,210,74,.55);border-radius:var(--r-md);display:flex;gap:12px;align-items:center;background:rgba(0,0,0,.18)}
 .artslot img{width:72px;height:auto;flex:none;background:#1a0a12;border-radius:12px}

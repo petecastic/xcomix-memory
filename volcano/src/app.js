@@ -14,11 +14,15 @@ import { connect as walletConnect, disconnect as walletDisconnect, signAndSend, 
 const $ = (id) => document.getElementById(id);
 const PRESETS = [1, 10, 100, 1000];
 const PRESET_NAME = { 1: "A pebble", 10: "A snack", 100: "A bucket", 1000: "A crate" };
+const BLURB = "The Quiet Stack is a blown transformer stack past Sub-Station 13, in the 3 AM Valley. The Circuit 13 blowout was at 12:49. Dkorn, the antlered ape-moose, feeds it coins from his own pocket. The stack keeps every coin.";
 const LINES = [
-  "Hold the bucket over the crater. What drops in stays in.",
-  "Antlers back. Coins in. The mountain does not give them back.",
-  "I found this crater behind the sub-station. It only eats coins.",
+  "Past Sub-Station 13. The Quiet Stack is still warm from 12:49.",
+  "Circuit 13 blew at 12:49. The stack never cooled.",
+  "Blown transformer. Hungry crater. I tip the bucket.",
+  "The 3 AM Valley keeps this stack. I keep feeding it.",
+  "Antlers back. Coins in. The Quiet Stack does not give them back.",
 ];
+const LINE_KEY = "xcomix-volcano-line";
 
 const state = {
   screen: "boot", // boot | offline | blocked | home | play | confirm | sending | success
@@ -37,7 +41,7 @@ const state = {
   note: "", // pending | confirmed | failed
   msg: "",
   busy: false,
-  line: LINES[new Date().getUTCDate() % LINES.length],
+  line: LINES[0],
 };
 
 let quoteGen = 0;
@@ -115,10 +119,21 @@ function msgBox() {
   return state.msg ? `<div class="err" role="alert">${esc(state.msg)}</div>` : "";
 }
 
+function lineIndex() {
+  try {
+    const n = Number(localStorage.getItem(LINE_KEY) || "0");
+    if (Number.isFinite(n)) return ((n % LINES.length) + LINES.length) % LINES.length;
+  } catch { /* private mode */ }
+  return 0;
+}
+function advanceLine() {
+  const next = (lineIndex() + 1) % LINES.length;
+  try { localStorage.setItem(LINE_KEY, String(next)); } catch { /* private mode */ }
+  state.line = LINES[next];
+}
 function loreBlock() {
   return `<aside class="lore" id="lore">
-    <p class="ph">Lore placeholder · replace volcano/assets/lore-placeholder.txt</p>
-    <p class="blurb" id="loreText">Dkorn, the antlered ape-moose, found a volcano behind Sub-Station 13. He stands on the rim in his hard hat and feeds the crater from his own pocket. The mountain keeps every coin. It does not give them back. The rest of this story is still blank.</p>
+    <p class="blurb" id="loreText">${esc(BLURB)}</p>
   </aside>
   <figure class="artslot">
     <img src="assets/dkorn-placeholder.svg" alt="Art placeholder for Dkorn at the crater. Replace volcano/assets/dkorn-placeholder.svg." width="120" height="140">
@@ -181,7 +196,7 @@ function viewHome() {
   <section class="card hero">
     ${say()}
     <h2 class="center">Feed the volcano</h2>
-    <p class="center">Toss $DKORN into Dkorn's crater. What goes in is gone for good.</p>
+    <p class="center">Toss $DKORN into the Quiet Stack. What goes in is gone for good.</p>
     <ul class="bullets"><li>You pick the amount.</li><li>You sign it in your own wallet.</li><li>The coins are burned. They are not sent here.</li></ul>
     ${msgBox()}
     ${connectButton()}
@@ -268,7 +283,7 @@ function viewSending() {
 
 function viewSuccess() {
   const raw = state.quote?.raw || 0n;
-  let title = "The mountain took it";
+  let title = "The Quiet Stack took it";
   let body = `<b>${esc(formatRaw(raw))} $DKORN</b> is gone for good.`;
   if (state.note === "pending") {
     title = "The wallet signed it";
@@ -282,6 +297,7 @@ function viewSuccess() {
     : "";
   return `${stage()}${counter()}
   <section class="card hero pop">
+    ${say()}
     <h2 class="center">${title}</h2>
     <p class="center">${body}</p>
     ${link}
@@ -399,6 +415,7 @@ async function boot() {
     render();
     return;
   }
+  state.line = LINES[lineIndex()];
   state.screen = "home";
   render();
   refreshFed();
@@ -408,9 +425,9 @@ async function boot() {
 
 async function loadLore() {
   try {
-    const r = await fetch("assets/lore-placeholder.txt", { cache: "no-cache" });
+    const r = await fetch("assets/lore.txt", { cache: "no-cache" });
     if (!r.ok) return;
-    const text = (await r.text()).split("\n").filter((line) => line.trim() && !line.trim().startsWith("#")).join(" ").trim();
+    const text = (await r.text()).split("\n").map((line) => line.replace(/\bPROPOSED\b:?\s*/gi, "")).filter((line) => line.trim() && !line.trim().startsWith("#")).join(" ").trim();
     const el = $("loreText");
     if (el && text) el.textContent = text;
   } catch { /* the blurb already in the page stays */ }
@@ -492,7 +509,9 @@ async function send() {
     render();
     const mine = ++waitGen;
     const res = await waitFor(sig);
-    if (mine !== waitGen || state.sig !== sig) return;
+    if (mine !== waitGen) return;
+    if (res.ok) advanceLine();
+    if (state.sig !== sig) return;
     state.note = res.ok ? "confirmed" : (res.err === "TIMEOUT" ? "pending" : "failed");
     refreshFed();
     refreshBurns().then(() => { if (state.screen === "success") render(); }).catch(() => {});
