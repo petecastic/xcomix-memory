@@ -228,7 +228,7 @@
       var now = Math.floor(Date.now() / 1000);
       var target = nextOpen(e, now);
       var note = known.note || "";
-      if (!note && e.periods > 0n && e.per > 0n) note = formatCoins(e.per) + " opens once a year.";
+      if (!note && e.periods > 0n && e.per > 0n && e.freq >= 31536000n) note = formatCoins(e.per) + " opens once a year.";
       var title = known.title;
       if (!title) {
         var span = e.final > e.cliff ? e.final - e.cliff : 0n;
@@ -255,7 +255,10 @@
         if (!settled) return;
         var all = settled[0].status === "fulfilled" ? settled[0].value : null;
         var known = settled[1].status === "fulfilled" ? settled[1].value : null;
-        var found = (all && all.length) ? all : known;
+        var found = known && known.length ? known : null;
+        if (!found && all && all.length) {
+          found = all.filter(function (e) { return e.remain >= 100000n * 1000000n; });
+        }
         if (found && found.length) {
           state.rows = rowsFromChain(saved, found);
           state.live = true;
