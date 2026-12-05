@@ -6,9 +6,10 @@
 <link rel="stylesheet" href="style.css"><meta name="twitter:card" content="player"></head><body class="embed" data-start="daily"><a href="../../" class="pback">← Arcade</a><span class="pv">PREVIEW</span><div class="wrap">
 <h1>X-<span>COMIX</span> MATCH</h1>
 <div class="rank" id="rank"></div>
-<div class="modes" id="modes"><button data-mode="easy">Easy<small></small></button><button data-mode="medium">Medium<small></small></button><button data-mode="hard">Hard<small></small></button><button data-mode="blitz">Blitz<small></small></button><button data-mode="daily">Daily<small></small></button></div>
+<div class="modes" id="modes"><button data-mode="camp">Stages<small></small></button><button data-mode="easy">Easy<small></small></button><button data-mode="medium">Med<small></small></button><button data-mode="hard">Hard<small></small></button><button data-mode="blitz">Blitz<small></small></button><button data-mode="daily">Daily<small></small></button></div>
 <div class="hud"><span>Moves <b id="moves">0</b></span><span>⏱ <b id="time">0:00</b></span><span>Score <b id="score">0</b></span><span>Best <b id="best">—</b></span></div>
-<div class="tools"><div id="combo" class="combo">Match pairs in a row for a combo</div><button id="peek" type="button">👁 Peek ×2</button></div>
+<div class="tools"><div id="combo" class="combo">Match pairs in a row for a combo</div><button id="backsb" type="button">🎴</button><button id="peek" type="button">👁 Peek ×2</button></div>
 <div id="quip"></div><div id="boardw"><div id="board"></div></div><footer>X-COMIX by @mrpetecastic · #XCOMIX</footer></div>
-<div id="win" hidden><div class="panel"><div id="stars"></div><h2 id="wt">ALL MATCHED!</h2><p id="stats"></p><p id="meta" class="meta"></p><div class="row"><button id="again">Play again</button><a id="share" class="btn" target="_blank" rel="noopener">Share on 𝕏</a></div><p class="meta"><button id="next" type="button" hidden>Next: <span></span> →</button></p></div></div>
-<script>window.CARDS="../../cards/"</script><script src="../../arcade/common.js"></script><script src="../fx.js"></script><script src="game.js"></script></body></html>
+<div id="modal" hidden><div class="panel" id="mbody"></div></div>
+<div id="win" hidden><div class="panel"><div id="stars"></div><h2 id="wt">ALL MATCHED!</h2><p id="stats"></p><p id="meta" class="meta"></p><div class="row"><button id="again">Play again</button><a id="share" class="btn" target="_blank" rel="noopener">Share on 𝕏</a></div><p class="meta"><button id="next" type="button" hidden>Next: <span></span> →</button> <button id="maps" type="button" hidden>Stage map</button></p></div></div>
+<script>window.CARDS="../../cards/"</script><script src="../../arcade/common.js"></script><script src="../fx.js"></script><script src="../arcade.js"></script><script src="game.js"></script></body></html>

@@ -52,3 +52,24 @@ footer{text-align:center;color:#888;font-size:11px;margin-top:12px}
 body.embed{padding:6px}body.embed h1{font-size:20px;margin-top:4px}body.embed .wrap{max-width:470px}body.embed #board{gap:5px}body.embed #quip{min-height:1.4em;margin:5px;font-size:12px}body.embed .modes{margin:6px 0}body.embed button{padding:6px 2px;font-size:11px}
 body.embed .pback,body.embed .pv,body.embed .rank,body.embed .tools .combo{display:none}body.embed .modes small{display:none}
 .mute{position:fixed;right:8px;top:8px;z-index:10;padding:4px 8px;font-size:16px;border-radius:20px;background:#fff;color:#000}
+.modes button{font-size:11px;padding:7px 1px 4px}.modes{gap:4px}
+#backsb{padding:6px 9px;font-size:14px;background:#3a2a5a}
+#modal{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:14px;z-index:8;overflow:auto}#modal[hidden]{display:none}
+#mbody{max-height:92vh;overflow:auto}#mbody h3{font:900 22px Impact,sans-serif;color:#ffd400;margin-bottom:6px}
+.smap{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}
+.smap button{padding:8px 0 4px;font:900 20px Impact,sans-serif;position:relative;line-height:1}.smap button small{display:block;font:700 11px system-ui;color:#ffd400;margin-top:3px;min-height:13px}
+.smap button.boss{background:#7a1535;border-color:#ff2e63}.smap button.lock{opacity:.35}.smap button.done{background:#2a5a2a}
+.rule{font-size:13px;color:#ddd;margin:8px 0;line-height:1.35}.goal{font-size:12px;color:#bbb;margin:6px 0 12px}.goal b{color:#ffd400}
+.bk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.bk button{padding:4px;font-size:11px}.bk .sw{height:46px;border-radius:6px;border:2px solid #000;margin-bottom:3px}.bk button.on{background:#ffd400;color:#000}.bk button.lock{opacity:.4}
+.b-night .back{background:repeating-linear-gradient(45deg,#2a46b0 0 8px,#16276e 8px 16px)}
+.b-goose .back{background:repeating-linear-gradient(45deg,#8a5a3c 0 8px,#e8dcc8 8px 16px)}
+.b-gold .back{background:repeating-linear-gradient(45deg,#ffd400 0 8px,#b88a00 8px 16px)}
+.b-neon .back{background:repeating-linear-gradient(45deg,#00ffd0 0 8px,#07574a 8px 16px)}
+.b-galaxy .back{background:radial-gradient(circle at 30% 25%,#9a5cff,#1a0a3a 70%)}
+.stagebar{display:none}
+#maps{background:#2a3a5a;padding:8px 10px}
+.card.bucky .front{background:#e8dcc8}.card.bucky.up .in{animation:honk .5s}
+@keyframes honk{30%{transform:rotateY(180deg) rotate(-8deg) scale(1.1)}60%{transform:rotateY(180deg) rotate(8deg) scale(1.1)}}
+.hud.low b#time{color:#ff2e63}
+body.embed #backsb{display:none}
+.rank{padding:0 54px;font-size:11px}
