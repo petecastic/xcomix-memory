@@ -34,6 +34,8 @@
 .facts b{color:#ffd400}
 .facts code{word-break:break-all;color:#fff}
 .status{display:inline-block;margin:4px 0 8px;padding:6px 10px;border:2px dashed #ffd400;border-radius:999px;color:#ffd400;font:900 13px Impact,sans-serif;letter-spacing:.4px}
+.terms{margin:10px 0;padding:10px;border:3px solid #000;border-radius:12px;background:#120c22}
+.terms p{margin:0 0 8px;color:#fff;font-size:14px;line-height:1.4}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
 .actions a,.sheet-top button,.merch a.vipb{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 .merch{max-width:36rem;margin:18px auto;text-align:center;background:#241838;border:3px dashed #5a5370;border-radius:16px;padding:18px 14px}

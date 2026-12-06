@@ -5,6 +5,7 @@
   "use strict";
   var catalog = null;
   var stories = { byMint: {}, bios: {}, loaded: {} };
+  var listings = [];
   var chain = "all";
   var setId = "all";
   var character = "all";
@@ -88,6 +89,23 @@
     if (names[character]) sel.value = character;
     else { character = "all"; sel.value = "all"; }
   }
+  function findListing(it) {
+    for (var i = 0; i < listings.length; i++) {
+      var row = listings[i];
+      if (row && row.chain === it.chain && row.asset === it.asset) return row;
+    }
+    return null;
+  }
+  function solText(lamports) {
+    var whole = BigInt(lamports);
+    var frac = (whole % 1000000000n).toString().padStart(9, "0").replace(/0+$/, "");
+    return (whole / 1000000000n).toString() + (frac ? "." + frac : "") + " SOL";
+  }
+  function ethText(wei) {
+    var whole = BigInt(wei);
+    var frac = (whole % 1000000000000000000n).toString().padStart(18, "0").replace(/0+$/, "");
+    return (whole / 1000000000000000000n).toString() + (frac ? "." + frac : "") + " ETH";
+  }
   function markets(it) {
     if (it.chain === "solana") {
       return [
@@ -121,6 +139,7 @@
         '<img src="' + esc(artOf(it)) + '" alt="' + esc(it.name) + '" width="360" height="450" loading="lazy">' +
         '<span class="meta"><span class="badge ' + esc(it.chain) + '">' + esc(chainLabel(it.chain)) + "</span>" +
         (coin ? '<span class="badge coins">Coins inside</span>' : "") +
+        (findListing(it) ? '<span class="badge coins">Listed here</span>' : "") +
         "<b>" + esc(it.name) + "</b><small>" + esc(set.label || "") + "</small></span></button>";
     }).join("");
   }
@@ -140,9 +159,24 @@
     var set = setOf(it.collection);
     var coin = loadedOf(it);
     var idLabel = it.chain === "doge" ? "Inscription" : "Mint";
-    var buttons = markets(it).map(function (pair) {
+    var also = markets(it).map(function (pair) {
       return '<a class="vipb" href="' + esc(pair[1]) + '" target="_blank" rel="noopener">' + esc(pair[0]) + "</a>";
     }).join("");
+    var listing = findListing(it);
+    var direct = "";
+    if (it.chain === "doge") {
+      direct = '<p class="blurb">Buy direct coming soon. A Dogecoin wallet in the browser does not share one trustless way to finish an inscription sale from this static page, and a half-signed inscription can be lost if that sale is done wrong.</p>';
+    } else if (!listing) {
+      direct = '<p class="status">Not listed yet</p>';
+    } else if (it.chain === "solana" && listing.auctionHouse && (listing.lamports || listing.priceLamports)) {
+      direct = '<p class="blurb">Your wallet sends ' + esc(solText(listing.lamports || listing.priceLamports)) + ' on ' + esc(listing.cluster || "mainnet-beta") + '. The shop keeps no cut. Creator royalties in the listing still go where the card says.</p>' +
+        '<button class="vipb" type="button" data-buy="solana">Finish in Phantom or Solflare</button>';
+    } else if (it.chain === "base" && listing.data && listing.valueWei && listing.to) {
+      direct = '<p class="blurb">Your wallet sends ' + esc(ethText(listing.valueWei)) + '. The shop keeps no cut. The signed order already includes any creator royalty.</p>' +
+        '<button class="vipb" type="button" data-buy="base">Finish in your Base wallet</button>';
+    } else {
+      direct = '<p class="status">Not listed yet</p>';
+    }
     var coinBlock = "";
     if (coin && coin.escrow) {
       coinBlock = '<p class="facts"><b>Coins inside.</b> ' + esc(coin.amount || "") + ' DKORN' +
@@ -158,9 +192,12 @@
       "<div><b>Chain.</b> " + esc(chainLabel(it.chain)) + "</div>" +
       "<div><b>" + idLabel + ".</b> <code>" + esc(it.asset) + '</code> · <a href="' + esc(it.explorer) + '" target="_blank" rel="noopener">Explorer</a></div></div>' +
       coinBlock +
-      '<p class="status">Not listed yet</p>' +
-      '<div class="actions">' + buttons + "</div>" +
-      "<p class=\"facts\">Fiction. Not financial advice.</p></div>";
+      '<div class="terms"><p>All sales finish in your wallet and cannot be undone on this page. You receive the token and a personal right to display it. You do not receive the copyright. You must be 18 or older to connect a wallet. Fiction. Not financial advice.</p>' +
+      '<label class="coins-tog"><input id="agree" type="checkbox"> I am 18 or older and I understand this finishes in my wallet.</label></div>' +
+      direct +
+      '<p id="buyStatus" class="note"></p>' +
+      '<p class="note">Also on</p><div class="actions">' + also + "</div>" +
+      "<p class=\"facts\">Paying with a card is not on this page. That would need a payment processor and a minting service, later.</p></div>";
     $("sheet").hidden = false;
     $("closeSheet").focus();
     if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
@@ -202,6 +239,23 @@
     var b = e.target.closest("button[data-id]");
     if (b) openCard(b.dataset.id);
   });
+  $("sheet").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-buy]");
+    if (!b || !window.XCOMIX_DIRECT) return;
+    var status = $("buyStatus");
+    if (!$("agree") || !$("agree").checked) {
+      status.textContent = "Tick the box first. You need to be 18 or older.";
+      return;
+    }
+    var id = (location.hash || "").replace(/^#/, "");
+    var it = null;
+    (catalog.items || []).some(function (row) { if (row.id === id) { it = row; return true; } return false; });
+    var listing = it && findListing(it);
+    var run = b.dataset.buy === "base" ? window.XCOMIX_DIRECT.base : window.XCOMIX_DIRECT.solana;
+    run(listing, status).catch(function (err) {
+      status.textContent = (err && err.message) ? err.message : "The wallet did not finish.";
+    });
+  });
   $("closeSheet").addEventListener("click", closeSheet);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
   $("tabs").addEventListener("click", function (e) {
@@ -219,12 +273,14 @@
 
   Promise.all([
     fetch("../cards/data/catalog.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("catalog"); return r.json(); }),
-    fetch("stories.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+    fetch("stories.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+    fetch("listings.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : { listings: [] }; }).catch(function () { return { listings: [] }; })
   ]).then(function (pair) {
     catalog = pair[0];
     stories.byMint = pair[1].byMint || {};
     stories.bios = pair[1].bios || {};
     stories.loaded = pair[1].loaded || {};
+    listings = (pair[2] && pair[2].listings) || [];
     boot();
   }).catch(function () {
     $("count").textContent = "The catalog did not load.";
