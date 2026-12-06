@@ -1,0 +1,54 @@
+/* Collector store. Header styles come from arcade/hub.css. */
+.store .wrap{max-width:1100px}
+.store h1{margin:6px 0 0;text-align:center;font:900 clamp(36px,8vw,64px)/.9 Impact,sans-serif;color:#ffd400;-webkit-text-stroke:1.5px #000;text-shadow:3px 3px 0 #ff2e63}
+.tabs{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.tabs button{min-height:44px;border:3px solid #000;border-radius:999px;padding:8px 18px;font:900 16px Impact,sans-serif;letter-spacing:.4px;background:linear-gradient(#fff,#cfd8ff);color:#000;box-shadow:3px 3px 0 #000;cursor:pointer}
+.tabs button.on{background:linear-gradient(#7dff5a,#1fae1f)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+.filters select,.filters input[type="search"]{min-height:44px;border:3px solid #000;border-radius:12px;padding:8px 10px;font:700 15px system-ui,sans-serif;background:#fff;color:#000;box-shadow:3px 3px 0 #ff2e63}
+.filters input[type="search"]{flex:1 1 180px}
+.filters select{flex:1 1 140px;max-width:100%}
+.coins-tog{display:flex;align-items:center;gap:8px;min-height:44px;color:#fff;font:800 14px system-ui,sans-serif}
+.coins-tog input{width:18px;height:18px}
+.store-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.scard{display:flex;flex-direction:column;text-align:left;background:#241838;border:3px solid #000;border-radius:14px;overflow:hidden;box-shadow:4px 4px 0 #000;color:#fff;padding:0;cursor:pointer;min-width:0}
+.scard img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#000;border-bottom:3px solid #000}
+.scard .meta{padding:8px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.scard b{font:900 15px/1.15 Impact,sans-serif;color:#ffd400}
+.scard small{font:700 11px/1.3 "Courier New",monospace;color:#2ee6ff}
+.badge{align-self:flex-start;font:900 10px Impact,sans-serif;letter-spacing:.3px;background:#ffd400;color:#000;border:2px solid #000;border-radius:6px;padding:1px 6px}
+.badge.base{background:#2ee6ff}
+.badge.doge{background:#ff8a00}
+.badge.coins{background:#7dff5a}
+.sheet{position:fixed;inset:0;z-index:30;background:#0a0812f2;overflow:auto;padding:12px 12px 28px}
+.sheet[hidden]{display:none}
+.sheet-card{max-width:860px;margin:0 auto;background:#1a132c;border:3px solid #000;border-radius:18px;box-shadow:6px 6px 0 #ff2e63;overflow:hidden}
+.sheet-top{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 12px;background:#0a0812;border-bottom:4px solid #ff2e63}
+.sheet-top button{min-height:44px}
+.sheet-body{display:grid;grid-template-columns:1fr;gap:0}
+.sheet-body img{width:100%;max-height:70vh;object-fit:contain;background:#000;display:block}
+.sheet-copy{padding:14px}
+.sheet-copy h2{margin:0;font:900 28px/1.05 Impact,sans-serif;color:#ffd400}
+.blurb{color:#fff;font:600 16px/1.4 system-ui,sans-serif}
+.facts{display:grid;gap:6px;margin:10px 0;color:#ddd;font-size:14px}
+.facts b{color:#ffd400}
+.facts code{word-break:break-all;color:#fff}
+.status{display:inline-block;margin:4px 0 8px;padding:6px 10px;border:2px dashed #ffd400;border-radius:999px;color:#ffd400;font:900 13px Impact,sans-serif;letter-spacing:.4px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.actions a,.sheet-top button,.merch a.vipb{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.merch{max-width:36rem;margin:18px auto;text-align:center;background:#241838;border:3px dashed #5a5370;border-radius:16px;padding:18px 14px}
+.merch h2{margin:0 0 8px;font:900 28px Impact,sans-serif;color:#ffd400}
+.merch p{color:#ddd}
+.empty{text-align:center;color:#ddd;border:3px dashed #5a5370;border-radius:14px;padding:18px 12px}
+.store .foot{text-align:center;color:#b7b0c9;font-size:13px;margin-top:16px}
+.store .foot a{color:#ffd400}
+.support-tog{display:flex;align-items:center;gap:8px;color:#ddd;font:700 13px system-ui,sans-serif;margin:0 0 12px}
+.support-tog input{width:18px;height:18px}
+@media (min-width:760px){
+  .store-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+  .sheet-body{grid-template-columns:minmax(240px,42%) 1fr}
+  .sheet-body img{max-height:none;height:100%;min-height:420px}
+}
+@media (prefers-reduced-motion:reduce){
+  .scard{transition:none}
+}
