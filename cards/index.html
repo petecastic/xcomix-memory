@@ -28,12 +28,16 @@
 <header class="top">
   <a class="logo" href="../">X-<span>COMIX</span> <small>ARCADE</small></a>
   <nav class="sitenav" aria-label="Arcade">
-    <a href="../">Games</a>
-    <a href="../doge-yard/">Doge Yard</a>
-    <a href="../shop/">Shop</a>
-    <a href="./" aria-current="page">Cards</a>
-    <a href="../binder/">Binder</a>
-    <a href="../vault-clock/">Clock</a>
+    <a href="../" data-nav="home">Home</a>
+    <a href="../#play" data-nav="play">Play</a>
+    <a href="./" data-nav="cards" aria-current="page">Cards</a>
+    <a href="../coinjar/" data-nav="coinjar">Coin Jar</a>
+    <a href="../shop/" data-nav="shop">Shop</a>
+    <a href="../locks/" data-nav="locks">Locks</a>
+    <a href="../about/" data-nav="about">About</a>
+    <span class="slot" title="Feed the Volcano is still in review">Volcano · soon</span>
+    <span class="slot" title="Family Capsule is still in review">Capsule · soon</span>
+    <span class="slot" title="The 1,000-Year Vault is still in review">1,000-Year · soon</span>
   </nav>
   <div class="clk" title="The mill clock, stuck">12:49</div>
 </header>
@@ -41,7 +45,8 @@
   <div class="hero">
     <h1 class="free">ON-CHAIN CARDS</h1>
     <p class="tagline">Minted on Solana, Base, and Doge.</p>
-    <p class="lead">A display catalog of every X-Comix card that has been minted or inscribed, each with a link to its on-chain page. This is not a store. Nothing here is listed, and no prices are shown. Fan arcade and comic collectibles only — not financial advice.</p>
+    <p class="lead">A display catalog of every X-Comix card that has been minted or inscribed, each with a link to its on-chain page. This is a display, not a store. Fiction. Not financial advice.</p>
+    <p class="doors"><a class="vipb" href="../shop/">Open the card store</a> <a class="vipb" href="../binder/">Open the Binder</a></p>
   </div>
 
   <div class="tools">
@@ -71,5 +76,6 @@
 </div>
 <script src="cards.js"></script>
 <script src="../arcade/counter.js"></script>
+<script src="../arcade/site-nav.js"></script>
 </body>
 </html>

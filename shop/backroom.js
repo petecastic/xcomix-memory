@@ -15,7 +15,7 @@ var UFD = 'eL5fUxj2J4CiQsmW85k5FG9DvuQjjUoBHoQBi2Kpump';          // classic SPL
 var T22 = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
 var TOKENKEG = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';     // SPL Token program
 var CREATOR = '631dUrPhrXGXJJ38BQGubuCuj5s18HnpxssH8c1D8Q8C';
-var SALUTE = 'Independent community crossover salute by Petecastic Productions LLC for $UFD (eL5fUx…pump) holders — not affiliated with, sponsored, or endorsed by UFD Holdings LLC or @BasementRon. Free comic & art perks only; zero financial or price promises.';
+var SALUTE = 'Independent community crossover salute by Petecastic Productions LLC for $UFD (eL5fUx…pump) holders — not affiliated with, sponsored, or endorsed by UFD Holdings LLC or @BasementRon. Free comic and art perks only. Fiction. Not financial advice.';
 var SKY_LINE = '✨ Rainbow Stardust Sky Active — Good Attracts Good · Circuit 13 Salutes the Basement';
 /* Vibe Station first: mint-filtered getTokenAccountsByOwner is HTTP 200 with ACAO *. publicnode and api.mainnet-beta return HTTP 403 on anonymous indexed lookups. */
 var RPCS = ['https://public.rpc.solanavibestation.com', 'https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'];

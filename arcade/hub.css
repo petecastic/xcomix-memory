@@ -5,9 +5,11 @@ body.hub .wrap{max-width:1100px;margin:0 auto;padding:14px 16px 36px}
 .logo{font:900 22px Impact,"Arial Black",sans-serif;color:#fff;letter-spacing:.5px;text-shadow:2px 2px 0 #ff2e63;text-decoration:none;line-height:1}
 .logo span{color:#ffd400}
 .logo small{display:block;font:900 11px Impact,sans-serif;letter-spacing:2px;color:#fff;text-shadow:none}
-.sitenav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 0 100%;order:3;min-width:0;padding-bottom:2px}
-.sitenav a{flex:none;text-decoration:none;color:#000;background:linear-gradient(#fff,#cfd8ff);border:2px solid #000;border-radius:20px;padding:6px 12px;font:900 15px Impact,sans-serif;letter-spacing:.4px;line-height:1}
+.sitenav{display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%;order:3;min-width:0;padding-bottom:2px}
+.sitenav a,.sitenav .slot{flex:none;display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;text-decoration:none;color:#000;border:2px solid #000;border-radius:20px;padding:8px 14px;font:900 15px/1 Impact,sans-serif;letter-spacing:.4px}
+.sitenav a{background:linear-gradient(#fff,#cfd8ff)}
 .sitenav a[aria-current="page"]{background:linear-gradient(#7dff5a,#1fae1f)}
+.sitenav .slot{background:repeating-linear-gradient(-45deg,#e7e0d4,#e7e0d4 5px,#d4cbbd 5px,#d4cbbd 10px);color:#3a342c;border-style:dashed;cursor:default}
 .clk{margin-left:auto;font:900 13px "Courier New",monospace;background:#f5e6b8;color:#000;border:2px solid #000;border-radius:20px;padding:4px 8px;flex:none}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ffd400;outline-offset:2px}
 .hero{text-align:center;padding:8px 8px 4px}
@@ -74,3 +76,34 @@ footer.site .legal{display:block;margin-top:6px;font-size:11px;color:#8d87a3}
 .worldcount{display:block;margin:10px auto 0;max-width:40rem;text-align:center;color:#ddd;text-decoration:none}
 .worldcount b{display:inline-block;color:#ffd400;font:900 18px Impact,sans-serif;letter-spacing:.6px;padding:4px 12px;border:2px solid #ffd400;border-radius:8px}
 .worldcount small{display:block;margin-top:6px;font-size:13px;line-height:1.35;color:#bbb}
+.sections{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+.section{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:148px;padding:12px;text-decoration:none;color:#fff;border:3px solid #000;border-radius:16px;box-shadow:4px 4px 0 #000;background:#241838 center/cover no-repeat;position:relative;overflow:hidden}
+.section:hover,.section:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #ff2e63}
+.section b{font:900 28px/1 Impact,sans-serif;color:#ffd400;text-shadow:2px 2px 0 #000;letter-spacing:.4px}
+.section small{color:#fff;font:700 13px/1.3 system-ui,sans-serif;text-shadow:0 1px 2px #000}
+.section.play{background-image:linear-gradient(180deg,rgba(8,6,16,.05),rgba(8,6,16,.78)),url(promo/dkorn-pinball.jpg)}
+.section.cards{background-image:linear-gradient(180deg,rgba(8,6,16,.15),rgba(8,6,16,.8)),url(promo/binder.jpg)}
+.section.jar{background-image:linear-gradient(180deg,rgba(8,6,16,.05),rgba(8,6,16,.78)),url(promo/coinjar.jpg)}
+.section.shop{background-image:linear-gradient(180deg,rgba(8,6,16,.1),rgba(8,6,16,.8)),url(promo/shop.jpg)}
+.section.locks{background-image:linear-gradient(180deg,rgba(8,6,16,.05),rgba(8,6,16,.82)),url(promo/vault-clock.jpg)}
+.section.about{background-image:linear-gradient(180deg,rgba(8,6,16,.2),rgba(8,6,16,.82)),url(promo/arcade.jpg)}
+.pair{display:flex;gap:6px;margin-top:6px}
+.pair a{flex:1;text-align:center;text-decoration:none;color:#000;background:linear-gradient(#7dff5a,#1fae1f);border:2px solid #000;border-radius:20px;padding:8px 6px;font:900 14px/1 Impact,sans-serif;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
+.soonrow{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 8px}
+.soon{border:3px dashed #5a5370;border-radius:14px;padding:10px 12px;color:#c8c0d6;background:#1a132c}
+.soon b{display:block;color:#fff;font:900 16px Impact,sans-serif;letter-spacing:.3px}
+.soon small{display:block;margin-top:2px;color:#ffd400;font:700 12px/1.3 system-ui,sans-serif}
+.soonnote{text-align:center;color:#9a93b0;font-size:12px;margin:0 0 16px}
+#play{scroll-margin-top:140px}
+.playhead{font-size:28px;margin:8px 0 0}
+.doors{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 0}
+@media (min-width:760px){
+  .sections{grid-template-columns:repeat(3,1fr)}
+  .section{min-height:180px}
+  .section b{font-size:34px}
+  .soonrow{grid-template-columns:repeat(3,1fr)}
+  .playhead{font-size:40px}
+}
+@media (prefers-reduced-motion:reduce){
+  .section:hover,.section:focus-visible{transform:none}
+}
