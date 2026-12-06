@@ -1,0 +1,51 @@
+/* Locks board. The shared header comes from arcade/hub.css. */
+.locks .wrap{max-width:980px}
+.kicker{text-align:center;margin:8px 0 0;font:900 12px Impact,sans-serif;letter-spacing:1.5px;color:#2ee6ff}
+.locks h1{margin:4px 0 0;text-align:center;font:900 clamp(40px,10vw,72px)/.9 Impact,sans-serif;color:#ffd400;-webkit-text-stroke:1.5px #000;text-shadow:3px 3px 0 #ff2e63}
+.locks .lead{text-align:center}
+.plain{max-width:38rem;margin:10px auto 0;text-align:center;color:#fff;background:#241838;border:3px solid #000;border-radius:14px;padding:10px 12px;box-shadow:4px 4px 0 #000;font-weight:700}
+.source{text-align:center;color:#9a93b0;font:700 12px "Courier New",monospace;margin:8px 0}
+.hero-total{text-align:center;margin:8px 0 12px}
+.totalnum{margin:0;font:900 clamp(42px,12vw,88px)/.9 Impact,sans-serif;color:#7dff5a;-webkit-text-stroke:1.5px #000;text-shadow:3px 3px 0 #000;letter-spacing:0}
+.unitline{margin:0;font:900 18px Impact,sans-serif;letter-spacing:2px;color:#ffd400}
+.pct{margin:4px 0 0;color:#fff;font-weight:800}
+.exact{margin:4px 0 0;color:#b7b0c9;font-size:13px}
+.split{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+.split article{background:#241838;border:3px solid #000;border-radius:14px;padding:12px;box-shadow:4px 4px 0 #000;text-align:center}
+.split b{display:block;font:900 28px/1 Impact,sans-serif;color:#ffd400}
+.split span{display:block;margin-top:2px;font:900 14px Impact,sans-serif;letter-spacing:.4px}
+.split small{display:block;margin-top:4px;color:#ddd;font-weight:700}
+.band{margin:18px 0 8px}
+.band h2{margin:0;font:900 26px/1 Impact,sans-serif;color:#ffd400;text-shadow:2px 2px 0 #000}
+.band .blurb{margin:4px 0 10px;color:#ddd}
+.doors{display:grid;grid-template-columns:1fr;gap:12px}
+.door,.groupcard,.bitcoin{background:#1a132c;border:3px solid #000;border-radius:16px;padding:12px;box-shadow:4px 4px 0 #000}
+.door h3,.groupcard h3,.bitcoin h3{margin:0;font:900 22px/1.1 Impact,sans-serif;color:#ffd400}
+.amt{margin:4px 0 8px;font:800 18px/1.2 system-ui,sans-serif}
+.clock{display:flex;flex-wrap:wrap;gap:8px}
+.unit{flex:1 1 72px;background:#07060f;border:2px solid #000;border-radius:12px;text-align:center;padding:8px 4px}
+.unit b{display:block;font:900 clamp(22px,6vw,32px)/1 "Courier New",monospace;color:#7dff5a;font-variant-numeric:tabular-nums}
+.unit span{display:block;margin-top:2px;font:900 11px/1 Impact,sans-serif;letter-spacing:.6px;color:#ffd400;text-transform:uppercase}
+.tick{flex:1 0 100%;margin:0;text-align:center;font:700 12px "Courier New",monospace;color:#9dffb0}
+.door .note,.groupcard .note,.when{margin:6px 0 0;color:#ddd;font-size:14px;text-align:left}
+.open{margin:0;font:900 22px Impact,sans-serif;color:#7dff5a}
+.proof{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.proof a,.bitcoin a.btn{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:#000;background:linear-gradient(#ffe27a,#f0b429);border:2px solid #000;border-radius:999px;padding:8px 12px;font:900 14px Impact,sans-serif}
+.buckets{list-style:none;margin:8px 0 0;padding:0}
+.buckets li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #3a3050;font-weight:700}
+.bitcoin{margin-top:16px;background:
+  linear-gradient(180deg,rgba(8,6,16,.2),rgba(8,6,16,.55)),
+  #241838}
+.bitcoin p{color:#eee}
+.foot{text-align:center;color:#b7b0c9;font-size:13px;margin:16px 0 0}
+.foot a{color:#ffd400}
+details{margin:14px 0;color:#c8c0d6}
+details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+details code{word-break:break-all;color:#ffd400}
+@media (min-width:760px){
+  .split{grid-template-columns:1fr 1fr}
+  .doors{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto}
+}

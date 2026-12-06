@@ -28,22 +28,42 @@
 <header class="top">
   <a class="logo" href="./">X-<span>COMIX</span> <small>ARCADE</small></a>
   <nav class="sitenav" aria-label="Arcade">
-    <a href="./" aria-current="page">Games</a>
-    <a href="doge-yard/">Doge Yard</a>
-    <a href="shop/">Shop</a>
-    <a href="cards/">Cards</a>
-    <a href="binder/">Binder</a>
-    <a href="vault-clock/">Clock</a>
+    <a href="./" data-nav="home" aria-current="page">Home</a>
+    <a href="./#play" data-nav="play">Play</a>
+    <a href="cards/" data-nav="cards">Cards</a>
+    <a href="coinjar/" data-nav="coinjar">Coin Jar</a>
+    <a href="shop/" data-nav="shop">Shop</a>
+    <a href="locks/" data-nav="locks">Locks</a>
+    <a href="about/" data-nav="about">About</a>
+    <span class="slot" title="Feed the Volcano is still in review">Volcano · soon</span>
+    <span class="slot" title="Family Capsule is still in review">Capsule · soon</span>
+    <span class="slot" title="The 1,000-Year Vault is still in review">1,000-Year · soon</span>
   </nav>
   <div class="clk" title="The mill clock, stuck">12:49</div>
 </header>
 <div class="wrap">
   <div class="hero">
-    <h1 class="free">FREE GAMES</h1>
-    <p class="tagline">X-COMIX, we never close.</p>
-    <p class="lead">24 free games in the 3 AM Valley, plus the Doge Yard, the Card Shop, the On-chain Cards catalog, the Binder, and the 2126 Clock. No ads. No login. Pick one and play.</p>
+    <h1 class="free">X-COMIX</h1>
+    <p class="tagline">We never close.</p>
+    <p class="lead">Pick a door. Play a game, flip a card, drop a coin in the jar, browse the shop, or look at the locks. Free. No ads. No login.</p>
     <a class="worldcount" href="cards/" data-world-count data-src="cards/data/counter.json"><b>Card #541 of the X-Comix World</b><small>186 on Solana · 83 on Base · 272 on Doge. Every card is a page of the story, kept in our own collection.</small></a>
   </div>
+  <nav class="sections" aria-label="Arcade sections">
+    <a class="section play" href="#play"><b>Play</b><small>Free games on the floor. Pinball, the yard, and the night shift.</small></a>
+    <div class="section cards"><b>Cards</b><small>The catalog and the free binder.</small><span class="pair"><a href="cards/">Catalog</a><a href="binder/">Binder</a></span></div>
+    <a class="section jar" href="coinjar/"><b>Coin Jar</b><small>A piggy bank. Drop in, keep a streak, watch the jar fill.</small></a>
+    <a class="section shop" href="shop/"><b>Shop</b><small>Holo cards, relics, and the free pack counter.</small></a>
+    <a class="section locks" href="locks/"><b>Locks</b><small>The DKORN locks, with a clock on every door.</small></a>
+    <a class="section about" href="about/"><b>About</b><small>What this arcade is, in plain words.</small></a>
+  </nav>
+  <div class="soonrow" aria-label="Still in review">
+    <div class="soon"><b>Feed the Volcano</b><small>Still in review</small></div>
+    <div class="soon"><b>Family Capsule</b><small>Still in review</small></div>
+    <div class="soon"><b>1,000-Year Vault</b><small>Still in review</small></div>
+  </div>
+  <p class="soonnote">Those three doors light up when Pete opens them. Until then they stay dark, so nothing here leads to a missing page.</p>
+  <div id="play">
+  <h2 class="free playhead">PLAY</h2>
   <div class="tools">
     <label class="find">
       <span class="sr">Find a game</span>
@@ -214,7 +234,8 @@
   </div>
   <p class="empty" id="empty" hidden>Nothing on the board matches that. Try another word, or tap All.</p>
   <p class="note">Stars are your own rating, saved only on this device. Every game is free.</p>
-  <footer class="site">X-COMIX MULTIVERSE by <a href="https://x.com/PeteCastic" target="_blank" rel="noopener">@PeteCastic</a> · #XCOMIX · “X-COMIX, we never close.”<span class="legal">Dkorn™ · © 2026 Petecastic Productions LLC · Fan arcade &amp; comic collectible fun, not financial advice</span></footer>
+  </div>
+  <footer class="site">X-COMIX MULTIVERSE by <a href="https://x.com/PeteCastic" target="_blank" rel="noopener">@PeteCastic</a> · #XCOMIX · “X-COMIX, we never close.”<span class="legal">Dkorn™ · © 2026 Petecastic Productions LLC · Fiction. Not financial advice.</span></footer>
 </div>
 <script>
 (function(){
@@ -287,5 +308,6 @@ if(window.DKVIP){
 }
 </script>
 <script src="arcade/counter.js"></script>
+<script src="arcade/site-nav.js"></script>
 </body>
 </html>
