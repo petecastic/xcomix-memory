@@ -191,6 +191,7 @@
       '<div class="facts"><div><b>Set.</b> ' + esc(set.name || set.label) + "</div>" +
       "<div><b>Chain.</b> " + esc(chainLabel(it.chain)) + "</div>" +
       "<div><b>" + idLabel + ".</b> <code>" + esc(it.asset) + '</code> · <a href="' + esc(it.explorer) + '" target="_blank" rel="noopener">Explorer</a></div></div>' +
+      '<p class="facts">What you can do with this card: see the <a href="../license/" style="color:#ffd400">Card Holder License</a>.</p>' +
       coinBlock +
       '<div class="terms"><p>All sales finish in your wallet and cannot be undone on this page. You receive the token and a personal right to display it. You do not receive the copyright. You must be 18 or older to connect a wallet. Fiction. Not financial advice.</p>' +
       '<label class="coins-tog"><input id="agree" type="checkbox"> I am 18 or older and I understand this finishes in my wallet.</label></div>' +

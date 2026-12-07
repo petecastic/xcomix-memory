@@ -179,6 +179,7 @@ function openIns(n){
    '<div class="stage"><div class="nftframe"><div class="nfthead"><i></i> Living card preview · animation_url</div></div><div class="slotbig">'+cardFace(c,true)+'</div><div class="nftframe nftfoot">'+(displayOnly(c)?'Not for sale. Display only. The portrait can show the public Creator\u2019s Sky. Nothing to sign.':('This is how the standalone living HTML card would render: it reads the same public Creator\u2019s Sky file every copy reads, so every copy of #'+c.num+' shares one sky together. Display only. Nothing to sign.<code>animation_url → '+SITE+'?card='+c.num+'&amp;living=1</code>'))+'</div></div>'+
    '<div class="side"><h3>#'+c.num+' '+esc(c.name)+'</h3><div class="ttl">'+esc(c.title)+'</div>'+statusHTML(c)+
    '<div class="q">'+esc(c.quote)+'</div><div class="meta">Show: <b>'+esc(c.show)+'</b> · Category: '+esc(c.cat)+'<br>'+c.stats.map(function(s){return esc(s[0])+' '+s[1]}).join(' / ')+'</div>'+
+   '<p class="meta">What you can do with this card: see the <a href="../license/" style="color:#ffd400">Card Holder License</a>.</p>'+
    (displayOnly(c)?'':'<div class="perk">🎬 Collector Perks: '+esc(PERKS)+'</div>')+
    nftTog+
    '<div class="row"><button class="ab flipbtn" data-n="'+c.n+'">Flip Card ↻</button>'+ownBtn+'<a class="ab" href="'+shareURL(c)+'" target="_blank" rel="noopener">𝕏 Share Card</a><button class="ab ambbtn">'+(amb&&amb.on?'🔊 Sky Ambience: ON':'🔈 Sky Ambience: OFF')+'</button></div>'+

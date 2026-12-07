@@ -67,6 +67,7 @@
           '<div class="sub">'+esc(sub)+'</div>'+
           kind+
           '<a class="explore" href="'+esc(it.explorer)+'" target="_blank" rel="noopener">On-chain page ↗</a>'+
+          '<p class="hold">What you can do with this card: see the <a href="../license/">Card Holder License</a>.</p>'+
         '</div>'+
       '</article>';
     }).join('');

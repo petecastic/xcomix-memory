@@ -72,6 +72,7 @@ function openCard(id){
    '<div class="side"><h2>'+esc(c.name)+'</h2><p style="color:#2ee6ff;font-weight:bold">'+c.no+' · '+esc(c.rarity)+(own?' · in your binder x'+own:' · not pulled yet')+'</p><p>'+esc(c.bio)+'</p>'+
    '<p style="font:bold 12px \'Courier New\';color:#ff7aa8">'+SER+'</p><span class="mx">◆ Series 1 Metaplex Core Card Ready</span>'+
    '<div class="row"><button class="b cy" id="flipBtn">↻ Flip card</button><button class="b" id="closeCard">Close</button><a class="b pink" style="text-decoration:none" target="_blank" rel="noopener" href="'+shareURL('I just pulled '+c.name+' ('+c.no+') in the X-Comix Multiverse Card Binder. Free to collect:')+'">Share on 𝕏</a></div>'+
+   '<p style="font-size:12px;margin-top:10px">What you can do with this card: see the <a href="../license/">Card Holder License</a>.</p>'+
    '<p style="font-size:11px;color:#8b98c4;margin-top:10px">Collector card fun only. Cards are free browser collectibles saved on this device.</p></div></div>';
   ov.classList.add('show');
   var tin=$('#tiltin'),fl=$('#flip');

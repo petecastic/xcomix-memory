@@ -15,6 +15,8 @@ body.cards-page .lead{max-width:46rem}
 .chip.base{background:#2ee6ff}
 .chip.doge{background:#ff8a00}
 .explore{margin-top:6px;align-self:flex-start;background:linear-gradient(#7dff5a,#1fae1f);color:#000;font:900 12px Impact,sans-serif;border:2px solid #000;border-radius:16px;padding:4px 10px;text-decoration:none;box-shadow:0 2px 0 #000}
+.card .hold{margin:4px 0 0;font:600 12px/1.35 system-ui,sans-serif;color:#b7b0c9}
+.card .hold a{color:#ffd400}
 .card:hover,.card:focus-within{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #ff2e63}
 @media (max-width:680px){
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
