@@ -150,7 +150,8 @@
   }
   function artHTML() {
       if (card.content) {
-      return '<div class="art"><iframe title="' + esc(card.name) + '" src="' + esc(card.content) + '"></iframe><div class="wx"></div><div class="skyhud"></div></div>';
+      return '<div class="art"><iframe id="cardFrame" title="' + esc(card.name) + '" src="' + esc(card.content) + '"></iframe><div class="wx"></div><div class="skyhud"></div></div>' +
+        '<p class="paynote">If the picture stays blank, <a href="' + esc(card.explorer || card.content) + '" target="_blank" rel="noopener">open the public copy</a>.</p>';
     }
     var img = '<img id="cardArt" src="' + esc(card.image) + '" alt="' + esc(card.name) + '">';
     var back = card.back
@@ -160,16 +161,16 @@
   }
   function stepsHTML() {
     if (card.chain === "base") {
-      return "<ol><li>Tap the button and sign in with Google or Apple, or use the " + tip("wallet") + " already in your browser.</li>" +
-        "<li>Pay 5 " + tip("ETH") + " on the " + tip("Base") + " network.</li>" +
+      return "<ol><li>Open the " + tip("wallet") + " that should receive this card. Phantom works. So does a wallet already in your browser.</li>" +
+        "<li>Pay exactly 5 " + tip("ETH") + " on the " + tip("Base") + " network, from that same wallet.</li>" +
         "<li>We send the card to the address that paid. That is usually within an hour.</li></ol>" +
-        "<p><b>What is ETH here?</b> ETH is the coin. Base is the network. This is 5 ETH on Base, not on the main Ethereum network. Your wallet should show the name Base before you approve.</p>";
+        "<p><b>What is ETH here?</b> ETH is the coin. Base is the network. This is 5 ETH on Base, not on the main Ethereum network. Pay from the wallet that should hold the card. Your wallet should show the name Base before you approve.</p>";
     }
     if (card.chain === "doge") {
-      return "<ol><li>Open the Dogecoin " + tip("wallet") + " you want the card sent to. A Doginals wallet such as MyDoge can hold this card.</li>" +
+      return "<ol><li>Open the Dogecoin " + tip("wallet") + " that should receive this card. Use a Doginals wallet such as MyDoge. This page does not ask you to type that address.</li>" +
         "<li>Send exactly 5,000 " + tip("DOGE") + " to the address below. Pay from that same wallet.</li>" +
         "<li>We send the card to the wallet that paid. That is usually within an hour.</li></ol>" +
-        "<p><b>What is DOGE?</b> DOGE is the coin for this payment. The card goes to the wallet that sends it, so pay from the wallet that should receive the card.</p>";
+        "<p><b>What is DOGE?</b> DOGE is the coin for this payment. The card goes to the wallet that sends the coins, so pay from the wallet that should receive the card.</p>";
     }
     return "<ol><li>Tap the button and sign in with Google or email.</li>" +
       "<li>Pay 5 " + tip("SOL") + ".</li>" +
