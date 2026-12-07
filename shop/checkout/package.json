@@ -1,0 +1,17 @@
+{
+  "name": "xcomix-direct-checkout",
+  "private": true,
+  "description": "Devnet and Sepolia checks for the card store. Throwaway keys only. Nothing here touches mainnet.",
+  "scripts": {
+    "test:unit": "node test-unit.cjs",
+    "test:devnet": "node test-devnet.cjs",
+    "test:base": "node test-base.cjs"
+  },
+  "dependencies": {
+    "@metaplex-foundation/mpl-auction-house": "2.5.1",
+    "@metaplex-foundation/mpl-token-metadata": "2.13.0",
+    "@solana/spl-token": "0.4.13",
+    "@solana/web3.js": "1.98.4",
+    "ethers": "6.15.0"
+  }
+}

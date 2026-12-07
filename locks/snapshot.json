@@ -1,0 +1,338 @@
+{
+  "generatedBy": "locks/build_snapshot.py",
+  "source": "reading",
+  "readAt": "2026-12-06T01:30:00Z",
+  "readLabel": "December 5, 2026, 8:30 PM ET",
+  "mint": "A1gRAicaLnYRmKQwRbQCaEEp6iYfu5q5X5gTFAPBeVk",
+  "program": "LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn",
+  "creator": "631dUrPhrXGXJJ38BQGubuCuj5s18HnpxssH8c1D8Q8C",
+  "supply": "1000000000",
+  "decimals": 6,
+  "cancelable": false,
+  "totals": {
+    "escrows": 227,
+    "amount": "122013887.302184",
+    "percent": "12.20",
+    "creator": {
+      "count": 22,
+      "amount": "111198887.302184",
+      "percent": "11.12"
+    },
+    "other": {
+      "count": 205,
+      "amount": "10815000",
+      "percent": "1.08"
+    }
+  },
+  "groups": [
+    {
+      "id": "saga",
+      "title": "10-year Book Saga",
+      "blurb": "26,000,000 DKORN. 2,600,000 opens once a year, from November 2027 through November 2036.",
+      "vaults": [
+        {
+          "title": "10-year Book Saga",
+          "amount": "26000000",
+          "escrow": "ubsQ1M34RdLFwDgydiRRTctpvYKeYCF76weWk7QfUVa",
+          "cliff": 1825466403,
+          "freq": 31536000,
+          "periods": 9,
+          "per": "2600000",
+          "note": "2,600,000 DKORN opens once a year for ten books. First door November 2027. Last door November 2036."
+        }
+      ]
+    },
+    {
+      "id": "legacy",
+      "title": "20, 30, and 40 years",
+      "blurb": "Three doors. One in 2046, one in 2056, one in 2066.",
+      "vaults": [
+        {
+          "title": "20-year legacy vault",
+          "amount": "18925456.434061",
+          "escrow": "7G65aFzB7eK31GTuhieZArHXmw8PNf8HrSfEZE91D3RL",
+          "cliff": 2424652306,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2046."
+        },
+        {
+          "title": "30-year legacy vault",
+          "amount": "18925456.434061",
+          "escrow": "9Y7mbo36s8KXEE5sfZriHbAcye54364GBwAZTn3Y31bh",
+          "cliff": 2740012413,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2056."
+        },
+        {
+          "title": "40-year legacy vault",
+          "amount": "18925456.434062",
+          "escrow": "5UF9En4LtRkGSeDFVdMWjGDnjaHhGKYh5jpUSWRs8Aiv",
+          "cliff": 3055372413,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2066."
+        }
+      ]
+    },
+    {
+      "id": "century",
+      "title": "Century vaults",
+      "blurb": "From the 2126 door out through the 2800s. Far-off clocks show years and days.",
+      "vaults": [
+        {
+          "title": "100-year century vault",
+          "amount": "420069",
+          "escrow": "C1UmdjhMgoBL7No8CvbinBuUckjWiBXHMp5qG5ZvaZqr",
+          "cliff": 4949607960,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "Opens November 5, 2126, the same night the cabinet clock is counting.",
+          "clock": true
+        },
+        {
+          "title": "200-year vault",
+          "amount": "2000607",
+          "escrow": "21hzvsiLcJAZBQmnSBND8YXV3p3cjzjAu3mENRWXib5c",
+          "cliff": 8107873200,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2226."
+        },
+        {
+          "title": "250-year vault",
+          "amount": "2000607",
+          "escrow": "773Yygo6UT6MufwEHVhCFPZmAEhMEQvH2wN8ih7UcVMd",
+          "cliff": 9685796400,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2276."
+        },
+        {
+          "title": "300-year vault",
+          "amount": "2000607",
+          "escrow": "FWYziWxLj9fhRNZu75XzfH7dWnHH1wqN4xrrrWJyJeTi",
+          "cliff": 11263546800,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2326."
+        },
+        {
+          "title": "350-year vault",
+          "amount": "2000607",
+          "escrow": "8vdeEnr4Cj8y2tGzE7wUh48rY1uPHjxeNHEst7c85LUW",
+          "cliff": 12841470000,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2376."
+        },
+        {
+          "title": "400-year vault",
+          "amount": "2000000",
+          "escrow": "7Uwcade6Ce5Sujpwx3mC9awemcSQoAxxYigo1qwQ2Lcr",
+          "cliff": 14419306800,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2426."
+        },
+        {
+          "title": "450-year vault",
+          "amount": "2000000",
+          "escrow": "FEVxkDKMoamUWsfYLMftdo9YH7EEEkWmGKvgMH3wksDn",
+          "cliff": 15997230000,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2476."
+        },
+        {
+          "title": "500-year vault",
+          "amount": "2000000",
+          "escrow": "9xkrPNVcSjJd3SPvCTrPKKzZEdKkZefKNPz3Y8F3eUV9",
+          "cliff": 17574980400,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2526."
+        },
+        {
+          "title": "550-year vault",
+          "amount": "2000000",
+          "escrow": "EMcmGStZtca7p5dYCWXUkP47ZY6YGFeUWpKApzQjchCM",
+          "cliff": 19152903600,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2576."
+        },
+        {
+          "title": "600-year vault",
+          "amount": "2000000",
+          "escrow": "F1YpzYzmesHPtbKd8YopoyzriUFPpaP7rLXXJqWTpwFx",
+          "cliff": 20730654000,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2626."
+        },
+        {
+          "title": "650-year vault",
+          "amount": "2000000",
+          "escrow": "7ZKB6wkX7QZu1NB9t6ubF41XQRANioTAcANLMD8eCJxn",
+          "cliff": 22308577200,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2676."
+        },
+        {
+          "title": "700-year vault",
+          "amount": "2000000",
+          "escrow": "Fc2NeqDHonghUS5YM8WPLioiJYr2DV2yNiBsypJTnwkq",
+          "cliff": 23886327600,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2726."
+        },
+        {
+          "title": "750-year vault",
+          "amount": "2000000",
+          "escrow": "6LPtVNBc3T5VwoVk4R8JQ96cHgNbeAL8NY5RVxysAzN8",
+          "cliff": 25464250800,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2776."
+        },
+        {
+          "title": "800-year vault",
+          "amount": "2000000",
+          "escrow": "AhdFaTCpBgkNRE4NMaJ8Q5DdkFsaagkkJV5SY6Z6YcVr",
+          "cliff": 27042087600,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2826."
+        },
+        {
+          "title": "850-year vault",
+          "amount": "2000000",
+          "escrow": "4k7bGCEGmSD3ryDLjSabbU9fNCUSL9LuTGtu788Uuf2Z",
+          "cliff": 28620010800,
+          "freq": 0,
+          "periods": 0,
+          "per": "0",
+          "note": "One door in 2876."
+        }
+      ]
+    },
+    {
+      "id": "tiny",
+      "title": "Three small self-locks",
+      "blurb": "21 DKORN in three tiny locks that also pay the creator wallet. Counted in the 22.",
+      "count": 3,
+      "amount": "21",
+      "vaults": []
+    }
+  ],
+  "otherGroups": [
+    {
+      "id": "arcade",
+      "title": "Arcade reserve",
+      "count": 2,
+      "amount": "10000000",
+      "blurb": "10,000,000 DKORN pays the arcade wallet. About 16,666.666666 opens once a month, from January 2027 through December 2076. Two lock accounts sit on that wallet. The reserve door is the one linked here.",
+      "cliff": 1799124812,
+      "freq": 2629800,
+      "periods": 599,
+      "links": [
+        {
+          "escrow": "UQ3KmTz3hkpbLH6jrmmVQGRtNHbLBRp1FYPWCM4vfVR",
+          "label": "Arcade reserve proof"
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "title": "Desk Jar premiere",
+      "count": 1,
+      "amount": "50000",
+      "blurb": "50,000 DKORN for the Desk Jar premiere. One door on January 5, 2027.",
+      "cliff": 1799203500,
+      "freq": 0,
+      "periods": 0,
+      "links": [
+        {
+          "escrow": "4KZGyrgnR5zFPevnN6VMcREXuMs4r8xb82zH12nBbw3f",
+          "label": "Desk Jar proof"
+        }
+      ]
+    },
+    {
+      "id": "drips",
+      "title": "Card drips",
+      "count": 202,
+      "amount": "765000",
+      "blurb": "202 locks and 765,000 DKORN, paying out with the cards. Grouped by size instead of 202 rows.",
+      "buckets": [
+        {
+          "amount": "2000",
+          "count": 122,
+          "note": "One lock each"
+        },
+        {
+          "amount": "4000",
+          "count": 30,
+          "note": "One lock each"
+        },
+        {
+          "amount": "8000",
+          "count": 33,
+          "note": "One lock each"
+        },
+        {
+          "amount": "10000",
+          "count": 9,
+          "note": "One lock each"
+        },
+        {
+          "amount": "20000",
+          "count": 1,
+          "note": "One lock"
+        },
+        {
+          "amount": "2000",
+          "count": 2,
+          "note": "Two locks on one wallet"
+        },
+        {
+          "amount": "4000",
+          "count": 2,
+          "note": "Two locks on one wallet"
+        },
+        {
+          "amount": "21000",
+          "count": 3,
+          "note": "Three locks on one wallet"
+        }
+      ],
+      "links": []
+    }
+  ],
+  "ordinal": {
+    "id": "77799a30fbbb372d3572f0b577e013016b3b37585c5211b374fb4516a1706534i0",
+    "page": "https://ordinals.com/inscription/77799a30fbbb372d3572f0b577e013016b3b37585c5211b374fb4516a1706534i0",
+    "content": "https://ordinals.com/content/77799a30fbbb372d3572f0b577e013016b3b37585c5211b374fb4516a1706534i0"
+  }
+}

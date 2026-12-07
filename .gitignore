@@ -1,1 +1,5 @@
 _kb/
+node_modules/
+shop/checkout/node_modules/
+*.keypair.json
+shop/checkout/.tmp/

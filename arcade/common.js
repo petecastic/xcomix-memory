@@ -20,8 +20,8 @@ XC.fit=function(){if(!XC.embed||document.querySelector('canvas'))return;var w=do
 window.addEventListener('resize',function(){XC.fit()});window.addEventListener('load',function(){XC.fit();setTimeout(XC.fit,300)});
 (function(){
   if(document.body.classList.contains('embed'))return;
-  if(!document.querySelector('a.back, a.bk')&&document.body.dataset.xcbar!=='on')return;
-  var s=document.currentScript;if(!s)return;
-  var src=s.src.replace(/common\.js(\?.*)?$/,'chrome.js');
+  if(window.__xcnav)return;
+  var s=document.currentScript;if(!s||!s.src)return;
+  var src=s.src.replace(/common\.js(\?.*)?$/,'site-nav.js');
   document.write('<script src="'+src+'"><\/script>');
 })();
