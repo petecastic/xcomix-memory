@@ -6,6 +6,10 @@
   var collection = 'all';
   var q = '';
   var showSupport = false;
+  var PAGES = {
+    "AY8QV1zuZ7fXnMvdpnd7LLYTdMbfgDiAgDyMKdDxPaq1": "filed-under-remarkable/",
+    "8qCdWX71SSyuzM9ffWDweGnHVYsdmHrwM6Lhtv45VdxR": "the-last-human-booth/"
+  };
   var catalog = null;
 
   var $ = function(s, r){ return (r||document).querySelector(s); };
@@ -67,6 +71,8 @@
           '<div class="sub">'+esc(sub)+'</div>'+
           kind+
           '<a class="explore" href="'+esc(it.explorer)+'" target="_blank" rel="noopener">On-chain page ↗</a>'+
+          (PAGES[it.asset] ? '<a class="explore" href="'+PAGES[it.asset]+'">This card\'s page</a>' : '')+
+          '<p class="hold">What you can do with this card: see the <a href="../license/">Card Holder License</a>.</p>'+
         '</div>'+
       '</article>';
     }).join('');

@@ -1,0 +1,38 @@
+/* Beginner card pages. Big type, high contrast, phone first. */
+.card-page .wrap{max-width:42rem}
+.plainbox{background:#ffd400;color:#000;border:3px solid #000;border-radius:16px;padding:14px 14px 8px;margin:14px 0;text-align:left}
+.plainbox h2,.plainbox h3{font:900 22px/1.15 Impact,sans-serif;margin:0 0 8px;color:#000;text-shadow:none;-webkit-text-stroke:0}
+.plainbox p,.plainbox li{font:700 18px/1.45 system-ui,sans-serif;color:#000;margin:0 0 8px}
+.plainbox ol,.plainbox ul{margin:0 0 8px;padding-left:1.3rem}
+.what{background:#fff;color:#000}
+.story{font:700 18px/1.45 system-ui,sans-serif;color:#fff;margin:12px 0}
+.art{background:#000;border:3px solid #000;border-radius:16px;overflow:hidden;margin:12px 0}
+.art img,.art iframe{display:block;width:100%;height:auto;border:0;background:#111}
+.art iframe{min-height:420px}
+.chainbadge{display:inline-block;margin:8px 0 0;background:#2ee6ff;color:#000;border:2px solid #000;border-radius:999px;padding:4px 10px;font:900 14px Impact,sans-serif;letter-spacing:.4px}
+.chainbadge.solana{background:#7dff5a}
+.chainbadge.doge{background:#ff8a00}
+.chainbadge.base{background:#2ee6ff}
+.soldtag,.displaytag{display:block;margin:12px 0;padding:14px;border:3px solid #000;border-radius:16px;background:#fff;color:#000;font:900 22px/1.2 Impact,sans-serif;text-align:center}
+.displaytag{background:#e7e0d4}
+.buybtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin:8px 0;box-sizing:border-box;background:#ffd400;color:#000;border:3px solid #000;border-radius:16px;font:900 22px/1.1 Impact,sans-serif;letter-spacing:.3px;cursor:pointer;text-decoration:none;text-align:center}
+.buybtn.alt{background:#fff}
+.buybtn:disabled{opacity:.55;cursor:default}
+.paynote{font:700 16px/1.4 system-ui,sans-serif;color:#ddd;margin:8px 0}
+.paystatus{font:700 16px/1.4 system-ui,sans-serif;color:#ffd400;min-height:1.4em}
+.word{border:0;border-bottom:2px dotted #ffd400;background:transparent;color:#ffd400;font:inherit;font-weight:800;padding:0 2px;cursor:pointer}
+.plainbox .word{color:#000;border-bottom-color:#000}
+.tipbox{margin:8px 0;padding:10px 12px;background:#fff;color:#000;border:3px solid #000;border-radius:12px;font:700 16px/1.4 system-ui,sans-serif}
+.facts{margin:14px 0;padding:12px;border:3px solid #5a5370;border-radius:14px;color:#eee;font:700 16px/1.45 system-ui,sans-serif}
+.facts a{color:#ffd400}
+.facts code{word-break:break-all;color:#fff}
+.qrwrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0}
+.qrwrap canvas{background:#fff;border:3px solid #000;border-radius:12px}
+.holdline{font:700 18px/1.4 system-ui,sans-serif}
+.holdline a,.card-page a.gold{color:#ffd400}
+.shelfintro .tile{min-height:0}
+.shelfintro .tile small{font-size:15px}
+@media (min-width:760px){
+  .plainbox h2,.plainbox h3{font-size:28px}
+  .buybtn{font-size:26px}
+}

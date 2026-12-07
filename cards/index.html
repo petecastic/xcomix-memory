@@ -36,6 +36,7 @@
     <a href="../locks/" data-nav="locks">Locks</a>
     <a href="../about/" data-nav="about">About</a>
     <a href="../volcano/" data-nav="volcano">Volcano</a>
+    <a href="../license/" data-nav="license">License</a>
     <span class="slot" title="Family Capsule is still in review">Capsule · soon</span>
     <span class="slot" title="The 1,000-Year Vault is still in review">1,000-Year · soon</span>
   </nav>
@@ -46,8 +47,22 @@
     <h1 class="free">ON-CHAIN CARDS</h1>
     <p class="tagline">Minted on Solana, Base, and Doge.</p>
     <p class="lead">A display catalog of every X-Comix card that has been minted or inscribed, each with a link to its on-chain page. This is a display, not a store. Fiction. Not financial advice.</p>
-    <p class="doors"><a class="vipb" href="../shop/">Open the card store</a> <a class="vipb" href="../binder/">Open the Binder</a></p>
+    <p class="lead">What you can do with this card: see the <a href="../license/" style="color:#ffd400">Card Holder License</a>.</p>
+    <p class="doors"><a class="vipb" href="../shop/">Open the card store</a> <a class="vipb" href="../binder/">Open the Binder</a> <a class="vipb" href="faq/">Questions</a></p>
   </div>
+  <section aria-label="Card shelf">
+    <h2 class="free playhead">CARD SHELF</h2>
+    <p class="lead">Four cards are for sale. They are first in this list. Every other card here is display only, not for sale. <a href="faq/" style="color:#ffd400">Questions</a></p>
+    <div class="tools">
+      <label class="find">
+        <span class="sr">Find a shelf card</span>
+        <input id="waveQ" type="search" placeholder="Find by name or number…" autocomplete="off" enterkeyhint="search">
+      </label>
+      <span class="showing" id="waveCount" aria-live="polite">Loading…</span>
+    </div>
+    <div class="grid" id="waveGrid"></div>
+    <p class="lead">The catalog under this shelf is every minted card. It is for looking.</p>
+  </section>
 
   <div class="tools">
     <label class="find">
@@ -74,6 +89,7 @@
   <p class="note">Every card here is already minted or inscribed and sits in Pete’s archive wallets. Links go to Solscan, Basescan, or the Doginals explorer. Unminted and held Series 1 numbers are not in this list. To add a newly minted daily-arc card, see the note in <a href="README.md">cards/README.md</a>.</p>
   <footer class="site">X-COMIX MULTIVERSE by <a href="https://x.com/XComixWorld" target="_blank" rel="noopener">@XComixWorld</a> · #XCOMIX · “X-COMIX, we never close.”<span class="legal">© 2026 Petecastic Productions LLC · Fan arcade &amp; comic collectible fun, not financial advice</span></footer>
 </div>
+<script src="wave.js"></script>
 <script src="cards.js"></script>
 <script src="../arcade/counter.js"></script>
 <script src="../arcade/site-nav.js"></script>

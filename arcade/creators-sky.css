@@ -1,0 +1,42 @@
+/* Creator's Sky. Loaded by the shop and by card sale pages. */
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.flash{position:fixed;inset:0;z-index:1;pointer-events:none;background:#cfe9ff;opacity:0;mix-blend-mode:screen}
+.flash.go{animation:xcflash .55s ease-out}
+@keyframes xcflash{0%{opacity:.7}15%{opacity:.1}25%{opacity:.55}100%{opacity:0}}
+body[data-day="1"]{background:linear-gradient(180deg,#3d6fb0 0,#6d9bd1 30%,#24305a 75%,#141226 100%) fixed}
+body[data-day="1"][data-wx="clear"]{background:linear-gradient(180deg,#2f8be0 0,#7cc4ff 30%,#f6c27a 62%,#2a1f3d 100%) fixed}
+body[data-day="1"][data-wx="cloudy"]{background:linear-gradient(180deg,#5c6b80 0,#8d99aa 35%,#3a3f55 75%,#16141f 100%) fixed}
+body[data-day="1"][data-wx="fog"]{background:linear-gradient(180deg,#9aa3ad 0,#b9c0c6 40%,#555c69 80%,#1c1b24 100%) fixed}
+body[data-day="1"][data-wx="rain"]{background:linear-gradient(180deg,#34404f 0,#4f5f73 35%,#232c3c 75%,#0f1018 100%) fixed}
+body[data-day="1"][data-wx="snow"]{background:linear-gradient(180deg,#b9c7d6 0,#dfe7ef 35%,#56627a 78%,#1a1c2a 100%) fixed}
+body[data-wx="storm"]{background:linear-gradient(180deg,#0b0f1e 0,#1b2240 40%,#0b0a18 100%) fixed}
+body[data-day="0"]{background:radial-gradient(ellipse at 80% 0,#3a2a10 0,transparent 45%),linear-gradient(180deg,#05060f 0,#121735 45%,#0b0a18 100%) fixed}
+body[data-day="0"][data-wx="fog"]{background:linear-gradient(180deg,#1c1f2b 0,#2c3040 40%,#0d0c16 100%) fixed}
+body[data-day="0"][data-wx="snow"]{background:linear-gradient(180deg,#1a2038 0,#2a3354 45%,#0b0a18 100%) fixed}
+.skybar{margin:10px 0;display:grid;grid-template-columns:1fr;gap:8px;align-items:center;padding:10px 12px;border:3px solid #000;border-radius:14px;background:#101a3ae6;color:#fff}
+.skybar .loc{font:900 13px/1.3 system-ui,sans-serif;color:#ffd400}
+.skybar .loc em{font-style:normal;margin-left:6px;padding:2px 6px;border-radius:8px;background:#000;color:#7dff5a;font-size:12px}
+.skybar .loc em.off{color:#ffb35a}
+.skybar .now{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.skybar .now b{font:900 22px/1 Impact,sans-serif;color:#fff}
+.skybar .now span{font:700 14px system-ui,sans-serif;color:#cfe6ff}
+.skybar .modes{display:flex;flex-wrap:wrap;gap:6px}
+.skybar .modes button,.skybar .ambbtn{min-height:44px;border:2px solid #000;border-radius:20px;padding:8px 12px;font:900 15px system-ui,sans-serif;background:#fff;color:#000;cursor:pointer}
+.skybar .modes button.on{background:#7dff5a}
+.skybar .skynote{font:700 15px/1.4 system-ui,sans-serif;color:#e7eefc;margin:0}
+.wx{position:absolute;inset:0;pointer-events:none;z-index:2}
+.art{position:relative}
+body[data-wx="rain"] .wx{background:repeating-linear-gradient(100deg,transparent 0 9px,#bfe3ff55 9px 10px,transparent 10px 22px),linear-gradient(#2a3a5055,#0a142855);background-size:60px 60px,100% 100%;animation:xcrain .5s linear infinite}
+@keyframes xcrain{to{background-position:-12px 60px,0 0}}
+body[data-wx="snow"] .wx{background:radial-gradient(circle,#fff 0 1.6px,transparent 2.2px),radial-gradient(circle,#fffc 0 1px,transparent 1.6px),linear-gradient(#ffffff22,#cfe2ff33);background-size:34px 34px,22px 22px,100% 100%;animation:xcsnow 6s linear infinite}
+@keyframes xcsnow{to{background-position:10px 68px,-6px 44px,0 0}}
+body[data-wx="storm"] .wx{background:repeating-linear-gradient(105deg,transparent 0 7px,#9fd8ff66 7px 8px,transparent 8px 16px),linear-gradient(#0d1a4a77,#2ee6ff22);background-size:40px 40px,100% 100%;animation:xcrain .3s linear infinite}
+body[data-wx="clear"][data-day="1"] .wx{background:linear-gradient(135deg,#fff3c066 0,transparent 35%);mix-blend-mode:screen}
+body[data-wx="cloudy"] .wx{background:radial-gradient(ellipse 60% 25% at 20% 15%,#e6ecf355,transparent 70%),radial-gradient(ellipse 55% 22% at 80% 25%,#d0d8e255,transparent 70%)}
+body[data-wx="fog"] .wx{background:linear-gradient(0deg,#d8dde3aa 0,#d8dde355 35%,transparent 70%)}
+body[data-wx="clear"][data-day="0"] .wx{background:radial-gradient(ellipse at 85% 0,#ffb54a55,transparent 55%),linear-gradient(#0a0f3055,#1a103a44)}
+.skyhud{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;font:700 13px/1.3 system-ui,sans-serif;color:#fff;background:#000c;border-radius:8px;padding:4px 8px}
+.card-page .wrap{position:relative;z-index:2}
+@media (prefers-reduced-motion:reduce){
+  .wx,.flash{animation:none}
+}

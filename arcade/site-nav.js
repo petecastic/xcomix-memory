@@ -19,7 +19,8 @@
     {id:'shop',label:'Shop',href:root+'shop/'},
     {id:'locks',label:'Locks',href:root+'locks/'},
     {id:'about',label:'About',href:root+'about/'},
-    {id:'volcano',label:'Volcano',href:root+'volcano/'}
+    {id:'volcano',label:'Volcano',href:root+'volcano/'},
+    {id:'license',label:'License',href:root+'license/'}
   ];
   var slots=[
     {label:'Capsule · soon',title:'Family Capsule is still in review'},
@@ -57,6 +58,7 @@
     if(rel.indexOf('locks/')===0)return 'locks';
     if(rel.indexOf('about/')===0)return 'about';
     if(rel.indexOf('volcano/')===0)return 'volcano';
+    if(rel.indexOf('license/')===0)return 'license';
     return 'play';
   }
   function html(){

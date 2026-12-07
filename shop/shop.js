@@ -9,99 +9,9 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
 function emph(s){return esc(s).replace(/\*([^*]+)\*/g,'<em>$1</em>')}
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 
-/* ---------------- Creator's Sky ---------------- */
-var CONDS={rain:'Rain',snow:'Snow',storm:'Storm',clear:'Clear',cloudy:'Cloudy',fog:'Fog'};
-var SKY={condition:'cloudy',is_day:true,temp_f_band:'',updated:'',ok:false};
-var MODE='live',WX='cloudy',DAY=true;
-function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function loadSky(){
-  return fetch('sky.json?d='+today(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
-    if(!j||!CONDS[j.condition])throw 0;
-    SKY={condition:j.condition,is_day:j.is_day!==false,temp_f_band:/^-?\d{1,3}s$/.test(j.temp_f_band||'')?j.temp_f_band:'',updated:/^\d{4}-\d{2}-\d{2}$/.test(j.updated||'')?j.updated:'',ok:true};
-  }).catch(function(){SKY={condition:'cloudy',is_day:true,temp_f_band:'',updated:'',ok:false}}).then(apply);
-}
-function skyText(){return (CONDS[SKY.condition]||'Cloudy')+(SKY.is_day?'':' · Night')+(SKY.temp_f_band?' · '+SKY.temp_f_band+' °F':'')}
-function apply(){
-  if(MODE==='live'){WX=SKY.condition;DAY=SKY.is_day}
-  else if(MODE==='day'){WX='clear';DAY=true}
-  else if(MODE==='night'){WX='clear';DAY=false}
-  else{WX=MODE;DAY=MODE==='storm'?false:SKY.is_day}
-  document.body.setAttribute('data-wx',WX);document.body.setAttribute('data-day',DAY?'1':'0');
-  var src=$('#wxSrc');
-  if(src){src.textContent=MODE!=='live'?'PREVIEW':(SKY.ok?'LIVE':'OFFLINE · NEUTRAL SKY');src.className=SKY.ok||MODE!=='live'?'':'off'}
-  var c=$('#wxCond');if(c)c.textContent=MODE==='live'?(CONDS[SKY.condition]+(SKY.is_day?'':' · Night')):({rain:'Rain',snow:'Snow',storm:'Storm',day:'Clear Day',night:'Night Shift'}[MODE]+' (preview)');
-  var t=$('#wxTemp');if(t)t.textContent=SKY.temp_f_band?SKY.temp_f_band+' °F':'-- °F';
-  var u=$('#wxUpd');if(u)u.textContent=SKY.updated?'updated '+SKY.updated:'updated --';
-  $$('.skyhud').forEach(function(h){h.textContent='☁ CREATOR\u2019S SKY · '+(MODE==='live'?skyText():$('#wxCond').textContent)});
-  parts=null;
-  if(amb)amb.set(WX,DAY);
-}
-$('#modes')&&$('#modes').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;$$('#modes button').forEach(function(x){x.classList.toggle('on',x===b)});apply()});
-
-/* canvas particles */
-var cv=$('#sky'),cx=cv.getContext('2d'),W=0,H=0,parts=null,t0=0,reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-function size(){var r=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);parts=null}
-addEventListener('resize',size);size();
-function rnd(a,b){return a+Math.random()*(b-a)}
-function make(){
-  var n=Math.round((W*H)/(reduce?40000:9000)),p=[],i;
-  if(WX==='rain'||WX==='storm'){for(i=0;i<n*(WX==='storm'?1.6:1.1);i++)p.push({x:rnd(0,W),y:rnd(0,H),l:rnd(10,22),v:rnd(9,15)})}
-  else if(WX==='snow'){for(i=0;i<n*.8;i++)p.push({x:rnd(0,W),y:rnd(0,H),r:rnd(1,3.4),v:rnd(.4,1.4),w:rnd(0,6.28)})}
-  else if(WX==='cloudy'||WX==='fog'){for(i=0;i<(WX==='fog'?9:7);i++)p.push({x:rnd(-200,W),y:WX==='fog'?rnd(H*.35,H):rnd(0,H*.45),rx:rnd(140,320),ry:rnd(30,70),v:rnd(.1,.35)})}
-  else if(!DAY){for(i=0;i<n*.5;i++)p.push({x:rnd(0,W),y:rnd(0,H*.7),r:rnd(.4,1.5),ph:rnd(0,6.28)})}
-  else{for(i=0;i<n*.25;i++)p.push({x:rnd(0,W),y:rnd(0,H),r:rnd(.8,2.2),v:rnd(.1,.4),ph:rnd(0,6.28)})}
-  return p;
-}
-var bolt=null,nextBolt=0;
-function frame(ts){
-  requestAnimationFrame(frame);
-  if(document.hidden)return;
-  if(!parts)parts=make();
-  var dt=Math.min(2,(ts-t0)/16.7||1);t0=ts;
-  cx.clearRect(0,0,W,H);
-  var i,q;
-  if(WX==='rain'||WX==='storm'){
-    cx.strokeStyle=WX==='storm'?'rgba(170,220,255,.55)':'rgba(190,220,255,.45)';cx.lineWidth=1.1;cx.beginPath();
-    for(i=0;i<parts.length;i++){q=parts[i];cx.moveTo(q.x,q.y);cx.lineTo(q.x-q.l*.25,q.y+q.l);q.y+=q.v*dt*(reduce?.3:1);q.x-=q.v*.25*dt;if(q.y>H){q.y=-20;q.x=rnd(0,W+60)}}
-    cx.stroke();
-    if(WX==='storm'&&!reduce){
-      if(ts>nextBolt){nextBolt=ts+rnd(2600,6500);bolt={pts:mkBolt(),life:1};var f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
-      if(bolt&&bolt.life>0){cx.strokeStyle='rgba(46,230,255,'+bolt.life+')';cx.lineWidth=2.5;cx.shadowColor='#2ee6ff';cx.shadowBlur=18;cx.beginPath();bolt.pts.forEach(function(pt,j){j?cx.lineTo(pt[0],pt[1]):cx.moveTo(pt[0],pt[1])});cx.stroke();cx.shadowBlur=0;bolt.life-=.035*dt}
-      cx.strokeStyle='rgba(46,230,255,.08)';cx.lineWidth=1;for(i=0;i<W;i+=48){cx.beginPath();cx.moveTo(i,H*.82);cx.lineTo(i+Math.sin(ts/600+i)*8,H);cx.stroke()}
-    }
-  }else if(WX==='snow'){
-    cx.fillStyle='rgba(255,255,255,.85)';
-    for(i=0;i<parts.length;i++){q=parts[i];cx.beginPath();cx.arc(q.x,q.y,q.r,0,6.283);cx.fill();q.y+=q.v*dt*(reduce?.4:1);q.w+=.02*dt;q.x+=Math.sin(q.w)*.5;if(q.y>H+4){q.y=-4;q.x=rnd(0,W)}}
-  }else if(WX==='cloudy'||WX==='fog'){
-    for(i=0;i<parts.length;i++){q=parts[i];var g=cx.createRadialGradient(q.x,q.y,0,q.x,q.y,q.rx);var a=WX==='fog'?(DAY?.32:.18):(DAY?.28:.12);g.addColorStop(0,'rgba(235,240,245,'+a+')');g.addColorStop(1,'rgba(235,240,245,0)');cx.fillStyle=g;cx.save();cx.translate(q.x,q.y);cx.scale(1,q.ry/q.rx);cx.translate(-q.x,-q.y);cx.beginPath();cx.arc(q.x,q.y,q.rx,0,6.283);cx.fill();cx.restore();q.x+=q.v*dt;if(q.x-q.rx>W)q.x=-q.rx}
-  }else if(!DAY){
-    for(i=0;i<parts.length;i++){q=parts[i];cx.fillStyle='rgba(255,250,230,'+(.35+.4*Math.sin(ts/700+q.ph))+')';cx.fillRect(q.x,q.y,q.r,q.r)}
-    var lg=cx.createRadialGradient(W*.88,0,0,W*.88,0,Math.max(W,H)*.45);lg.addColorStop(0,'rgba(255,170,60,.22)');lg.addColorStop(1,'rgba(255,170,60,0)');cx.fillStyle=lg;cx.fillRect(0,0,W,H);
-  }else{
-    cx.save();cx.translate(W*.1,-40);cx.rotate(ts/40000);for(i=0;i<10;i++){cx.rotate(.628);cx.fillStyle='rgba(255,240,190,.06)';cx.beginPath();cx.moveTo(0,0);cx.lineTo(Math.max(W,H)*1.4,-60);cx.lineTo(Math.max(W,H)*1.4,60);cx.fill()}cx.restore();
-    for(i=0;i<parts.length;i++){q=parts[i];cx.fillStyle='rgba(255,245,210,'+(.3+.3*Math.sin(ts/900+q.ph))+')';cx.beginPath();cx.arc(q.x,q.y,q.r,0,6.283);cx.fill();q.y-=q.v*dt;if(q.y<-4){q.y=H+4;q.x=rnd(0,W)}}
-  }
-}
-function mkBolt(){var x=rnd(W*.15,W*.85),y=0,p=[[x,y]];while(y<H*.6){y+=rnd(20,50);x+=rnd(-30,30);p.push([x,y])}return p}
-requestAnimationFrame(frame);
-
-/* ambient sound (off until the visitor taps) */
-var amb=null;
-function Ambient(){
-  var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
-  var ac=new A(),len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0),last=0;
-  for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.5}
-  var src=ac.createBufferSource();src.buffer=buf;src.loop=true;
-  var f=ac.createBiquadFilter(),g=ac.createGain(),hum=ac.createOscillator(),hg=ac.createGain();
-  hum.frequency.value=120;hg.gain.value=0;hum.connect(hg).connect(ac.destination);
-  src.connect(f).connect(g).connect(ac.destination);g.gain.value=0;src.start();hum.start();
-  return{ac:ac,set:function(wx,day){var p={rain:[1800,.5,'bandpass'],storm:[900,.7,'lowpass'],snow:[400,.15,'lowpass'],fog:[300,.12,'lowpass'],cloudy:[600,.12,'lowpass'],clear:[day?2500:250,day?.06:.08,'lowpass']}[wx]||[600,.1,'lowpass'];f.type=p[2];f.frequency.setTargetAtTime(p[0],ac.currentTime,.3);g.gain.setTargetAtTime(this.on?p[1]:0,ac.currentTime,.4);hg.gain.setTargetAtTime(this.on&&!day&&wx==='clear'?.012:0,ac.currentTime,.4)},on:false};
-}
-function toggleAmb(btn){
-  if(!amb)amb=Ambient();if(!amb){btn.textContent='🔇 Sound unavailable';return}
-  amb.on=!amb.on;if(amb.ac.state==='suspended')amb.ac.resume();amb.set(WX,DAY);
-  $$('.ambbtn').forEach(function(b){b.textContent=amb.on?'🔊 Sky Ambience: ON':'🔈 Sky Ambience: OFF'});
-}
+/* Creator's Sky engine is arcade/creators-sky.js. Loaded before this file. */
+function apply(){ if(window.XCOMIX_SKY) window.XCOMIX_SKY.apply(); }
+function skyOn(){ return !!(window.XCOMIX_SKY && window.XCOMIX_SKY.ambOn()); }
 
 /* ---------------- Shelf 1: Series 1 holo cards ---------------- */
 var FILTERS=[['all','All 29'],['night','Night Shift'],['action','Action / Sci-Fi'],['critters','Critters & Dogs'],['mystery','Mystery & Lore'],['comedy','Comedy & Slice-of-Life'],['wish','★ My Wishlist']];
@@ -159,8 +69,7 @@ document.addEventListener('click',function(e){
   var ib=t.closest('.insbtn');if(ib){openIns(+ib.dataset.n);return}
   var sb=t.closest('.star');if(sb){toggleWish(+sb.dataset.n);return}
   var h=t.closest('.hc');if(h){h.classList.toggle('flipped');return}
-  var ab=t.closest('.ambbtn');if(ab){toggleAmb(ab);return}
-});
+  });
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){closeAll();return}
   if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('hc')){e.preventDefault();e.target.classList.toggle('flipped')}
@@ -179,9 +88,10 @@ function openIns(n){
    '<div class="stage"><div class="nftframe"><div class="nfthead"><i></i> Living card preview · animation_url</div></div><div class="slotbig">'+cardFace(c,true)+'</div><div class="nftframe nftfoot">'+(displayOnly(c)?'Not for sale. Display only. The portrait can show the public Creator\u2019s Sky. Nothing to sign.':('This is how the standalone living HTML card would render: it reads the same public Creator\u2019s Sky file every copy reads, so every copy of #'+c.num+' shares one sky together. Display only. Nothing to sign.<code>animation_url → '+SITE+'?card='+c.num+'&amp;living=1</code>'))+'</div></div>'+
    '<div class="side"><h3>#'+c.num+' '+esc(c.name)+'</h3><div class="ttl">'+esc(c.title)+'</div>'+statusHTML(c)+
    '<div class="q">'+esc(c.quote)+'</div><div class="meta">Show: <b>'+esc(c.show)+'</b> · Category: '+esc(c.cat)+'<br>'+c.stats.map(function(s){return esc(s[0])+' '+s[1]}).join(' / ')+'</div>'+
+   '<p class="meta">What you can do with this card: see the <a href="../license/" style="color:#ffd400">Card Holder License</a>.</p>'+
    (displayOnly(c)?'':'<div class="perk">🎬 Collector Perks: '+esc(PERKS)+'</div>')+
    nftTog+
-   '<div class="row"><button class="ab flipbtn" data-n="'+c.n+'">Flip Card ↻</button>'+ownBtn+'<a class="ab" href="'+shareURL(c)+'" target="_blank" rel="noopener">𝕏 Share Card</a><button class="ab ambbtn">'+(amb&&amb.on?'🔊 Sky Ambience: ON':'🔈 Sky Ambience: OFF')+'</button></div>'+
+   '<div class="row"><button class="ab flipbtn" data-n="'+c.n+'">Flip Card ↻</button>'+ownBtn+'<a class="ab" href="'+shareURL(c)+'" target="_blank" rel="noopener">𝕏 Share Card</a><button class="ab ambbtn">'+(skyOn()?'🔊 Sky Ambience: ON':'🔈 Sky Ambience: OFF')+'</button></div>'+
    '<div class="meta">Sky right now: <b class="skynow"></b>. Try the sky pills: the card reacts live.</div>'+
    '<div class="nav2"><button class="ab" id="insPrev">◀ Prev</button><button class="ab" id="insNext">Next ▶</button></div></div>';
   var hs=$('.slotbig',b);hs.insertBefore($('.nftframe',b),hs.firstChild);
@@ -190,8 +100,8 @@ function openIns(n){
   $('#insPrev').onclick=function(){openIns((CUR+28)%29)};$('#insNext').onclick=function(){openIns((CUR+1)%29)};
   $('.x',b).onclick=closeAll;
 }
-function updNow(){$$('.skynow').forEach(function(s){s.textContent=MODE==='live'?skyText():$('#wxCond').textContent})}
-var _apply=apply;apply=function(){_apply();updNow()};
+function updNow(){var sky=window.XCOMIX_SKY;if(!sky)return;$$('.skynow').forEach(function(s){s.textContent=sky.mode()==='live'?sky.text():($('#wxCond')?$('#wxCond').textContent:'')})}
+if(window.XCOMIX_SKY) window.XCOMIX_SKY.onApply(updNow);
 
 /* ---------------- Shelf 2: Words Win relics ---------------- */
 function markHTML(r){
@@ -329,7 +239,7 @@ function openReader(no){
    '<div class="body">'+r.paras.map(function(p){return '<p>'+emph(p)+'</p>'}).join('')+'</div>'+
    recipeBlock(r)+
    '<div class="prov"><b>PROVENANCE</b><br>'+esc(r.src)+' — '+esc(r.where)+' · '+r.words+' words, verbatim<br><b>PAPER STOCK</b><br>'+esc(r.paper)+'<br><b>EDITION</b><br>One of one. Pure literary'+(r.recipe?' / recipe':'')+(isArticle(r)?' / press':'')+' collectible: the typeset passage is the card face.</div>'+
-   '<div class="rtools"><button class="ab ambbtn">'+(amb&&amb.on?'🔊 Sky Ambience: ON':'🔈 Sky Ambience: OFF')+'</button><span class="ab" style="cursor:default">Mood: <span class="skynow"></span></span>'+xbtn+'</div>';
+   '<div class="rtools"><button class="ab ambbtn">'+(skyOn()?'🔊 Sky Ambience: ON':'🔈 Sky Ambience: OFF')+'</button><span class="ab" style="cursor:default">Mood: <span class="skynow"></span></span>'+xbtn+'</div>';
   $('#readOv').classList.add('show');document.body.style.overflow='hidden';$('.x',b).onclick=closeAll;
   var cb=$('#copyRec');if(cb&&r.recipe){cb.onclick=function(){var txt=recipePlain(r.recipe);
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){cb.textContent='\u2714 Copied \u2014 paste into Notes / print';setTimeout(function(){cb.textContent='🖨️ Print / Copy Recipe'},2200)}).catch(function(){window.prompt('Copy recipe:',txt)});
@@ -356,7 +266,7 @@ $$('.ovl').forEach(function(o){o.addEventListener('click',function(e){if(e.targe
 try{if(window.DKVIP){DKVIP.badge($('#lockBadge'));$('#vipBtn').onclick=function(){DKVIP.open()}}}catch(e){}
 
 /* boot */
-renderFilters();renderCards();apply();loadSky();setInterval(loadSky,30*60*1000);
+renderFilters();renderCards();apply();
 var qs=new URLSearchParams(location.search),qc=qs.get('card'),qr=qs.get('relic');
 if(qc!==null&&/^\d{1,3}$/.test(qc)&&+qc<29){if(qs.get('living')==='1')NFT=true;openIns(+qc)}
 else if(qr&&/^\d{2}$/.test(qr))openReader(qr);
