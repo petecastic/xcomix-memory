@@ -1,7 +1,7 @@
 /* One arcade bar for every page. Embeds and player cards skip it.
    Links are built from this file's URL, so the same bar works at any depth.
-   Volcano, Family Capsule, and the 1,000-Year Vault stay dark until those
-   pages are actually in the arcade. */
+   Feed the Volcano is a real page. Family Capsule and the 1,000-Year Vault
+   stay dark until those pages are actually in the arcade. */
 (function(){
   if(window.__xcnav)return;
   window.__xcnav=1;
@@ -18,10 +18,10 @@
     {id:'coinjar',label:'Coin Jar',href:root+'coinjar/'},
     {id:'shop',label:'Shop',href:root+'shop/'},
     {id:'locks',label:'Locks',href:root+'locks/'},
-    {id:'about',label:'About',href:root+'about/'}
+    {id:'about',label:'About',href:root+'about/'},
+    {id:'volcano',label:'Volcano',href:root+'volcano/'}
   ];
   var slots=[
-    {label:'Volcano · soon',title:'Feed the Volcano is still in review'},
     {label:'Capsule · soon',title:'Family Capsule is still in review'},
     {label:'1,000-Year · soon',title:'The 1,000-Year Vault is still in review'}
   ];
@@ -56,6 +56,7 @@
     if(rel.indexOf('shop/')===0)return 'shop';
     if(rel.indexOf('locks/')===0)return 'locks';
     if(rel.indexOf('about/')===0)return 'about';
+    if(rel.indexOf('volcano/')===0)return 'volcano';
     return 'play';
   }
   function html(){

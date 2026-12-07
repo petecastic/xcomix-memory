@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>X-COMIX Arcade · 3 AM Valley</title>
 <meta name="theme-color" content="#0d0d14">
-<meta name="description" content="24 free X-COMIX games in the 3 AM Valley, plus the Doge Yard, the Card Shop, the Binder, and the 2126 Clock. New this week: Doge Yard. No ads, no login.">
+<meta name="description" content="25 free X-COMIX games in the 3 AM Valley, plus the Doge Yard, the Card Shop, the Binder, and the 2126 Clock. New: Feed the Volcano. No ads, no login.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:site" content="@mrpetecastic">
+<meta name="twitter:site" content="@XComixWorld">
 <meta name="twitter:title" content="X-COMIX Arcade · 3 AM Valley">
-<meta name="twitter:description" content="24 free games, plus the Doge Yard. Night Watch, Drop Run, Last Booth, and the rest of the 3 AM Valley. No ads, no login. Tap and play.">
+<meta name="twitter:description" content="25 free games, plus the Doge Yard. Feed the Volcano, Night Watch, Drop Run, Last Booth, and the rest of the 3 AM Valley. No ads, no login. Tap and play.">
 <meta name="twitter:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/arcade.jpg">
 <meta property="og:title" content="X-COMIX Arcade · 3 AM Valley">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://petecastic.github.io/xcomix-memory/">
-<meta property="og:description" content="24 free X-COMIX games in the 3 AM Valley, plus the Doge Yard, the Card Shop, the Binder, and the 2126 Clock.">
+<meta property="og:description" content="25 free X-COMIX games in the 3 AM Valley, plus the Doge Yard, the Card Shop, the Binder, and the 2126 Clock. New: Feed the Volcano.">
 <meta property="og:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/arcade.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="675">
@@ -35,7 +35,7 @@
     <a href="shop/" data-nav="shop">Shop</a>
     <a href="locks/" data-nav="locks">Locks</a>
     <a href="about/" data-nav="about">About</a>
-    <span class="slot" title="Feed the Volcano is still in review">Volcano · soon</span>
+    <a href="volcano/" data-nav="volcano">Volcano</a>
     <span class="slot" title="Family Capsule is still in review">Capsule · soon</span>
     <span class="slot" title="The 1,000-Year Vault is still in review">1,000-Year · soon</span>
   </nav>
@@ -57,11 +57,10 @@
     <a class="section about" href="about/"><b>About</b><small>What this arcade is, in plain words.</small></a>
   </nav>
   <div class="soonrow" aria-label="Still in review">
-    <div class="soon"><b>Feed the Volcano</b><small>Still in review</small></div>
     <div class="soon"><b>Family Capsule</b><small>Still in review</small></div>
     <div class="soon"><b>1,000-Year Vault</b><small>Still in review</small></div>
   </div>
-  <p class="soonnote">Those three doors light up when Pete opens them. Until then they stay dark, so nothing here leads to a missing page.</p>
+  <p class="soonnote">Those two doors light up when Pete opens them. Until then they stay dark, so nothing here leads to a missing page.</p>
   <div id="play">
   <h2 class="free playhead">PLAY</h2>
   <div class="tools">
@@ -71,7 +70,7 @@
     </label>
     <button class="vipb" id="vipHub" type="button">VIP Pass (read-only)</button>
     <span id="lockHub"></span>
-    <span class="showing" id="showing" aria-live="polite">29 on the board</span>
+    <span class="showing" id="showing" aria-live="polite">30 on the board</span>
   </div>
   <div class="cats" id="cats" role="tablist" aria-label="Game types">
     <button class="on" type="button" data-c="All" role="tab" aria-selected="true">ALL</button>
@@ -90,6 +89,11 @@
       <span class="th"><img src="arcade/promo/dkorn-pinball.jpg" alt="The Dkorn Pinball table with the Roundhouse ramp and Bear and Dkorn bumpers" width="320" height="180"><i>NEW</i></span>
       <span class="body"><b>DKORN PINBALL</b><small>Ramp into the Roundhouse. Light Bear and Dkorn for multiball.</small><span class="foot"><span class="stars" data-k="pinball"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Action</em>
+    </a>
+    <a class="tile" id="g-volcano" data-cat="Sim Dkorn" data-k="volcano" href="volcano/">
+      <span class="th"><img src="volcano/assets/volcano_hero_1600x900_titled.webp" alt="Dkorn, the antlered ape-moose, beside the Quiet Stack. Feed the Volcano." width="320" height="180"><i>NEW</i></span>
+      <span class="body"><b>FEED THE VOLCANO</b><small>Toss $DKORN into Dkorn's crater. What goes in is gone for good.</small><span class="foot"><span class="stars" data-k="volcano"></span><span class="play">PLAY</span></span></span>
+      <em class="cat">Sim</em>
     </a>
     <a class="tile" id="g-coinjar" data-cat="Sim Dkorn" data-k="coinjar" href="coinjar/">
       <span class="th"><img src="arcade/promo/coinjar.jpg" alt="A glass jar with a yellow lid, filling with gold coins" width="320" height="180"><i>NEW</i></span>
