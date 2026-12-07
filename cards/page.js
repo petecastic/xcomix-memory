@@ -11,11 +11,13 @@
     Base: "Base is a public network that uses ETH. This payment happens on Base. It is not a payment on the main Ethereum network.",
     DOGE: "DOGE is the coin used on the Dogecoin network. This card is a Doginal, a collectible stored in a Dogecoin payment."
   };
+  var LOCK = "LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn";
   var card = JSON.parse(document.getElementById("card-data").textContent);
   var root = document.getElementById("card");
   var sale = null;
   var sold = false;
   var owner = "";
+  var locks = null;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -74,6 +76,64 @@
   }
   function hexWord(n) {
     return n.toString(16).padStart(64, "0");
+  }
+  function u64(view, o) { return view.getBigUint64(o, true); }
+  function uiAmount(raw) {
+    var base = 1000000n;
+    var w = (raw / base).toString();
+    var f = (raw % base).toString().padStart(6, "0").replace(/0+$/, "");
+    return f ? w + "." + f : w;
+  }
+  function bytesOf(b64) {
+    var raw = atob(b64);
+    var bytes = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    return bytes;
+  }
+  function parseLock(pubkey, b64) {
+    var bytes = bytesOf(b64);
+    if (bytes.length < 208) return null;
+    var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    if (u64(view, 200) > 0n) return null;
+    var cliff = u64(view, 144), freq = u64(view, 152);
+    var cliffAmt = u64(view, 160), per = u64(view, 168), periods = u64(view, 176), claimed = u64(view, 184);
+    var remain = cliffAmt + per * periods - claimed;
+    if (remain < 0n) remain = 0n;
+    return { escrow: pubkey, recipient: b58(bytes.subarray(8, 40)), amount: remain, cliff: Number(cliff), freq: Number(freq), periods: Number(periods) };
+  }
+  function readLocks() {
+    if (!card.escrow) return Promise.resolve(null);
+    return rpc(
+      ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"],
+      { jsonrpc: "2.0", id: 1, method: "getAccountInfo", params: [card.escrow, { encoding: "base64" }] }
+    ).then(function (result) {
+      if (!result || !result.value) return null;
+      var one = parseLock(card.escrow, result.value.data[0]);
+      if (!one) return null;
+      return rpc(
+        ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"],
+        { jsonrpc: "2.0", id: 1, method: "getProgramAccounts", params: [LOCK, {
+          commitment: "confirmed", encoding: "base64",
+          dataSlice: { offset: 0, length: 208 },
+          filters: [{ dataSize: 296 }, { memcmp: { offset: 8, bytes: one.recipient } }]
+        }] }
+      ).then(function (rows) {
+        var list = [];
+        (rows || []).forEach(function (row) {
+          try {
+            var hit = parseLock(row.pubkey, row.account.data[0]);
+            if (hit && hit.recipient === one.recipient) list.push(hit);
+          } catch (e) {}
+        });
+        if (!list.length) list = [one];
+        var sum = 0n, next = 0, now = Math.floor(Date.now() / 1000);
+        list.forEach(function (hit) {
+          sum += hit.amount;
+          if (hit.cliff > now && (!next || hit.cliff < next)) next = hit.cliff;
+        });
+        return { sum: uiAmount(sum), count: list.length, next: next, links: list.map(function (hit) { return hit.escrow; }) };
+      }).catch(function () { return null; });
+    }).catch(function () { return null; });
   }
   function readBaseOwner() {
     var data = "0x6352211e" + hexWord(card.token_id);
@@ -172,6 +232,13 @@
     if (card.chain === "solana") {
       bits += "<p><b>Card id.</b> <code>" + esc(card.asset) + '</code> · <a href="' + esc(card.explorer) + '" target="_blank" rel="noopener">Public record</a></p>';
       bits += "<p>Network: " + tip("Solana") + ".</p>";
+      if (locks && locks.count) {
+        var when = locks.next ? new Date(locks.next * 1000).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "long", day: "numeric", year: "numeric" }) : "";
+        bits += "<p><b>Tokens locked to this card.</b> " + esc(locks.sum) + " DKORN across " + locks.count + (locks.count === 1 ? " lock." : " locks.") + (when ? " Next unlock " + esc(when) + "." : "") + "</p>";
+        bits += locks.links.map(function (id) {
+          return '<p><a href="https://lock.jup.ag/escrow/' + esc(id) + '" target="_blank" rel="noopener">Lock proof</a> · <a href="https://solscan.io/account/' + esc(id) + '" target="_blank" rel="noopener">Record</a></p>';
+        }).join("");
+      }
     } else if (card.chain === "base") {
       bits += "<p><b>Contract.</b> <code>" + esc(card.contract) + "</code></p>";
       bits += "<p><b>Token number.</b> " + esc(card.token_id) + ' · <a href="' + esc(card.explorer) + '" target="_blank" rel="noopener">Public record</a></p>';
@@ -203,7 +270,7 @@
       '<p class="story">' + esc(card.story) + "</p>" +
       state +
       buy +
-      skyBarHTML() +
+      (sale && sale.status === "for_sale" ? skyBarHTML() : "") +
       '<p class="holdline">What you can do with this card: see the <a href="../../license/">Card Holder License</a>.</p>' +
       factsHTML() +
       '<p class="lead"><a class="gold" href="../">Back to the card shelf</a> · <a class="gold" href="../faq/">Questions</a></p>';
@@ -286,12 +353,14 @@
   var ownerJob = card.chain === "solana" ? readSolOwner() : card.chain === "base" ? readBaseOwner() : Promise.resolve(card.seller || "");
   Promise.all([
     fetch("../sales.json", { cache: "no-store" }).then(function (r) { return r.json(); }).catch(function () { return { cards: [] }; }),
-    ownerJob.catch(function () { return ""; })
+    ownerJob.catch(function () { return ""; }),
+    readLocks()
   ]).then(function (pair) {
     var list = (pair[0] && pair[0].cards) || [];
     sale = null;
     for (var i = 0; i < list.length; i++) if (list[i].slug === card.slug) sale = list[i];
     owner = pair[1] || "";
+    locks = pair[2];
     if (owner && card.seller) sold = !sameOwner(owner, card.seller);
     if (sale && sale.status !== "for_sale") sold = false;
     draw();
