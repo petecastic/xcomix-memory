@@ -233,12 +233,13 @@
     if (card.chain === "solana") {
       bits += "<p><b>Card id.</b> <code>" + esc(card.asset) + '</code> · <a href="' + esc(card.explorer) + '" target="_blank" rel="noopener">Public record</a></p>';
       bits += "<p>Network: " + tip("Solana") + ".</p>";
-      if (locks && locks.count) {
-        var when = locks.next ? new Date(locks.next * 1000).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "long", day: "numeric", year: "numeric" }) : "";
-        bits += "<p><b>Tokens locked to this card.</b> " + esc(locks.sum) + " DKORN across " + locks.count + (locks.count === 1 ? " lock." : " locks.") + (when ? " Next unlock " + esc(when) + "." : "") + "</p>";
-        bits += locks.links.map(function (id) {
-          return '<p><a href="https://lock.jup.ag/escrow/' + esc(id) + '" target="_blank" rel="noopener">Lock proof</a> · <a href="https://solscan.io/account/' + esc(id) + '" target="_blank" rel="noopener">Record</a></p>';
-        }).join("");
+      var coin = (locks && locks.count) ? { amount: locks.sum, escrows: locks.links } : card.coins;
+      if (coin && coin.amount) {
+        bits += "<h3>Coins inside</h3>";
+        bits += "<p>" + esc(coin.amount) + " DKORN." + (card.first_door ? " First door " + esc(card.first_door) + "." : "") + "</p>";
+        (coin.escrows || []).forEach(function (id) {
+          bits += '<p><a href="https://lock.jup.ag/escrow/' + esc(id) + '" target="_blank" rel="noopener">Lock proof</a> · <a href="https://solscan.io/account/' + esc(id) + '" target="_blank" rel="noopener">Record</a></p>';
+        });
       }
     } else if (card.chain === "base") {
       bits += "<p><b>Contract.</b> <code>" + esc(card.contract) + "</code></p>";
@@ -264,6 +265,7 @@
     root.innerHTML =
       badge +
       "<h1 class=\"free\">" + esc(card.name) + "</h1>" +
+      (card.character ? '<p class="tagline">' + esc(card.character) + "</p>" : "") +
       '<section class="plainbox what"><h2>What is this?</h2>' +
       "<p>This is a digital collectible comic card.</p>" +
       "<p>Whoever holds it owns this copy, and the proof is on a public list anyone can check.</p></section>" +
