@@ -219,12 +219,13 @@
     if (card.chain === "doge") {
       return '<section class="plainbox" id="newwallet"><h2>New to crypto? Make a wallet</h2>' +
         "<p>The easy way to pay for this card is X Money, above. You still need a Dogecoin address so we know where to send it.</p>" +
-        "<p>Phantom does not hold Dogecoin. For a Dogecoin wallet, start from the official Dogecoin wallet list. Dogecoin Core is on that page.</p>" +
-        "<ol><li>Open the official wallet list.</li>" +
-        "<li>Install Dogecoin Core, or another wallet listed there.</li>" +
-        "<li>Create a wallet and copy your Dogecoin address. Put that address in the X Money note.</li></ol>" +
+        "<p>Phantom does not hold Dogecoin. A phone wallet that does is Trust Wallet. It can hold DOGE, and you can buy DOGE with a card inside the app. That card purchase is run by Trust Wallet's partners, not by us.</p>" +
+        "<ol><li>Install Trust Wallet.</li>" +
+        "<li>Create a wallet and write down the recovery phrase somewhere private. Never share that phrase. We will never ask for it.</li>" +
+        "<li>Copy your Dogecoin (DOGE) receive address. Put that address in the X Money note.</li></ol>" +
         keys +
-        '<a class="buybtn" href="https://dogecoin.com/wallets/" target="_blank" rel="noopener">See official Dogecoin wallets</a></section>';
+        '<a class="buybtn" href="https://trustwallet.com/download" target="_blank" rel="noopener">Get Trust Wallet</a>' +
+        '<p><a href="https://dogecoin.com/wallets/" target="_blank" rel="noopener">More wallets</a>, including Dogecoin Core, are on the official Dogecoin list.</p></section>';
     }
     return '<section class="plainbox" id="newwallet"><h2>New to crypto? Make a wallet</h2>' +
       "<p>A wallet is a free app that can hold this card. Phantom is a good start. It works for Solana and for Base.</p>" +
