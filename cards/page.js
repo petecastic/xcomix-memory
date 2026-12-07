@@ -159,26 +159,37 @@
       : "";
     return '<div class="art">' + img + '<div class="wx"></div><div class="skyhud"></div></div>' + back;
   }
+  function money(n) {
+    var parts = String(n).split(".");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return parts.join(".");
+  }
+  function priceLabel() {
+    if (card.chain === "base") return money(sale.price_eth) + " ETH on the Base network";
+    if (card.chain === "doge") return money(sale.price_doge) + " DOGE";
+    return money(sale.price_sol) + " SOL";
+  }
   function stepsHTML() {
+    var price = priceLabel();
     if (card.chain === "base") {
       return "<ol><li>Open the " + tip("wallet") + " that should receive this card. Phantom works. So does a wallet already in your browser.</li>" +
-        "<li>Pay exactly 5 " + tip("ETH") + " on the " + tip("Base") + " network, from that same wallet.</li>" +
+        "<li>Pay exactly " + esc(price) + ", from that same wallet.</li>" +
         "<li>We send the card to the address that paid. That is usually within an hour.</li></ol>" +
-        "<p><b>What is ETH here?</b> ETH is the coin. Base is the network. This is 5 ETH on Base, not on the main Ethereum network. Pay from the wallet that should hold the card. Your wallet should show the name Base before you approve.</p>";
+        "<p><b>What is ETH here?</b> ETH is the coin. Base is the network. This payment is " + esc(price) + ", not a payment on the main Ethereum network. Pay from the wallet that should hold the card. Your wallet should show the name Base before you approve.</p>";
     }
     if (card.chain === "doge") {
       return "<ol><li>Open the Dogecoin " + tip("wallet") + " that should receive this card. Use a Doginals wallet such as MyDoge. This page does not ask you to type that address.</li>" +
-        "<li>Send exactly 5,000 " + tip("DOGE") + " to the address below. Pay from that same wallet.</li>" +
+        "<li>Send exactly " + esc(price) + " to the address below. Pay from that same wallet.</li>" +
         "<li>We send the card to the wallet that paid. That is usually within an hour.</li></ol>" +
         "<p><b>What is DOGE?</b> DOGE is the coin for this payment. The card goes to the wallet that sends the coins, so pay from the wallet that should receive the card.</p>";
     }
     return "<ol><li>Tap the button and sign in with Google or email.</li>" +
-      "<li>Pay 5 " + tip("SOL") + ".</li>" +
+      "<li>Pay " + esc(price) + ".</li>" +
       "<li>We send the card to you, usually within an hour.</li></ol>" +
       "<p><b>What is SOL and how do I get some?</b> " + tip("SOL") + " is the coin used to pay on " + tip("Solana") + ". You can buy SOL in the Phantom app with a debit card. Keep a little extra SOL for the network fee. That fee is usually a few cents.</p>";
   }
   function termsHTML() {
-    var price = card.chain === "base" ? "5 ETH on the Base network" : card.chain === "doge" ? "5,000 DOGE" : "5 SOL";
+    var price = priceLabel();
     return "<p>The price is " + price + ". It does not change on this page.</p>" +
       "<p>After your payment shows up, we send the card to the wallet that paid. That is usually within an hour.</p>" +
       "<p>If this card is already sold, or anything goes wrong, the full payment is sent back to the wallet that paid.</p>" +
@@ -190,22 +201,22 @@
     if (!sale || sale.status !== "for_sale" || sold) return "";
     if (card.chain === "doge") {
       return '<div id="pay">' +
-        '<p class="paynote">Send <b>5,000 DOGE</b> to this address. Pay from the wallet that should get the card.</p>' +
+        '<p class="paynote">Send <b>' + esc(priceLabel()) + '</b> to this address. Pay from the wallet that should get the card.</p>' +
         '<p class="facts"><code id="dogeAddr"></code></p>' +
         '<div class="qrwrap"><canvas id="dogeQR" width="240" height="240"></canvas></div>' +
         '<p id="paystatus" class="paystatus"></p></div>';
     }
     if (card.chain === "base") {
       return '<div id="pay">' +
-        '<button type="button" class="buybtn" id="payBase">Get this card for 5 ETH</button>' +
-        '<p class="paynote">This is 5 ETH on the Base network. It is not a payment on the main Ethereum network. The card goes to the address that pays.</p>' +
+        '<button type="button" class="buybtn" id="payBase">Get this card for ' + esc(priceLabel()) + '</button>' +
+        '<p class="paynote">This is ' + esc(priceLabel()) + '. It is not a payment on the main Ethereum network. The card goes to the address that pays.</p>' +
         '<p id="paystatus" class="paystatus"></p></div>';
     }
     return '<div id="pay">' +
-      '<button type="button" class="buybtn" id="payGoogle">Get this card for 5 SOL</button>' +
+      '<button type="button" class="buybtn" id="payGoogle">Get this card for ' + esc(priceLabel()) + '</button>' +
       '<button type="button" class="buybtn alt" id="payApple">Sign in with Apple</button>' +
       '<button type="button" class="buybtn alt" id="payInjected">I already have the Phantom app</button>' +
-      '<p class="paynote">Or scan this with the Phantom app. It pays 5 SOL.</p>' +
+      '<p class="paynote">Or scan this with the Phantom app. It pays ' + esc(priceLabel()) + '.</p>' +
       '<div class="qrwrap"><canvas id="solQR" width="240" height="240"></canvas><a id="solLink" class="gold" href="#">Open the payment link</a></div>' +
       '<p id="paystatus" class="paystatus"></p></div>';
   }

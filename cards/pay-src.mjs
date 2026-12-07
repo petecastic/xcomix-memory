@@ -138,6 +138,14 @@ async function sendWithInjected(card) {
   return sigOf(sent);
 }
 
+function ethToWei(amount) {
+  const parts = String(amount).split(".");
+  const whole = parts[0] || "0";
+  const frac = (parts[1] || "").replace(/\D/g, "");
+  const fracPadded = (frac + "000000000000000000").slice(0, 18);
+  return BigInt(whole) * (10n ** 18n) + BigInt(fracPadded);
+}
+
 function evmProvider() {
   return (window.phantom && window.phantom.ethereum) || window.ethereum || null;
 }
@@ -162,7 +170,7 @@ async function sendBase(card) {
     });
   }
   const accounts = await eth.request({ method: "eth_requestAccounts" });
-  const value = (5n * 10n ** 18n).toString(16);
+  const value = ethToWei(card.price_eth).toString(16);
   return eth.request({
     method: "eth_sendTransaction",
     params: [{ from: accounts[0], to: card.recipient, value: "0x" + value }],
@@ -194,15 +202,15 @@ window.XCOMIX_PAY = {
   connectSocial: connectSocial,
   paySol: async function (card, mode, status) {
     if (mode === "injected") {
-      say(status, "Your wallet is asking you to approve 5 SOL.");
+      say(status, "Your wallet is asking you to approve " + card.price_sol + " SOL.");
       return sendWithInjected(card);
     }
     const pack = await getSdk();
-    say(status, "Your wallet is asking you to approve 5 SOL.");
+    say(status, "Your wallet is asking you to approve " + card.price_sol + " SOL.");
     return sendWithSdk(pack.sdk, card);
   },
   payBase: async function (card, status) {
-    say(status, "Your wallet should show the Base network, then ask you to approve 5 ETH.");
+    say(status, "Your wallet should show the Base network, then ask you to approve " + card.price_eth + " ETH.");
     return sendBase(card);
   },
 };

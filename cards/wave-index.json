@@ -8,7 +8,7 @@
     "image": "https://gateway.irys.xyz/J311eH15YXJnCoFe4b1jXw5C2NurzLKrMnQXQQFMQ59L",
     "badge": "solana",
     "for_sale": true,
-    "note": "5 SOL"
+    "note": "7 SOL"
   },
   {
     "slug": "the-last-human-booth",
@@ -19,7 +19,7 @@
     "image": "https://gateway.irys.xyz/9iAGfXuuE21noM8JYViSreZWZgsfBicLQHqXxren3P3t",
     "badge": "solana",
     "for_sale": true,
-    "note": "5 SOL"
+    "note": "7 SOL"
   },
   {
     "slug": "be-54-the-old-tide-tower",
@@ -30,7 +30,7 @@
     "image": "https://gateway.irys.xyz/GCEhTH9EdRtrDP5DZ96uLLLQ3qW1TiUauf6JdhHyNvqA",
     "badge": "base",
     "for_sale": true,
-    "note": "5 ETH on Base"
+    "note": "0.29 ETH on Base"
   },
   {
     "slug": "f1f-001-the-open-side-door",
@@ -41,7 +41,7 @@
     "image": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%2335190d'/%3E%3Ctext x='16' y='100' fill='%23dd9f4a' font-size='28' font-family='Impact,sans-serif'%3EF1F-001%3C/text%3E%3C/svg%3E",
     "badge": "doge",
     "for_sale": true,
-    "note": "5,000 DOGE"
+    "note": "8,600 DOGE"
   },
   {
     "slug": "the-founding-collector-door",
