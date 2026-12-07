@@ -18,6 +18,11 @@
 .buybtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin:8px 0;box-sizing:border-box;background:#ffd400;color:#000;border:3px solid #000;border-radius:16px;font:900 22px/1.1 Impact,sans-serif;letter-spacing:.3px;cursor:pointer;text-decoration:none;text-align:center}
 .buybtn.alt{background:#fff}
 .buybtn:disabled{opacity:.55;cursor:default}
+.payrow{display:grid;gap:12px;margin:12px 0}
+.payrow .plainbox{margin:0}
+@media (min-width:760px){
+  .payrow{grid-template-columns:1fr 1fr;align-items:start}
+}
 .paynote{font:700 16px/1.4 system-ui,sans-serif;color:#ddd;margin:8px 0}
 .paystatus{font:700 16px/1.4 system-ui,sans-serif;color:#ffd400;min-height:1.4em}
 .word{border:0;border-bottom:2px dotted #ffd400;background:transparent;color:#ffd400;font:inherit;font-weight:800;padding:0 2px;cursor:pointer}
