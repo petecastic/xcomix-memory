@@ -42,7 +42,25 @@
       "x_money_usd": 1460,
       "recipient": "0xfD48Dc24d2EF837d1FFa1F85AbA2b4018B9a43B1",
       "chain_id": 8453,
-      "status": "for_sale"
+      "status": "for_sale",
+      "backpack": {
+        "status": "coming",
+        "label": "First Base backpack card",
+        "card_wallet_tba": "0x73214C9beC7A9993d0D004c0420D1B6dD133D634",
+        "relics_status": "coming",
+        "relics": [
+          "The Keeper's Lantern",
+          "The Bottle Note",
+          "The Harbor Tide Chart",
+          "The Signal Bell"
+        ],
+        "drip_status": "coming",
+        "drip_total_dkorn": 8000,
+        "drip_per_quarter": 1,
+        "drip_first_unlock": "Mar 6, 2027",
+        "dynamic_art_status": "preview",
+        "dynamic_art_page": "be-54-the-old-tide-tower/backpack/"
+      }
     }
   ]
 }

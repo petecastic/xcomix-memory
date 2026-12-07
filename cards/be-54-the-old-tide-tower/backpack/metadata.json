@@ -1,0 +1,100 @@
+{
+ "name": "BE-54 · The Old Tide Tower",
+ "description": "The old tide tower stands at the harbor mouth, its painted tide board half under the evening water. Iron rungs climb the seaward side to a lamp room that has been dark for years. Tonight, just like the note said, the lamp is lit. 4D · Shared Time. “It counts the water so nobody else has to.”\n\nX-Comix World · Base Edition · Daily Arc 1: Last Call (Day 9 of 14). Display-only comic art card. © Petecastic Productions LLC · @XComixWorld",
+ "image": "https://gateway.irys.xyz/GCEhTH9EdRtrDP5DZ96uLLLQ3qW1TiUauf6JdhHyNvqA",
+ "external_url": "https://x.com/XComixWorld",
+ "back_image": "https://gateway.irys.xyz/BRhmwERhoPgaLhTEjSwEdAPmvKcqzbPCXdAekuHwXUsY",
+ "properties": {
+  "files": [
+   {
+    "uri": "https://gateway.irys.xyz/GCEhTH9EdRtrDP5DZ96uLLLQ3qW1TiUauf6JdhHyNvqA",
+    "type": "image/png",
+    "side": "front"
+   },
+   {
+    "uri": "https://gateway.irys.xyz/BRhmwERhoPgaLhTEjSwEdAPmvKcqzbPCXdAekuHwXUsY",
+    "type": "image/png",
+    "side": "back"
+   }
+  ],
+  "category": "image"
+ },
+ "attributes": [
+  {
+   "trait_type": "Card",
+   "value": "BG-BE54"
+  },
+  {
+   "trait_type": "Title",
+   "value": "The Old Tide Tower"
+  },
+  {
+   "trait_type": "Dimension",
+   "value": "4D · Shared Time"
+  },
+  {
+   "trait_type": "Kind",
+   "value": "Place"
+  },
+  {
+   "trait_type": "Set",
+   "value": "X-Comix World · Base Edition · Daily Arc 1: Last Call"
+  },
+  {
+   "trait_type": "Arc",
+   "value": "Daily Arc 1: Last Call"
+  },
+  {
+   "trait_type": "Arc Day",
+   "display_type": "number",
+   "value": 9
+  },
+  {
+   "trait_type": "Features",
+   "value": "Stone tower at the harbor mouth  ·  painted tide board  ·  iron ladder rungs  ·  one lamp lit at the top"
+  },
+  {
+   "trait_type": "Edition",
+   "value": "1 of 1 · display only"
+  },
+  {
+   "trait_type": "Card Number",
+   "display_type": "number",
+   "value": 54
+  },
+  {
+   "trait_type": "Back Image",
+   "value": "https://gateway.irys.xyz/BRhmwERhoPgaLhTEjSwEdAPmvKcqzbPCXdAekuHwXUsY"
+  },
+  {
+   "trait_type": "Base card type",
+   "value": "Backpack (coming)"
+  },
+  {
+   "trait_type": "Tower Relics",
+   "value": "4 planned: Keeper's Lantern, Bottle Note, Harbor Tide Chart, Signal Bell"
+  },
+  {
+   "trait_type": "DKORN drip",
+   "value": "Coming: 8,000 DKORN, 1 per quarter"
+  }
+ ],
+ "animation_url": "https://petecastic.github.io/xcomix-memory/cards/be-54-the-old-tide-tower/backpack/",
+ "backpack": {
+  "status": "coming",
+  "card_wallet_tba": "0x73214C9beC7A9993d0D004c0420D1B6dD133D634",
+  "relics_contract": null,
+  "relic_ids": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "drip": {
+   "status": "coming",
+   "total_dkorn": 8000,
+   "per_quarter": 1,
+   "first_unlock": "Mar 6, 2027"
+  }
+ }
+}

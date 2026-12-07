@@ -277,6 +277,22 @@
       '<p class="skynote">One shared sky for every visitor and every living card, set once a day by the creator. No location prompts, no tracking, no weather lookups from your device.</p>' +
       "</section>";
   }
+  function backpackHTML() {
+    var b = sale && sale.backpack;
+    if (!b) return "";
+    var coming = function (st) { return st && st !== "live" ? ' <span class="comingtag">Coming</span>' : ""; };
+    var relics = (b.relics || []).map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("");
+    var art = b.dynamic_art_page ? '<p><a class="gold" href="../' + esc(b.dynamic_art_page) + '">See the backpack picture (preview)</a></p>' : "";
+    return '<section class="plainbox backpack" id="backpack"><h2>' + esc(b.label || "Base backpack card") + '</h2>' +
+      "<p>The Solana cards are coin vaults. This is the first Base card built as a backpack: the card has its own wallet on Base, and what sits in that wallet goes with the card when the card changes hands.</p>" +
+      "<h3>Tower Relics" + coming(b.relics_status) + "</h3>" +
+      "<p>Four small 1-of-1 items planned for the Tower's wallet:</p><ul>" + relics + "</ul>" +
+      "<h3>DKORN drip" + coming(b.drip_status) + "</h3>" +
+      "<p>Planned: " + esc(money(b.drip_total_dkorn)) + " DKORN in an uncancelable drip lock that pays into the card's wallet, " + esc(b.drip_per_quarter) + " DKORN per quarter. First unlock planned for " + esc(b.drip_first_unlock) + ".</p>" +
+      "<h3>Picture that changes" + (b.dynamic_art_status === "live" ? "" : ' <span class="comingtag">Preview</span>') + "</h3>" +
+      "<p>A backpack picture of the Tower that shows which relics the card's wallet holds and how much DKORN has unlocked.</p>" + art +
+      "</section>";
+  }
   function factsHTML() {
     var bits = "<h3>On-chain details</h3>";
     bits += "<p>These facts come from the public record. They are not a reason to buy.</p>";
@@ -325,6 +341,7 @@
       "<p>Whoever holds it owns this copy, and the proof is on a public list anyone can check.</p></section>" +
       artHTML() +
       '<p class="story">' + esc(card.story) + "</p>" +
+      backpackHTML() +
       state +
       buy +
       (sale && sale.status === "for_sale" ? skyBarHTML() : "") +

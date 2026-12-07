@@ -1,0 +1,24 @@
+{
+  "_note": "Public addresses only. Relics and drip contracts are null until deployed; until then the page shows the preview state and labels features as coming.",
+  "chain_id": 8453,
+  "rpc": ["https://mainnet.base.org", "https://base-rpc.publicnode.com"],
+  "card": {"contract": "0xF4CB33F4b15c45194a53A8aEBF5178b3f267cCdf", "token_id": 55},
+  "tba": "0x73214C9beC7A9993d0D004c0420D1B6dD133D634",
+  "relics": {
+    "contract": null,
+    "items": [
+      {"id": 1, "name": "The Keeper's Lantern", "file": "relics/cut_01_keepers_lantern.png", "cx": 175, "h": 250},
+      {"id": 2, "name": "The Bottle Note", "file": "relics/cut_02_bottle_note.png", "cx": 380, "h": 235},
+      {"id": 3, "name": "The Harbor Tide Chart", "file": "relics/cut_03_harbor_tide_chart.png", "cx": 700, "h": 120},
+      {"id": 4, "name": "The Signal Bell", "file": "relics/cut_04_signal_bell.png", "cx": 905, "h": 240}
+    ]
+  },
+  "drip": {
+    "sablier_lockup": "0xc19a09A66887017F603E5dF420ed3Cb9a5c07C0A",
+    "stream_id": null,
+    "total": 8000,
+    "per_quarter": 1,
+    "first_unlock": "Mar 6, 2027"
+  },
+  "preview": {"items": [1, 2, 3, 4], "unlocked": 0}
+}

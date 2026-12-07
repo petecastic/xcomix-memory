@@ -1,0 +1,28 @@
+{
+ "name": "TR-02 · The Bottle Note",
+ "description": "The green bottle from under the X, red wax broken. The note inside reads: \"When the lamp is lit, meet me at the top.\"\n\nA Tower Relic from the BE-54 “The Old Tide Tower” backpack. It lives in the Tower card's own wallet on Base, so it goes with the card when the card changes hands. “When the lamp is lit, meet me at the top.”\n\nX-Comix World · Base Edition · Tower Relics. Display-only comic art. © Petecastic Productions LLC · @XComixWorld",
+ "image": "https://petecastic.github.io/xcomix-memory/cards/be-54-the-old-tide-tower/backpack/relics/tr02_bottle_note.png",
+ "external_url": "https://petecastic.github.io/xcomix-memory/cards/be-54-the-old-tide-tower/",
+ "attributes": [
+  {
+   "trait_type": "Relic",
+   "value": "TR-02"
+  },
+  {
+   "trait_type": "Title",
+   "value": "The Bottle Note"
+  },
+  {
+   "trait_type": "Collection",
+   "value": "X-Comix World · Tower Relics"
+  },
+  {
+   "trait_type": "Belongs to card",
+   "value": "BE-54 · The Old Tide Tower (Base Edition token 55)"
+  },
+  {
+   "trait_type": "Edition",
+   "value": "1 of 1"
+  }
+ ]
+}
