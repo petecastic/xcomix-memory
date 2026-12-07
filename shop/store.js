@@ -179,9 +179,12 @@
     }
     var coinBlock = "";
     if (coin && coin.escrow) {
+      var locks = (coin.escrows && coin.escrows.length) ? coin.escrows : [coin.escrow];
       coinBlock = '<p class="facts"><b>Coins inside.</b> ' + esc(coin.amount || "") + ' DKORN' +
-        (coin.unlock ? ". The door opens " + esc(when(coin.unlock)) + "." : ".") +
-        ' <a href="https://lock.jup.ag/escrow/' + esc(coin.escrow) + '" target="_blank" rel="noopener">Jupiter Lock proof</a></p>';
+        (coin.unlock ? ". The door opens " + esc(when(coin.unlock)) + "." : ".") + "</p>" +
+        locks.map(function (id) {
+          return '<p class="facts"><a href="https://lock.jup.ag/escrow/' + esc(id) + '" target="_blank" rel="noopener">Lock proof</a> · <a href="https://solscan.io/account/' + esc(id) + '" target="_blank" rel="noopener">Record</a></p>';
+        }).join("");
     }
     $("sheetTitle").textContent = it.name;
     $("sheetBody").innerHTML =
