@@ -205,11 +205,9 @@
   }
   function xMoneyHTML() {
     if (!xMoney || !xMoney.url) return "";
-    var usd = sale && sale.x_money_usd != null ? sale.x_money_usd : xMoney.usd;
-    if (usd == null) return "";
-    var dollars = "$" + money(usd);
+    var dollars = "$" + money(xMoney.usd);
     return '<section class="plainbox" id="xmoney"><h2>Pay with X Money</h2>' +
-      "<p>You can pay " + esc(dollars) + " in US dollars with X Money. X Money prices are set in dollars.</p>" +
+      "<p>You can pay " + esc(dollars) + " in US dollars with X Money.</p>" +
       "<ol><li>On X, send " + esc(dollars) + " to " + esc(xMoney.handle) + ".</li>" +
       "<li>In the payment note, write this card's name and " + esc(addressKind()) + ". That address is where the card should go.</li>" +
       "<li>After the payment settles, we send the card by hand to that address.</li></ol>" +
