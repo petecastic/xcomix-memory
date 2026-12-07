@@ -15,6 +15,7 @@
   var card = JSON.parse(document.getElementById("card-data").textContent);
   var root = document.getElementById("card");
   var sale = null;
+  var xMoney = null;
   var sold = false;
   var owner = "";
   var locks = null;
@@ -197,6 +198,43 @@
       "<p>Sold by Petecastic Productions LLC.</p>" +
       "<p>This is a collectible. It is not an investment.</p>";
   }
+  function addressKind() {
+    if (card.chain === "base") return "a Base or Ethereum wallet address";
+    if (card.chain === "doge") return "a Dogecoin address";
+    return "a Solana wallet address";
+  }
+  function xMoneyHTML() {
+    if (!xMoney || !xMoney.url) return "";
+    var dollars = "$" + money(xMoney.usd);
+    return '<section class="plainbox" id="xmoney"><h2>Pay with X Money</h2>' +
+      "<p>You can pay " + esc(dollars) + " in US dollars with X Money.</p>" +
+      "<ol><li>On X, send " + esc(dollars) + " to " + esc(xMoney.handle) + ".</li>" +
+      "<li>In the payment note, write this card's name and " + esc(addressKind()) + ". That address is where the card should go.</li>" +
+      "<li>After the payment settles, we send the card by hand to that address.</li></ol>" +
+      '<a class="buybtn" href="' + esc(xMoney.url) + '" target="_blank" rel="noopener">Pay with X Money</a>' +
+      "<p>This opens " + esc(xMoney.handle) + " on X. This page does not take the payment.</p></section>";
+  }
+  function walletHTML() {
+    var keys = "<p>This site never holds your keys. Petecastic Productions LLC does not sell crypto.</p>";
+    if (card.chain === "doge") {
+      return '<section class="plainbox" id="newwallet"><h2>New to crypto? Make a wallet</h2>' +
+        "<p>The easy way to pay for this card is X Money, above. You still need a Dogecoin address so we know where to send it.</p>" +
+        "<p>Phantom does not hold Dogecoin. For a Dogecoin wallet, start from the official Dogecoin wallet list. Dogecoin Core is on that page.</p>" +
+        "<ol><li>Open the official wallet list.</li>" +
+        "<li>Install Dogecoin Core, or another wallet listed there.</li>" +
+        "<li>Create a wallet and copy your Dogecoin address. Put that address in the X Money note.</li></ol>" +
+        keys +
+        '<a class="buybtn" href="https://dogecoin.com/wallets/" target="_blank" rel="noopener">See official Dogecoin wallets</a></section>';
+    }
+    return '<section class="plainbox" id="newwallet"><h2>New to crypto? Make a wallet</h2>' +
+      "<p>A wallet is a free app that can hold this card. Phantom is a good start. It works for Solana and for Base.</p>" +
+      "<p>Inside the Phantom app you can buy crypto with a card. That part is run by Phantom's partners, not by us.</p>" +
+      "<ol><li>Install the Phantom app.</li>" +
+      "<li>Create a wallet in the app.</li>" +
+      "<li>Copy your address. You can paste it in the X Money note, or use it to pay on this page.</li></ol>" +
+      keys +
+      '<a class="buybtn" href="https://phantom.com/download" target="_blank" rel="noopener">Get Phantom</a></section>';
+  }
   function payHTML() {
     if (!sale || sale.status !== "for_sale" || sold) return "";
     if (card.chain === "doge") {
@@ -271,7 +309,9 @@
     if (sale && sale.status === "for_sale" && !sold) {
       buy = '<section class="plainbox" id="howto"><h2>How to get it</h2>' + stepsHTML() + "</section>" +
         '<section class="plainbox"><h2>Before you pay</h2>' + termsHTML() + "</section>" +
-        payHTML();
+        '<div class="payrow"><section class="plainbox"><h2>Pay with crypto</h2>' + payHTML() + "</section>" +
+        xMoneyHTML() + "</div>" +
+        walletHTML();
     }
     root.innerHTML =
       badge +
@@ -371,6 +411,7 @@
     readLocks()
   ]).then(function (pair) {
     var list = (pair[0] && pair[0].cards) || [];
+    xMoney = (pair[0] && pair[0].x_money) || null;
     sale = null;
     for (var i = 0; i < list.length; i++) if (list[i].slug === card.slug) sale = list[i];
     owner = pair[1] || "";
