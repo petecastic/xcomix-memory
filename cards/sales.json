@@ -1,5 +1,6 @@
 {
   "x_money": {
+    "usd": 420,
     "handle": "@Xcomixworld",
     "url": "https://x.com/Xcomixworld"
   },
@@ -8,8 +9,7 @@
       "asset": "AY8QV1zuZ7fXnMvdpnd7LLYTdMbfgDiAgDyMKdDxPaq1",
       "slug": "filed-under-remarkable",
       "chain": "solana",
-      "price_sol": 100,
-      "x_money_usd": 5960,
+      "price_sol": 7,
       "reference": "FWcTMvLduFjZAv2pHW4qS2xrViw5uyxb4KBnpJWPtFqV",
       "recipient": "631dUrPhrXGXJJ38BQGubuCuj5s18HnpxssH8c1D8Q8C",
       "status": "for_sale"
@@ -18,8 +18,7 @@
       "asset": "8qCdWX71SSyuzM9ffWDweGnHVYsdmHrwM6Lhtv45VdxR",
       "slug": "the-last-human-booth",
       "chain": "solana",
-      "price_sol": 100,
-      "x_money_usd": 5960,
+      "price_sol": 7,
       "reference": "3YuzLpLowfLetQSKn7Dg4TjTXah2d3DJgoUPFhrfdEqm",
       "recipient": "631dUrPhrXGXJJ38BQGubuCuj5s18HnpxssH8c1D8Q8C",
       "status": "for_sale"
@@ -28,8 +27,7 @@
       "slug": "f1f-001-the-open-side-door",
       "chain": "doge",
       "inscription": "f56acf68073824f83c761e172ee584db2c252d4bba4a84c313c83e09fb0f7c0ei0",
-      "price_doge": 10000,
-      "x_money_usd": 490,
+      "price_doge": 8600,
       "recipient": "DD44acCYBhApnLu4twzQ9wo1kKDQ8X4RLj",
       "status": "for_sale"
     },
@@ -38,8 +36,7 @@
       "chain": "base",
       "contract": "0xF4CB33F4b15c45194a53A8aEBF5178b3f267cCdf",
       "token_id": 55,
-      "price_eth": 1,
-      "x_money_usd": 1460,
+      "price_eth": 0.29,
       "recipient": "0xfD48Dc24d2EF837d1FFa1F85AbA2b4018B9a43B1",
       "chain_id": 8453,
       "status": "for_sale"
