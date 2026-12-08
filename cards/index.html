@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="../arcade/common.css">
 <link rel="stylesheet" href="../arcade/hub.css">
 <link rel="stylesheet" href="cards.css">
+<link rel="stylesheet" href="../arcade/dkorn-official.css">
 </head>
 <body class="hub cards-page">
 <a class="sr" href="#grid">Skip to the catalog</a>
@@ -87,11 +88,37 @@
 
   <p class="worldcount" data-world-count data-src="data/counter.json"><b>Card #541 of the X-Comix World</b><small>186 on Solana · 83 on Base · 272 on Doge. Every card is a page of the story, kept in our own collection.</small></p>
   <p class="note">Every card here is already minted or inscribed and sits in Pete’s archive wallets. Links go to Solscan, Basescan, or the Doginals explorer. Unminted and held Series 1 numbers are not in this list. To add a newly minted daily-arc card, see the note in <a href="README.md">cards/README.md</a>.</p>
+  <section class="dkorn-official" id="dkorn-address" aria-labelledby="dkorn-address-h">
+    <h2 id="dkorn-address-h">Official $DKORN address</h2>
+    <div class="dk-row">
+      <div class="dk-main">
+        <code class="dk-addr" id="dkorn-addr-text">A1gR<wbr>Aica<wbr>LnYR<wbr>mKQw<wbr>RbQC<wbr>aEEp<wbr>6iYf<wbr>u5q5<wbr>X5gT<wbr>FAPB<wbr>eVk</code>
+        <p class="dk-groups" aria-label="Same address, in groups of four">In groups of four: <span>A1gR Aica LnYR mKQw RbQC aEEp 6iYf u5q5 X5gT FAPB eVk</span></p>
+        <button type="button" class="dk-copy" data-dkorn-copy>Copy address</button>
+        <span class="dk-status" role="status" aria-live="polite"></span>
+      </div>
+      <figure class="dk-qr">
+        <img src="../arcade/dkorn-official-qr.png" width="180" height="180" alt="QR code that contains only the official $DKORN address A1gRAicaLnYRmKQwRbQCaEEp6iYfu5q5X5gTFAPBeVk">
+        <figcaption>Scan: address only</figcaption>
+      </figure>
+    </div>
+    <p class="dk-anti">Fakes can copy the name and logo, never the address.</p>
+    <p class="dk-ends">Starts A1gR, ends BeVk.</p>
+    <ul class="dk-facts">
+      <li>Check it yourself on <a href="https://solscan.io/token/A1gRAicaLnYRmKQwRbQCaEEp6iYfu5q5X5gTFAPBeVk" target="_blank" rel="noopener">Solscan</a> (Solana, Token-2022 program)</li>
+      <li>Mint authority: none (no new DKORN can be minted)</li>
+      <li>Freeze authority: none</li>
+      <li>Metadata update authority: none (name, symbol, and metadata link can’t be changed)</li>
+      <li>No transfer fee, permanent delegate, or transfer hook</li>
+    </ul>
+    <p class="dk-verify">Verify: pinned at <a href="https://x.com/Xcomixworld" target="_blank" rel="noopener">x.com/Xcomixworld</a> · We never DM first.</p>
+  </section>
   <footer class="site">X-COMIX MULTIVERSE by <a href="https://x.com/XComixWorld" target="_blank" rel="noopener">@XComixWorld</a> · #XCOMIX · “X-COMIX, we never close.”<span class="legal">© 2026 Petecastic Productions LLC · Fan arcade &amp; comic collectible fun, not financial advice</span></footer>
 </div>
 <script src="wave.js"></script>
 <script src="cards.js"></script>
 <script src="../arcade/counter.js"></script>
 <script src="../arcade/site-nav.js"></script>
+<script src="../arcade/dkorn-official.js"></script>
 </body>
 </html>
