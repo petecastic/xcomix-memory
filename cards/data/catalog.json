@@ -1,19 +1,19 @@
 {
   "schema": 1,
-  "updated_et": "2026-12-07",
+  "updated_et": "2026-12-08 9:39 AM ET",
   "source": "Box mint receipts and inscription ledgers. Minted items only.",
   "counts": {
-    "total": 446,
+    "total": 448,
     "solana": 199,
     "base": 57,
-    "doge": 190,
-    "cards": 432,
+    "doge": 192,
+    "cards": 434,
     "support": 14,
     "by_collection": {
       "base_edition": 46,
       "base_locked": 1,
       "collector": 1,
-      "doge_arc1": 15,
+      "doge_arc1": 17,
       "doge_dig": 53,
       "doge_game": 56,
       "doge_pause": 1,
@@ -5509,6 +5509,30 @@
       "asset": "GoMzCjJEjQw6MAkhpMoC23Zq4QgqTMjTb2RYHF2BVs41",
       "explorer": "https://solscan.io/token/GoMzCjJEjQw6MAkhpMoC23Zq4QgqTMjTb2RYHF2BVs41",
       "thumb": "thumbs/sol-s1-recipe.webp",
+      "minted": true
+    },
+    {
+      "id": "doge-a2-bear-boards-first",
+      "chain": "doge",
+      "collection": "doge_arc1",
+      "num": "A2-01",
+      "name": "A2-01 Bear Boards First",
+      "kind": "card",
+      "asset": "377a9256f4778d4903aa63225ec96cd704c847d578d44d96bc0439657a1ba154i0",
+      "explorer": "https://thedoginalsexplorer.com/inscription/377a9256f4778d4903aa63225ec96cd704c847d578d44d96bc0439657a1ba154i0",
+      "thumb": "thumbs/doge-a2-bear-boards-first.webp",
+      "minted": true
+    },
+    {
+      "id": "doge-a2-snap-shovels-the-firebox",
+      "chain": "doge",
+      "collection": "doge_arc1",
+      "num": "A2-02",
+      "name": "A2-02 Snap Shovels the Firebox",
+      "kind": "card",
+      "asset": "ecab88ed50a1c8229c0ef56a6e0d7273d97e2728ab6604810dad9a624fe4b738i0",
+      "explorer": "https://thedoginalsexplorer.com/inscription/ecab88ed50a1c8229c0ef56a6e0d7273d97e2728ab6604810dad9a624fe4b738i0",
+      "thumb": "thumbs/doge-a2-snap-shovels-the-firebox.webp",
       "minted": true
     }
   ]
