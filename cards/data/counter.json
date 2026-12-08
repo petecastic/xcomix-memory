@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "label": "Card #569 of the X-Comix World",
- "total": 569,
+ "label": "Card #571 of the X-Comix World",
+ "total": 571,
  "by_chain": {
   "solana": 197,
   "base": 94,
-  "doge": 278
+  "doge": 280
  },
  "counted_et": "2026-12-08 09:53 ET",
  "note": "A count of story cards we made and keep. Not a price or a value.",
@@ -72,8 +72,8 @@
   },
   {
    "chain": "doge",
-   "group": "Catalog cards (as of 2026-12-07)",
-   "count": 176,
+   "group": "Catalog cards (as of 2026-12-08 9:39 AM ET)",
+   "count": 178,
    "source": "workspace"
   },
   {
