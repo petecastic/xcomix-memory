@@ -1,0 +1,21 @@
+/* Official $DKORN address section (shared: landing + cards) */
+.dkorn-official{max-width:760px;margin:22px auto 0;padding:18px 16px 16px;background:#0a0c1c;border:3px solid #ffd400;border-radius:16px;box-shadow:5px 5px 0 #ff2e63;text-align:center;color:#fff}
+.dkorn-official h2{margin:0 0 12px;font:900 26px/1.1 Impact,"Arial Black",sans-serif;letter-spacing:1px;color:#ffd400;text-transform:uppercase;-webkit-text-stroke:1px #000}
+.dkorn-official .dk-row{display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center}
+.dkorn-official .dk-main{width:100%;min-width:0}
+.dkorn-official .dk-addr{display:block;margin:0;padding:12px 10px;background:#040610;border:2px solid #00e6ff;border-radius:10px;font:600 clamp(13px,3.2vw,26px)/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color:#fff;word-break:normal;overflow-wrap:normal;user-select:all}
+.dkorn-official .dk-groups{margin:8px 0 0;font:600 clamp(11px,2.8vw,16px)/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;color:#ffd400;word-break:break-word}
+.dkorn-official .dk-copy{margin-top:10px;font:800 15px system-ui;padding:10px 18px;border:3px solid #000;border-radius:10px;background:#ffd400;color:#000;box-shadow:3px 3px 0 #000;cursor:pointer}
+.dkorn-official .dk-copy:focus-visible{outline:3px solid #00e6ff;outline-offset:2px}
+.dkorn-official .dk-status{display:block;min-height:1.2em;margin-top:6px;font-size:13px;color:#7dff5a}
+.dkorn-official .dk-qr{flex:0 0 auto;margin:0}
+.dkorn-official .dk-qr img{display:block;width:180px;height:180px;background:#fff;border-radius:10px;padding:4px}
+.dkorn-official .dk-qr figcaption{margin-top:4px;font-size:11px;color:#b7b0c9;letter-spacing:.5px}
+.dkorn-official .dk-anti{margin:14px 0 0;font-size:16px;font-weight:800;color:#ff5caa}
+.dkorn-official .dk-ends{margin:4px 0 0;font-size:17px;font-weight:800;color:#fff}
+.dkorn-official .dk-facts{list-style:none;margin:14px 0 0;padding:10px 8px;background:#141834;border:2px solid #ffd400;border-radius:10px;font-size:14px;line-height:1.7;color:#7dff5a;text-align:left}
+.dkorn-official .dk-facts li{padding-left:4px}
+.dkorn-official .dk-facts a{color:#00e6ff}
+.dkorn-official .dk-verify{margin:12px 0 0;font-size:15px;font-weight:800}
+.dkorn-official .dk-verify a{color:#ffd400}
+@media (max-width:520px){.dkorn-official .dk-addr{font-size:12px;padding:10px 6px}}
