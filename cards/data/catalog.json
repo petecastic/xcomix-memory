@@ -1,34 +1,34 @@
 {
   "schema": 1,
-  "updated_et": "2026-12-08 9:39 AM ET",
+  "updated_et": "2026-12-09 9:06 AM ET",
   "source": "Box mint receipts and inscription ledgers. Minted items only.",
   "counts": {
-    "total": 448,
+    "total": 450,
     "solana": 199,
     "base": 57,
-    "doge": 192,
-    "cards": 434,
+    "doge": 194,
+    "cards": 436,
     "support": 14,
     "by_collection": {
+      "founder": 1,
+      "series1": 123,
+      "series1_cw": 12,
+      "series1_bg": 23,
+      "motion": 5,
+      "collector": 1,
+      "series2_orbit": 10,
       "base_edition": 46,
       "base_locked": 1,
-      "collector": 1,
-      "doge_arc1": 17,
+      "series2_harbor": 10,
+      "doge_strip": 27,
       "doge_dig": 53,
       "doge_game": 56,
-      "doge_pause": 1,
       "doge_show": 28,
-      "doge_strip": 27,
+      "doge_pause": 1,
+      "doge_arc1": 19,
       "doge_yard_issue": 10,
-      "founder": 1,
-      "gathered_house": 4,
-      "motion": 5,
       "multiverse_dkorn": 20,
-      "series1": 123,
-      "series1_bg": 23,
-      "series1_cw": 12,
-      "series2_harbor": 10,
-      "series2_orbit": 10
+      "gathered_house": 4
     }
   },
   "collections": [
@@ -5533,6 +5533,30 @@
       "asset": "ecab88ed50a1c8229c0ef56a6e0d7273d97e2728ab6604810dad9a624fe4b738i0",
       "explorer": "https://thedoginalsexplorer.com/inscription/ecab88ed50a1c8229c0ef56a6e0d7273d97e2728ab6604810dad9a624fe4b738i0",
       "thumb": "thumbs/doge-a2-snap-shovels-the-firebox.webp",
+      "minted": true
+    },
+    {
+      "id": "doge-a2-splash-zone",
+      "chain": "doge",
+      "collection": "doge_arc1",
+      "num": "A2-03",
+      "name": "A2-03 Splash Zone",
+      "kind": "card",
+      "asset": "9c79fbbcedf851d2f824ad27e5114a45a62180247dd19cc3201698b555da76aei0",
+      "explorer": "https://thedoginalsexplorer.com/inscription/9c79fbbcedf851d2f824ad27e5114a45a62180247dd19cc3201698b555da76aei0",
+      "thumb": "thumbs/doge-a2-splash-zone.webp",
+      "minted": true
+    },
+    {
+      "id": "doge-a2-the-dry-box-under-the-seat",
+      "chain": "doge",
+      "collection": "doge_arc1",
+      "num": "A2-04",
+      "name": "A2-04 The Dry Box Under the Seat",
+      "kind": "card",
+      "asset": "ea68175cfffa692d1f83ac970ece08d9686364c2023565c1de76cdeef37185b0i0",
+      "explorer": "https://thedoginalsexplorer.com/inscription/ea68175cfffa692d1f83ac970ece08d9686364c2023565c1de76cdeef37185b0i0",
+      "thumb": "thumbs/doge-a2-the-dry-box-under-the-seat.webp",
       "minted": true
     }
   ]
