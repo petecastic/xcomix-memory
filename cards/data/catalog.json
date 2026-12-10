@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "updated_et": "2026-12-09 9:06 AM ET",
+  "updated_et": "2026-12-10 9:20 AM ET",
   "source": "Box mint receipts and inscription ledgers. Minted items only.",
   "counts": {
-    "total": 450,
+    "total": 452,
     "solana": 199,
     "base": 57,
-    "doge": 194,
-    "cards": 436,
+    "doge": 196,
+    "cards": 438,
     "support": 14,
     "by_collection": {
       "founder": 1,
@@ -25,7 +25,7 @@
       "doge_game": 56,
       "doge_show": 28,
       "doge_pause": 1,
-      "doge_arc1": 19,
+      "doge_arc1": 21,
       "doge_yard_issue": 10,
       "multiverse_dkorn": 20,
       "gathered_house": 4
@@ -5557,6 +5557,30 @@
       "asset": "ea68175cfffa692d1f83ac970ece08d9686364c2023565c1de76cdeef37185b0i0",
       "explorer": "https://thedoginalsexplorer.com/inscription/ea68175cfffa692d1f83ac970ece08d9686364c2023565c1de76cdeef37185b0i0",
       "thumb": "thumbs/doge-a2-the-dry-box-under-the-seat.webp",
+      "minted": true
+    },
+    {
+      "id": "doge-a2-spare-fuse-coupled-on",
+      "chain": "doge",
+      "collection": "doge_arc1",
+      "num": "A2-05",
+      "name": "A2-05 Spare Fuse, Coupled On",
+      "kind": "card",
+      "asset": "970672520ad794747194b086e354125b10fe1c8b16174f47464fc6b4aca27dc1i0",
+      "explorer": "https://thedoginalsexplorer.com/inscription/970672520ad794747194b086e354125b10fe1c8b16174f47464fc6b4aca27dc1i0",
+      "thumb": "thumbs/doge-a2-spare-fuse-coupled-on.webp",
+      "minted": true
+    },
+    {
+      "id": "doge-a2-the-tabby-holds-the-chain",
+      "chain": "doge",
+      "collection": "doge_arc1",
+      "num": "A2-06",
+      "name": "A2-06 The Tabby Holds the Chain",
+      "kind": "card",
+      "asset": "bb476b09b2aa0ee872dd7d8acd451745aa273130abbba12477473af591b6757fi0",
+      "explorer": "https://thedoginalsexplorer.com/inscription/bb476b09b2aa0ee872dd7d8acd451745aa273130abbba12477473af591b6757fi0",
+      "thumb": "thumbs/doge-a2-the-tabby-holds-the-chain.webp",
       "minted": true
     }
   ]
