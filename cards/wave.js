@@ -22,7 +22,7 @@
       var img = it.image
         ? '<img src="' + esc(it.image) + '" alt="" width="320" height="180" loading="lazy">'
         : "";
-      var note = it.for_sale ? it.note : "Display only, not for sale";
+      var note = it.for_sale ? it.note : (it.paused ? it.note : "Display only, not for sale");
       var cls = String(it.badge || "").toLowerCase();
       var label = { solana: "Solana", base: "Base", doge: "Doge" }[cls] || it.badge || "";
       return '<a class="tile" href="' + esc(it.href || it.slug) + '/"><span class="th">' + img + '</span><span class="body"><b>' + esc(it.name) + '</b><small><i class="shelfbadge ' + esc(cls) + '">' + esc(label) + "</i> " + esc(note) + "</small></span></a>";

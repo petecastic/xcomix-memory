@@ -305,6 +305,7 @@
     var badge = '<span class="chainbadge ' + esc(card.chain) + '">' + esc(card.badge) + "</span>";
     var state = "";
     if (sold) state = '<p class="soldtag">Sold. Owned by ' + esc(short(owner)) + "</p>";
+    else if (sale && sale.status === "paused") state = '<p class="displaytag">Not for sale right now</p>';
     else if (!sale || sale.status !== "for_sale") state = '<p class="displaytag">Display only, not for sale</p>';
     var buy = "";
     if (sale && sale.status === "for_sale" && !sold) {
@@ -325,7 +326,7 @@
       '<p class="story">' + esc(card.story) + "</p>" +
       state +
       buy +
-      (sale && sale.status === "for_sale" ? skyBarHTML() : "") +
+      (sale && (sale.status === "for_sale" || sale.status === "paused") ? skyBarHTML() : "") +
       '<p class="holdline">What you can do with this card: see the <a href="../../license/">Card Holder License</a>.</p>' +
       factsHTML() +
       '<p class="lead"><a class="gold" href="../">Back to the card shelf</a> · <a class="gold" href="../faq/">Questions</a></p>';

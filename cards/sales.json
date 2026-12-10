@@ -12,7 +12,7 @@
       "price_sol": 7,
       "reference": "FWcTMvLduFjZAv2pHW4qS2xrViw5uyxb4KBnpJWPtFqV",
       "recipient": "631dUrPhrXGXJJ38BQGubuCuj5s18HnpxssH8c1D8Q8C",
-      "status": "for_sale"
+      "status": "paused"
     },
     {
       "asset": "8qCdWX71SSyuzM9ffWDweGnHVYsdmHrwM6Lhtv45VdxR",
@@ -21,7 +21,7 @@
       "price_sol": 7,
       "reference": "3YuzLpLowfLetQSKn7Dg4TjTXah2d3DJgoUPFhrfdEqm",
       "recipient": "631dUrPhrXGXJJ38BQGubuCuj5s18HnpxssH8c1D8Q8C",
-      "status": "for_sale"
+      "status": "paused"
     },
     {
       "slug": "f1f-001-the-open-side-door",
@@ -29,7 +29,7 @@
       "inscription": "f56acf68073824f83c761e172ee584db2c252d4bba4a84c313c83e09fb0f7c0ei0",
       "price_doge": 8600,
       "recipient": "DD44acCYBhApnLu4twzQ9wo1kKDQ8X4RLj",
-      "status": "for_sale"
+      "status": "paused"
     },
     {
       "slug": "be-54-the-old-tide-tower",
@@ -39,7 +39,7 @@
       "price_eth": 0.29,
       "recipient": "0xfD48Dc24d2EF837d1FFa1F85AbA2b4018B9a43B1",
       "chain_id": 8453,
-      "status": "for_sale"
+      "status": "paused"
     }
   ]
 }
