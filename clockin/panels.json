@@ -1,0 +1,133 @@
+{
+  "note": "Placeholder copy. Leave image empty until real art is ready, then set image to a path or URL and alt to a description. Story order is top to bottom: every storyEvery days on the clock opens the next one. Gags repeat during a blackout. Secrets are one per calendar quarter, earned the first time he is called back from a blackout in that quarter.",
+  "storyEvery": 7,
+  "story": [
+    {
+      "id": "story-07",
+      "title": "The hat goes on",
+      "scene": "Antlers find the slots in the yellow hard hat. He calls that a day.",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "id": "story-14",
+      "title": "Pretzel in the pocket",
+      "scene": "Mustard on the work order. The splice waits a minute.",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "id": "story-21",
+      "title": "Keys on the spool",
+      "scene": "Tony Two Trucks left them. Dkorn takes the truck.",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "id": "story-28",
+      "title": "Up the pole",
+      "scene": "The Valley goes quiet. He says he will be back in five.",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "id": "story-35",
+      "title": "Corner coffee",
+      "scene": "The cup fits the holder. The spare glove does not.",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "id": "story-42",
+      "title": "Quiet mode",
+      "scene": "Kernel stays asleep. The grid can wait.",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "id": "story-49",
+      "title": "The bolt sticker",
+      "scene": "Somebody stuck a bolt on the hat. He leaves it there.",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "id": "story-56",
+      "title": "The chain sits right",
+      "scene": "Seniority is a chain that sits right. He hums and clocks in.",
+      "image": "",
+      "alt": ""
+    }
+  ],
+  "gags": [
+    {
+      "id": "gag-tarp",
+      "title": "Under the tarp",
+      "scene": "Dkorn is asleep under a tarp on the spool. Antlers poke out the end.",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "id": "gag-sign",
+      "title": "Gone to Wawa",
+      "scene": "A cardboard sign hangs on the truck door.",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "id": "gag-dash",
+      "title": "Hat on the dash",
+      "scene": "The cab is dark. His hard hat and a pretzel are on the seat.",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "id": "gag-glove",
+      "title": "One glove on the mirror",
+      "scene": "A work glove hangs on the mirror. The yard lights are out.",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "id": "gag-crooked",
+      "title": "Parked crooked",
+      "scene": "The bucket truck sits crooked. The clipboard says back when the lights are.",
+      "image": "",
+      "alt": ""
+    }
+  ],
+  "secrets": [
+    {
+      "quarter": 1,
+      "id": "secret-q1",
+      "title": "Frost on the bucket",
+      "scene": "Frost on the boom. He knocks it off and clocks in.",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "quarter": 2,
+      "id": "secret-q2",
+      "title": "Windows down",
+      "scene": "The lot smells like cut grass and warm cable. Windows down.",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "quarter": 3,
+      "id": "secret-q3",
+      "title": "Salt on the dash",
+      "scene": "Pretzel salt on the dash. The vest stays on. Night shift anyway.",
+      "image": "",
+      "alt": ""
+    },
+    {
+      "quarter": 4,
+      "id": "secret-q4",
+      "title": "The heater clicks",
+      "scene": "Early dark. The truck heater clicks. He is back on the clock.",
+      "image": "",
+      "alt": ""
+    }
+  ]
+}
