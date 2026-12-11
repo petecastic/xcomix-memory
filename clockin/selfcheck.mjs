@@ -143,7 +143,7 @@ assert(html.includes('data-nav="clockin"'), 'page nav link');
 const nav = fs.readFileSync(path.join(dir, '../arcade/site-nav.js'), 'utf8');
 assert(nav.includes("id:'clockin'") && nav.includes("root+'clockin/'") && nav.includes("clockin/"), 'shared nav link');
 
-const pageSrc = ['index.html', 'clockin.js', 'clockin.css', 'rules.js', 'panels.json']
+const pageSrc = ['index.html', 'clockin.js', 'clockin.css', 'scene.js', 'rules.js', 'panels.json']
   .map(name => fs.readFileSync(path.join(dir, name), 'utf8')).join('\n');
 assert(!/kong/i.test(pageSrc), 'the name stays Dkorn');
 for (const word of ['phantom', 'solana', 'web3', 'sell button', '$dkorn']) {

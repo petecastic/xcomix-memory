@@ -8,10 +8,10 @@ import {
   storyOpenCount, withDays
 } from './rules.js';
 import { toPassRecord } from './pass.js';
+import { mountScene, skyName } from './scene.js';
 
 const KEY = 'xcomix.dkorn-clockin.v1';
-const PORTRAIT = '../arcade/dkorn-art/dkorn_face.jpg';
-const PORTRAIT_ALT = 'Dkorn, the antlered ape-moose, yellow hard hat over his antlers, hi-vis vest and chain, holding a cable spool.';
+const SOUND_KEY = 'xcomix.dkorn-clockin.sound';
 
 const params = new URLSearchParams(location.search);
 const debugOn = params.get('debug') === '1';
@@ -20,7 +20,23 @@ let pack = { storyEvery: 7, story: [], gags: [], secrets: [] };
 let state = emptyState();
 let sessionNote = '';
 let saveError = '';
+let skyPick = '';
+let soundOn = false;
+let flipKeys = new Set();
+let stopScene = function () {};
 const clock = { today: localISO(new Date()) };
+
+function reducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function sceneLine(mode) {
+  if (mode === 'nap') return 'Dkorn, antlers through his yellow hard hat, is asleep in the bucket and snoring.';
+  if (mode === 'wawa') return 'The bucket truck is parked at a corner store with a Gone to Wawa sign. Dkorn\'s antlers and hard hat show in the cab.';
+  if (mode === 'off') return 'The Route 13 block is going dark, window by window.';
+  if (mode === 'on') return 'Dkorn, an antlered ape-moose in a yellow hard hat, hi-vis vest, and chain, works the wires from the bucket with a sparking cable and a pretzel.';
+  return 'Dkorn, an antlered ape-moose in a yellow hard hat and hi-vis vest, waits by the bucket truck on Route 13 with a pretzel.';
+}
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({
@@ -97,20 +113,22 @@ function drawGag(id) {
 function gagBlock(mode) {
   if (mode !== 'off') return '';
   const gag = gagList().find(g => g.id === state.gagId) || gagList()[0];
-  if (!gag) return '<p class="gag-miss">The yard is dark.</p>';
+  if (!gag) return '';
   const img = media(gag);
   const tag = img ? '' : '<span class="tag ghost">Placeholder</span>';
-  return '<figure class="gag">' + tag +
+  const shown = reducedMotion() ? ' gag in' : ' gag';
+  return '<figure class="' + shown.trim() + '" id="gag">' + tag +
     (img || drawGag(gag.id)) +
     '<figcaption><b>' + esc(gag.title) + '</b><p>' + esc(gag.scene) + '</p></figcaption></figure>';
 }
 
-function frame(item, kicker, dayLabel) {
+function frame(item, kicker, dayLabel, id) {
   const img = media(item);
   const slot = img
     ? '<div class="artslot filled">' + img + '</div>'
     : '<div class="artslot"><span class="tag ghost">Placeholder</span><p>' + esc(item.scene) + '</p><small>Art slot. Set image in panels.json.</small></div>';
-  return '<article class="frame">' + slot +
+  const flip = flipKeys.has(id) ? ' flip' : '';
+  return '<article class="frame' + flip + '" id="' + esc(id) + '">' + slot +
     '<div class="cap"><span class="tag">' + esc(kicker) + '</span>' +
     (dayLabel ? '<b class="daynum">' + esc(dayLabel) + '</b>' : '') +
     '<h3>' + esc(item.title || 'Panel') + '</h3>' +
@@ -123,24 +141,26 @@ function storyFrames(days) {
   const list = storyList();
   const open = storyOpenCount(days, every, list.length);
   if (!open) {
-    return '<p class="empty">No story panels yet. The first one opens at ' + every + ' days on the clock.</p>';
+    return '<p class="lead">No story panels yet. The first one opens at ' + every + ' days on the clock.</p>';
   }
-  return list.slice(0, open).map((item, i) => frame(item, 'Story', 'Day ' + ((i + 1) * every))).join('');
+  return '<div class="pages">' + list.slice(0, open).map((item, i) =>
+    frame(item, 'Story', 'Day ' + ((i + 1) * every), 'story-' + (i + 1))
+  ).join('') + '</div>';
 }
 
 function secretFrames() {
   if (!state.secrets.length) {
-    return '<p class="empty">No season secret yet. Call him back from a blackout, once each season.</p>';
+    return '<p class="lead">No season secret yet. Call him back from a blackout, once each season.</p>';
   }
-  return state.secrets.map(key => {
+  return '<div class="pages">' + state.secrets.map(key => {
     const meta = secretMeta(key) || {
       title: 'Season secret',
       scene: 'A quiet panel for ' + seasonLabel(key) + '.',
       image: '',
       alt: ''
     };
-    return frame(meta, 'Secret', seasonLabel(key));
-  }).join('');
+    return frame(meta, 'Secret', seasonLabel(key), 'secret-' + key);
+  }).join('') + '</div>';
 }
 
 function marksHtml(days) {
@@ -174,6 +194,10 @@ function debugHtml(today) {
     '<button type="button" data-act="debug" data-debug="rehire">Rehired</button>' +
     '<button type="button" data-act="debug" data-debug="clear-secret">Clear this season\'s secret</button>' +
     '<button type="button" data-act="debug" data-debug="reset">Reset</button>' +
+    '<button type="button" data-act="debug" data-debug="sky" data-sky="dawn">Dawn</button>' +
+    '<button type="button" data-act="debug" data-debug="sky" data-sky="day">Day</button>' +
+    '<button type="button" data-act="debug" data-debug="sky" data-sky="dusk">Dusk</button>' +
+    '<button type="button" data-act="debug" data-debug="sky" data-sky="night">Night</button>' +
     '</div></section>';
 }
 
@@ -191,26 +215,32 @@ function view(today, now) {
     ? 'Next story panel at ' + nextDay + ' days on the clock.'
     : 'All ' + total + ' story panels are open.';
   const storyLead = open
-    ? '<p class="empty" id="gal-next">' + open + ' open. ' + esc(storyNote) + '</p>'
+    ? '<p class="lead" id="gal-next">' + open + ' open. ' + esc(storyNote) + '</p>'
     : '';
   const note = sessionNote ? '<p class="banner" id="unlock">' + esc(sessionNote) + '</p>' : '';
   const foot = saveError
     ? '<p class="fine warn">' + esc(saveError) + '</p>'
     : '<p class="fine">Saved on this phone. No account.</p>';
 
+  const sky = skyPick || skyName(now);
+  const nap = mode === 'nap' ? '<p class="zzz" aria-hidden="true">Zzz</p>' : '';
+  const truckSign = mode === 'wawa' ? '<p class="truck-sign">GONE TO WAWA</p>' : '';
+  const call = mode === 'off' ? ' call' : '';
   return '<h1>Dkorn Clock-In</h1>' +
-    '<p class="deck">Once a day, on this phone.</p>' +
-    '<article class="card ' + mode + '" id="card" data-phase="' + mode + '" data-gag="' + esc(state.gagId || '') + '">' +
-      '<div class="well">' +
-        '<img class="who" src="' + PORTRAIT + '" width="192" height="192" alt="' + esc(PORTRAIT_ALT) + '">' +
-        '<p class="chip">' + esc(chipText(state, today)) + '</p>' +
-        marksHtml(days) +
-        gagBlock(mode) +
-      '</div>' +
-      '<p class="status">' + esc(statusLine(state, today)) + '</p>' +
+    '<p class="deck">Route 13. One punch a day.</p>' +
+    '<article class="stage ' + mode + '" id="card" data-phase="' + mode + '" data-sky="' + esc(sky) + '" data-gag="' + esc(state.gagId || '') + '">' +
+      '<canvas class="street" id="street" aria-label="' + esc(sceneLine(mode)) + '"></canvas>' +
+      '<p class="bubble status">' + esc(statusLine(state, today)) + '</p>' +
+      nap + truckSign + marksHtml(days) +
+      '<div class="punch" id="punch" aria-hidden="true"><div class="slot"><div class="timecard"><b>DKORN</b><span>RT 13</span><em class="stamp">IN</em></div></div></div>' +
+      gagBlock(mode) +
     '</article>' +
-    '<div class="rows">' +
-      '<button class="go" type="button" data-act="punch"' + disabled + '>' +
+    '<section class="timecard-sheet" aria-label="Time card">' +
+      '<div class="cardhead"><h2>Time card</h2>' +
+        '<button class="sound" type="button" data-act="sound" aria-pressed="' + (soundOn ? 'true' : 'false') + '">' +
+          (soundOn ? 'Sound on' : 'Sound off') + '</button></div>' +
+      '<p class="chip">' + esc(chipText(state, today)) + '</p>' +
+      '<button class="go' + call + '" type="button" data-act="punch"' + disabled + '>' +
         '<span class="k">' + actionLabel + '</span>' +
         '<span class="v">' + actionHint + '</span>' +
       '</button>' +
@@ -219,7 +249,7 @@ function view(today, now) {
       '<div class="row"><span class="k">Next Shift</span><span class="v" id="next">' + esc(nextShiftText(state, today, now)) + '</span></div>' +
       '<div class="row note"><span class="k">How It Works</span><p>' + esc(HOW_IT_WORKS) + '</p></div>' +
       '<a class="row link" href="../"><span class="k">Arcade</span><span class="v">Back to the arcade</span></a>' +
-    '</div>' +
+    '</section>' +
     foot +
     '<section class="gallery" id="gallery" aria-label="Unlocked panels">' +
       note +
@@ -232,12 +262,45 @@ function view(today, now) {
     debugHtml(today);
 }
 
+function kaChunk() {
+  if (!soundOn) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    const ac = kaChunk.ac || (kaChunk.ac = new AC());
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.exponentialRampToValueAtTime(48, now + 0.09);
+    gain.gain.setValueAtTime(0.04, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + 0.13);
+    const len = Math.floor(ac.sampleRate * 0.04);
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const noise = ac.createBufferSource();
+    noise.buffer = buf;
+    const ng = ac.createGain();
+    ng.gain.value = 0.08;
+    noise.connect(ng);
+    ng.connect(ac.destination);
+    noise.start(now);
+  } catch (e) { /* this browser stayed quiet */ }
+}
+
 function render(opts) {
   const now = new Date();
   const today = localISO(now);
   clock.today = today;
   const root = document.getElementById('app');
   if (!root) return;
+  stopScene();
   root.innerHTML = view(today, now);
   const live = document.getElementById('live');
   if (live) live.textContent = statusLine(state, today);
@@ -245,6 +308,29 @@ function render(opts) {
   if (slot) {
     const open = storyOpenCount(state.daysOnClock, everyOf(), storyList().length);
     slot.textContent = JSON.stringify(toPassRecord(state, open));
+  }
+  const canvas = document.getElementById('street');
+  const mode = phaseOf(state, today);
+  if (canvas) {
+    const reduced = reducedMotion();
+    const handle = mountScene(canvas, {
+      mode: mode,
+      sky: skyPick || skyName(now),
+      reduced: reduced,
+      celebrate: opts && opts.celebrate && !reduced ? 1 : 0,
+      onDark: function () {
+        const gag = document.getElementById('gag');
+        if (gag) gag.classList.add('in');
+      }
+    });
+    stopScene = handle.stop;
+  }
+  if (opts && opts.celebrate) {
+    requestAnimationFrame(function () {
+      const punchEl = document.getElementById('punch');
+      if (punchEl && !reducedMotion()) punchEl.classList.add('chunk');
+      kaChunk();
+    });
   }
   if (opts && opts.scrollUnlock) {
     const unlock = document.getElementById('unlock');
@@ -268,15 +354,24 @@ function onPunch() {
   }
   if (result.storyOpened) bits.push('Story panel unlocked.');
   sessionNote = bits.join(' ');
+  flipKeys = new Set();
+  if (result.storyOpened) {
+    flipKeys.add('story-' + storyOpenCount(state.daysOnClock, everyOf(), storyList().length));
+  }
+  if (result.secret) flipKeys.add('secret-' + result.secret);
   save(state);
-  render({ scrollUnlock: !!sessionNote });
+  render({ scrollUnlock: !!sessionNote, celebrate: true });
 }
 
 function onDebug(btn) {
   const today = localISO(new Date());
   const name = btn.dataset.debug;
   sessionNote = '';
-  if (name === 'reset') state = emptyState();
+  flipKeys = new Set();
+  if (name === 'reset') {
+    state = emptyState();
+    skyPick = '';
+  } else if (name === 'sky') skyPick = btn.dataset.sky || '';
   else if (name === 'skip') state = reconcile(skipDay(state, today), today, gagList());
   else if (name === 'on') state = reconcile(onShift(today), today, gagList());
   else if (name === 'nap') state = reconcile(missedState(1, today), today, gagList());
@@ -296,6 +391,13 @@ function onDebug(btn) {
 function onClick(e) {
   const btn = e.target.closest('[data-act]');
   if (!btn || btn.disabled) return;
+  if (btn.dataset.act === 'sound') {
+    soundOn = !soundOn;
+    try { localStorage.setItem(SOUND_KEY, soundOn ? '1' : '0'); } catch (err) { /* keep the toggle for this view */ }
+    btn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    btn.textContent = soundOn ? 'Sound on' : 'Sound off';
+    return;
+  }
   if (btn.dataset.act === 'punch') onPunch();
   else if (btn.dataset.act === 'debug') onDebug(btn);
 }
@@ -304,6 +406,7 @@ async function boot() {
   const res = await fetch(new URL('./panels.json', import.meta.url));
   if (!res.ok) throw new Error('panels');
   pack = await res.json();
+  try { soundOn = localStorage.getItem(SOUND_KEY) === '1'; } catch (e) { soundOn = false; }
   state = reconcile(sanitize(loadRaw(), LINES.length), clock.today, gagList());
   save(state);
   const app = document.getElementById('app');
