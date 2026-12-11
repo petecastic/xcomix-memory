@@ -76,10 +76,11 @@ h1 {
 }
 .street {
   display: block; width: 100%; height: auto;
-  image-rendering: pixelated; image-rendering: crisp-edges;
 }
+.spark { animation: spark 0.4s steps(2) infinite; }
+.star { animation: twinkle 1.6s ease-in-out infinite; }
 .bubble {
-  position: absolute; z-index: 3; left: 8px; top: 8px; max-width: 62%;
+  position: absolute; z-index: 3; left: 8px; top: 8px; max-width: 46%;
   margin: 0; padding: 6px 8px 7px; background: #fff; color: #14110e;
   border: 3px solid #14110e; border-radius: 12px 12px 12px 4px;
   box-shadow: 3px 3px 0 #14110e;
@@ -103,7 +104,7 @@ h1 {
   animation: bob 1.1s ease-in-out infinite;
 }
 .truck-sign {
-  position: absolute; z-index: 3; left: 7%; bottom: 16%; margin: 0;
+  position: absolute; z-index: 3; left: 4%; bottom: 28%; margin: 0;
   padding: 2px 6px; background: #f0ddb0; color: #1a1208;
   border: 3px solid #14110e; transform: rotate(-6deg);
   font-family: Bangers, Impact, sans-serif; font-size: 16px; letter-spacing: .5px;
@@ -281,6 +282,8 @@ a.row .v { text-decoration: underline; text-underline-offset: 2px; }
 .noscript { max-width: 440px; margin: 12px auto; padding: 0 12px 20px; }
 .noscript a { color: #14110e; font-weight: 800; }
 
+@keyframes spark { 50% { opacity: .25; } }
+@keyframes twinkle { 50% { opacity: .3; } }
 @keyframes bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
@@ -302,7 +305,7 @@ a.row .v { text-decoration: underline; text-underline-offset: 2px; }
   100% { transform: none; opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .zzz, .frame.flip, .punch.chunk, .punch.chunk .timecard, .punch.chunk .stamp { animation: none; }
+  .zzz, .frame.flip, .punch.chunk, .punch.chunk .timecard, .punch.chunk .stamp, .spark, .star { animation: none; }
   .gag.in { transition: none; }
   .punch.chunk { opacity: 0; }
 }

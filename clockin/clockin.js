@@ -229,7 +229,7 @@ function view(today, now) {
   return '<h1>Dkorn Clock-In</h1>' +
     '<p class="deck">Route 13. One punch a day.</p>' +
     '<article class="stage ' + mode + '" id="card" data-phase="' + mode + '" data-sky="' + esc(sky) + '" data-gag="' + esc(state.gagId || '') + '">' +
-      '<canvas class="street" id="street" aria-label="' + esc(sceneLine(mode)) + '"></canvas>' +
+      '<svg class="street" id="street" role="img" aria-label="' + esc(sceneLine(mode)) + '"></svg>' +
       '<p class="bubble status">' + esc(statusLine(state, today)) + '</p>' +
       nap + truckSign + marksHtml(days) +
       '<div class="punch" id="punch" aria-hidden="true"><div class="slot"><div class="timecard"><b>DKORN</b><span>RT 13</span><em class="stamp">IN</em></div></div></div>' +
