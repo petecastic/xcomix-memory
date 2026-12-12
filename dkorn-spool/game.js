@@ -75,9 +75,13 @@ function updateMood(){
   else k.mood='happy';
 }
 
+let L=0,TARGET=2;
+/* Levels: hold more waves each level (2 up to the full 12). Early levels start with extra lives and pretzels. */
+const TGT=[2,3,4,5,6,7,8,9,10,12,13,13,13,13,13];
+function setLevel(i){L=i;TARGET=TGT[i]||12}
 function reset(){
   st={
-    on:false,wave:0,lives:20,pretzels:120,coffee:3,quiet:true,
+    on:false,wave:0,lives:L<3?30:20,pretzels:L<3?160:120,coffee:3,quiet:true,
     towers:[],enemies:[],shots:[],fx:[],spawnQ:[],spawnT:0,waveActive:false,won:false,endless:mode==='end',
     kilo:{sleep:85,happy:70,mood:'sleep'},
     hushCD:0,steamCD:0,pressure:0,secretReady:false,cleared12:false
@@ -195,7 +199,7 @@ function step(dt){
       else{e.x=b.x;e.y=b.y;e.pi++;rem-=left}
     }
     if(e.pi>=path.length-1&&Math.hypot(e.x-path[path.length-1].x,e.y-path[path.length-1].y)<8){
-      e.hp=-1;st.lives-=e.boss?5:1;
+      e.hp=-1;st.lives-=e.boss?5:1;K.miss();
       st.kilo.sleep=Math.max(0,st.kilo.sleep-8);st.kilo.happy=Math.max(0,st.kilo.happy-5);
       XC.sfx(100,.2,'sawtooth');
       if(st.lives<=0){lose();return}
@@ -254,6 +258,7 @@ function step(dt){
 
   if(st.waveActive&&!st.spawnQ.length&&!st.enemies.length){
     st.waveActive=false;st.pretzels+=15+st.wave*2;st.coffee=Math.min(5,st.coffee+1);
+    if(mode==='norm'&&st.wave>=TARGET&&TARGET<12){win();return}
     if(st.wave===12){st.cleared12=true;if(st.kilo.happy>=50){/* eligible win */} }
     if(mode==='norm'&&st.wave===12){
       if(st.kilo.happy>=50){
@@ -269,20 +274,13 @@ function step(dt){
 
 function win(){
   st.on=false;st.won=true;
-  const{best,rec}=XC.best('dkorn-spool',st.wave*1000+st.pretzels+st.lives*10);
-  XC.over({img:A+'dkorn_family_arcade_hero.jpg',title:'GRID HELD!',
-    stats:`Wave ${st.wave} cleared · Kilo ${kiloEmoji(st.kilo)} Happy ${Math.round(st.kilo.happy)}%<br>Pretzels left ${st.pretzels}`+(rec?' · NEW BEST!':''),
-    text:`I held Sub-Station 13 through Wave ${st.wave} in Spool Toss TD — Kilo stayed happy on STAGE:A1gR-APBeVk. See you in another timeline.`,
-    path:'dkorn-spool/',again:()=>{reset();bootTitle()}});
+  XC.best('dkorn-spool',st.wave*1000+st.pretzels+st.lives*10);
+  const full=L<3?30:20;K.win(st.lives>=full?3:st.lives>=full*.6?2:1,st.wave*1000+st.pretzels+st.lives*10);
 }
 function lose(why){
   st.on=false;
-  XC.over({img:A+'kilo_face.jpg',title:'OUTAGE!',
-    stats:`Wave ${st.wave}`+(why?` · ${why}`:'')+`<br>Kilo ${kiloEmoji(st.kilo)} · Lives ${st.lives}`,
-    text:`Spool Toss TD got me on wave ${st.wave} at Sub-Station 13. Can you keep Baby Kilo happy?`,
-    path:'dkorn-spool/',again:()=>{reset();bootTitle()}});
+  K.lose(null,'Wave '+st.wave+(why?' · '+why:'')+'.');
 }
-
 function draw(){
   const vip=vipVerified();
   c.fillStyle=vip?'#1a1408':'#132038';c.fillRect(0,0,W,H);
@@ -410,4 +408,9 @@ function bootTitle(){
   t.addEventListener('pointerdown',go);t.addEventListener('click',go);
 }
 
-refreshVip();reset();bootTitle();requestAnimationFrame(loop);
+refreshVip();reset();requestAnimationFrame(loop);
+const K=Kit.create({id:'dkorn-spool',name:'SPOOL TOSS TD',img:A+'dkorn_face.jpg',stripBefore:'#stage',
+ how:['Tap a tower in the shop, then tap beside the road to place it.','Press START ▶ to send a wave. Hold every wave to clear the level.','Use Hush and Steam to keep Baby Kilo calm.'],
+ levels:10,bonus:5,levelName:i=>(TGT[i]||12)+' waves',play:i=>{setLevel(i);reset();st.on=true;last=0},getScore:()=>st?st.wave*1000:0,
+ revive:()=>{st.lives=10;st.on=true;last=0},
+ hint:'Put towers on the bends of the road. They hit enemies for longer there.'});

@@ -34,6 +34,9 @@ function makePattern(n){
   return a;
 }
 
+let L=0,TARGET=8;
+/* Levels: hush more noises each level; they drift faster as levels go up. Level 1 is slow. */
+function setLevel(i){L=i;TARGET=8+i*4}
 function start(){
   cancelAnimationFrame(raf);last=0;
   const daily=mode==='daily';
@@ -53,7 +56,7 @@ function spawn(){
   if(!st||!st.on)return;
   const lane=Math.floor(rng()*4);
   const g=GTYPES[Math.floor(rng()*4)];
-  const speed=70+Math.min(90,st.cleared*3)+(vipVerified()?5:0);
+  const speed=(50+L*6)+Math.min(60+L*3,st.cleared*2)+(vipVerified()?5:0);
   st.haz.push({g,lane,y:-30,speed,hit:false});
   st.wave++;
 }
@@ -87,13 +90,13 @@ function step(dt){
   st.spawnAt-=dt;
   if(st.spawnAt<=0){
     spawn();
-    st.spawnAt=Math.max(.55,1.35-st.cleared*.018)+(rng()*.25);
+    st.spawnAt=Math.max(.55,(1.7-L*.08)-st.cleared*.015)+(rng()*.25);
   }
   for(const h of st.haz){
     if(h.hit){h.y-=80*dt;continue}
     h.y+=h.speed*dt;
     if(h.y>H-55){
-      h.hit=true;st.streak=0;st.sleep=Math.max(0,st.sleep-14);st.happy=Math.max(0,st.happy-8);
+      h.hit=true;st.streak=0;K.miss();st.sleep=Math.max(0,st.sleep-(L<3?9:14));st.happy=Math.max(0,st.happy-8);
       XC.sfx(110,.25,'sawtooth');
       $('#quip').innerHTML=`<b>${HAZ[h.g].name}</b> got too close!`;
     }
@@ -101,6 +104,7 @@ function step(dt){
   st.haz=st.haz.filter(h=>!(h.hit&&h.y<-40)&&h.y<H+40);
   // slow sleep drain ambient
   if(st.haz.some(h=>!h.hit))st.sleep=Math.max(0,st.sleep-2.2*dt);
+  if(st.cleared>=TARGET&&mode!=='daily'){st.on=false;XC.best('dkorn-quiet',st.score);K.win(st.sleep>=70?3:st.sleep>=40?2:1,st.score);return}
   if(st.sleep<=0){st.on=false;end();return}
   hud();
 }
@@ -157,15 +161,7 @@ function end(){
   const key=st.daily?'dkorn-quiet-daily':'dkorn-quiet';
   const{best,rec}=XC.best(key,st.score);
   hud();
-  XC.over({
-    img:A+'ep01_cover.jpg',
-    title:'BABY KILO IS AWAKE',
-    stats:`YOU EAT THE SPOOL!<br>Score <b>${st.score}</b> · Best streak ${st.bestStreak}`+(rec?' · NEW BEST!':` · Best ${best}`)+`<br><small>Family hugs Kilo anyway. Pole #A1gR-APBeVk.</small>`,
-    text:`I kept Baby Kilo asleep for ${st.score} points in Don't Wake Baby Kilo! (${st.daily?'Daily '+XC.today():'Endless Night'}). Can you hush the grid?`,
-    path:'dkorn-quiet/',
-    againLabel:'Replay hush',
-    again:start
-  });
+  K.lose(st.score,'Kilo woke up. Everyone hugs him anyway. '+st.cleared+' of '+TARGET+' hushed.');
 }
 
 function loop(now){
@@ -183,18 +179,15 @@ document.querySelectorAll('.gestures button').forEach(b=>{
 $('#mEndless').onclick=()=>{mode='endless';$('#mEndless').classList.add('on');$('#mDaily').classList.remove('on')};
 $('#mDaily').onclick=()=>{mode='daily';$('#mDaily').classList.add('on');$('#mEndless').classList.remove('on')};
 $('#vipPill').onclick=e=>{e.stopPropagation();promptVip()};
-addEventListener('keydown',e=>{
+addEventListener('keydown',e=>{if(Kit.overlayOpen())return;
   const map={Digit1:'shh',Digit2:'lasso',Digit3:'pretzel',Digit4:'coffee',KeyQ:'shh',KeyW:'lasso',KeyE:'pretzel',KeyR:'coffee'};
   if(map[e.code]){e.preventDefault();gesture(map[e.code])}
 });
 
-XC.muteBtn();refreshVip();
+refreshVip();
 $('#hi').textContent=XC.get('dkorn-quiet')??'—';
-XC.title($('#stage'),{
-  name:"DON'T WAKE BABY KILO!",
-  img:A+'kilo_face.jpg',
-  how:'Noise hazards drift toward the crib. Tap Finger-Shh / Cyan Lasso / Pretzel / Coffee Steam to match them. Misses wake Kilo. Keys 1–4.',
-  best:XC.get('dkorn-quiet'),
-  extra:`<p style="font-size:11px;color:#2ee6ff">STAGE: A1gR-APBeVk · PG family arcade</p>`,
-  start
-});
+const K=Kit.create({id:'dkorn-quiet',name:"DON'T WAKE BABY KILO!",img:A+'kilo_face.jpg',stripBefore:'.bhud',
+ how:['Noises drift toward the crib.','Tap the button that matches each noise (or keys 1–4).','Hush the target number to clear the level.'],
+ levels:10,bonus:5,levelName:i=>'Hush '+(8+i*4),play:i=>{setLevel(i);start()},getScore:()=>st?st.score:0,
+ revive:()=>{st.sleep=100;st.on=true;last=0;loop(performance.now())},
+ hint:'Match the icon on the noise to the same button. Get the lowest one first.'})

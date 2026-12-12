@@ -41,6 +41,9 @@ function renderSkins(){
   }
 }
 
+let L=0,TARGET=200;
+/* Levels: swing farther each level (200 m up to 1550 m); the street speeds up a little each level. */
+function setLevel(i){L=i;TARGET=200+i*150}
 function reset(){
   st={
     on:true,x:80,y:180,vy:0,vx:0,grounded:false,swinging:false,line:null,ang:0,angV:0,
@@ -112,7 +115,8 @@ function step(dt){
   let mx=st.poles.reduce((m,p)=>Math.max(m,p.x),st.scroll+200);
   while(st.poles.length<8){mx+=140+Math.random()*50;addPole(mx);mx=st.poles[st.poles.length-1].x}
 
-  st.speed=140+Math.min(160,st.dist/40);
+  st.speed=(115+L*6)+Math.min(120+L*5,st.dist/40);
+  if(st.dist/10>=TARGET){st.on=false;XC.best('dkorn-dash',score());K.win(st.hp>=3?3:st.hp>=2?2:1,score());return}
 
   if(st.swinging&&st.line){
     const L=st.line;
@@ -175,7 +179,7 @@ function step(dt){
         h.dead=true;st.tokens+=2;st.combo=Math.min(8,st.combo+2);st.comboT=3;
         XC.sfx(1200,.12,'triangle');st.msg='Quiet Catch!';st.msgT=1;
       }else{
-        h.dead=true;st.hp--;st.combo=1;XC.sfx(140,.25,'sawtooth');st.msg='Ouch — spark!';st.msgT=1;
+        h.dead=true;st.hp--;K.miss();st.combo=1;XC.sfx(140,.25,'sawtooth');st.msg='Ouch — spark!';st.msgT=1;
         if(st.hp<=0){st.on=false;end();return}
       }
     }
@@ -286,14 +290,7 @@ function end(){
   if(st.tokens>=30)unlocked.krampus=true;
   try{XC.set('dkorn-dash-unlocks',unlocked)}catch(e){}
   hud();renderSkins();
-  XC.over({
-    img:A+'dkorn_face.jpg',
-    title:rec?'NEW HI-SCORE!':'LINE DOWN!',
-    stats:`Score <b>${s}</b> · ${st.tokens} pretzels · ${Math.floor(st.dist/10)}m`+(rec?' · NEW BEST!':` · Best ${best}`),
-    text:`I scored ${s} in 3 AM Drop-Line Dash — ${st.tokens} lightning pretzels on Pole #A1gR-APBeVk. Beat me!`,
-    path:'dkorn-dash/',
-    again:()=>{reset();last=0;loop(performance.now())}
-  });
+  K.lose(s,Math.floor(st.dist/10)+' of '+TARGET+' m.');
 }
 
 function loop(now){
@@ -317,19 +314,17 @@ if(!window.PointerEvent){
   cv.addEventListener('touchend',holdOff,{passive:false});
 }
 addEventListener('keydown',e=>{
+  if(Kit.overlayOpen())return;
   if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();holding=true;if(!st?.swinging){if(!st.grounded&&st.spoolJumps>0)spoolJump();else latch()}}
 });
 addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp'){holding=false;release()}});
 
 $('#vipPill').onclick=e=>{e.stopPropagation();promptVip()};
 try{const u=XC.get('dkorn-dash-unlocks');if(u)Object.assign(unlocked,u)}catch(e){}
-XC.muteBtn();refreshVip();renderSkins();
+refreshVip();renderSkins();
 $('#hi').textContent=XC.get('dkorn-dash')??'—';
-XC.title($('#stage'),{
-  name:'3 AM DROP-LINE DASH',
-  img:A+'dkorn_face.jpg',
-  how:'Hold to latch cyan drop-lines on timber poles. Release to launch. Spool double-jump in air. Grab pretzels, dodge transformers & drones. Perfect drone catch = Quiet bonus.',
-  best:XC.get('dkorn-dash'),
-  extra:'<p style="font-size:11px;color:#2ee6ff">Timber poles · cyan drop-lines · Pole #A1gR-APBeVk</p>',
-  start
-});
+const K=Kit.create({id:'dkorn-dash',name:'3 AM DROP-LINE DASH',img:A+'dkorn_face.jpg',stripBefore:'.bhud',
+ how:['Hold the screen to grab a cyan drop-line. Let go to fly.','Tap in the air for one spool double-jump.','Grab pretzels, dodge sparks and drones. Reach the distance to clear.'],
+ levels:10,bonus:5,levelName:i=>(200+i*150)+' m',play:i=>{setLevel(i);start()},getScore:()=>st?score():0,
+ revive:()=>{st.hp=3;st.on=true;last=0;loop(performance.now())},
+ hint:'Let go near the bottom of the swing to fly farther. Grab the next line early.'})
