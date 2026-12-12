@@ -1,0 +1,307 @@
+{
+  "version": 2,
+  "note": "Daily clock-in one-liners for Dkorn. Pick one per clock-in (e.g. by day number mod 60, or random without repeating the last 14). Kid-friendly and brand-safe.",
+  "count": 60,
+  "lines": [
+    {
+      "id": "line-01",
+      "text": "Clocked in. Antlers calibrated. Pretzel secured.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-02",
+      "text": "Hard hat on. Antlers through. Let's go.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-03",
+      "text": "Lights on. Mustard on. We're in business.",
+      "tone": "food"
+    },
+    {
+      "id": "line-04",
+      "text": "Punched in at the pole. Antlers first, like always.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-05",
+      "text": "Vest: glowing. Chain: jingling. Dkorn: present.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-06",
+      "text": "Morning, Route 13. I brought a pretzel and a plan. One of those is true.",
+      "tone": "food"
+    },
+    {
+      "id": "line-07",
+      "text": "Clocked in. The cable sparks, the pretzel waits.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-08",
+      "text": "Another day, another pole. Let's make it a good one.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-09",
+      "text": "Reporting for duty. Mostly the pretzel part.",
+      "tone": "food"
+    },
+    {
+      "id": "line-10",
+      "text": "Hat's on. If you hear a crunch, that was an antler.",
+      "tone": "gag"
+    },
+    {
+      "id": "line-11",
+      "text": "Clock in, lights on, hoagie at lunch. That's the whole job.",
+      "tone": "food"
+    },
+    {
+      "id": "line-12",
+      "text": "Quick safety note: the sparky end is not a handle. Stay back.",
+      "tone": "safety"
+    },
+    {
+      "id": "line-13",
+      "text": "Got in early. The pretzel wasn't ready, so I waited.",
+      "tone": "food"
+    },
+    {
+      "id": "line-14",
+      "text": "Antlers up, spirits up. Okay, mostly just the antlers.",
+      "tone": "gag"
+    },
+    {
+      "id": "line-15",
+      "text": "I clock in with the lights off and clock out with them on. That's the trick.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-16",
+      "text": "Got the vest. Got the chain. Got the mustard.",
+      "tone": "food"
+    },
+    {
+      "id": "line-17",
+      "text": "Back on the clock. Did you miss me, Bristol?",
+      "tone": "place"
+    },
+    {
+      "id": "line-18",
+      "text": "Clocked in, Bensalem. Keep your porch lights on, I'll handle the rest.",
+      "tone": "place"
+    },
+    {
+      "id": "line-19",
+      "text": "Good morning. Antlers are level. Pretzel is salted.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-20",
+      "text": "Reporting in. Somebody plugged a toaster into the line again.",
+      "tone": "gag"
+    },
+    {
+      "id": "line-21",
+      "text": "Quick check: hat, vest, pretzel. We're good.",
+      "tone": "safety"
+    },
+    {
+      "id": "line-22",
+      "text": "Wit' mustard. Always wit' mustard.",
+      "tone": "food"
+    },
+    {
+      "id": "line-23",
+      "text": "Clocked in and ready to be mildly helpful.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-24",
+      "text": "If the lights flicker, that's me waving.",
+      "tone": "gag"
+    },
+    {
+      "id": "line-25",
+      "text": "Another shift, another doorway my antlers don't fit through.",
+      "tone": "gag"
+    },
+    {
+      "id": "line-26",
+      "text": "I'm on the clock. The pole's not going anywhere. Neither is the pretzel.",
+      "tone": "food"
+    },
+    {
+      "id": "line-27",
+      "text": "Hat on, chain on, game face on. Okay, mostly the first two.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-28",
+      "text": "The lights are on because I'm on. Roughly.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-29",
+      "text": "Clocked in. Tony has two trucks and I have zero keys. Classic Tony.",
+      "tone": "crew"
+    },
+    {
+      "id": "line-30",
+      "text": "Coffee: poured. Antlers: dusted. Lines: waiting.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-31",
+      "text": "Showed up. Put the hat on. Counting that as a win.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-32",
+      "text": "The early bird gets the worm. I'm getting the pretzel.",
+      "tone": "food"
+    },
+    {
+      "id": "line-33",
+      "text": "Power's on. Pretzel's half gone. Don't ask.",
+      "tone": "food"
+    },
+    {
+      "id": "line-34",
+      "text": "Shore traffic can wait. I've got a pole to climb.",
+      "tone": "place"
+    },
+    {
+      "id": "line-35",
+      "text": "Clock in, climb up, wave at the neighbors. Repeat.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-36",
+      "text": "Reporting for work, Philly style: loud, a little late, and with snacks.",
+      "tone": "place"
+    },
+    {
+      "id": "line-37",
+      "text": "If you need me I'll be up the pole. Back in five.",
+      "tone": "callback"
+    },
+    {
+      "id": "line-38",
+      "text": "Today's forecast: lights on, chance of pretzel.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-39",
+      "text": "Bear gave me the nod. That means we're good to go.",
+      "tone": "crew"
+    },
+    {
+      "id": "line-40",
+      "text": "The Overnight Guys say it was better in '87. I say it's better now.",
+      "tone": "crew"
+    },
+    {
+      "id": "line-41",
+      "text": "Strapped in, tied off, and snacked up.",
+      "tone": "safety"
+    },
+    {
+      "id": "line-42",
+      "text": "The raccoon has been warned about the toaster. We'll see.",
+      "tone": "crew"
+    },
+    {
+      "id": "line-43",
+      "text": "Clocked in. Please keep your hands, antlers and snacks inside the bucket.",
+      "tone": "gag"
+    },
+    {
+      "id": "line-44",
+      "text": "Hi-vis on. You can't miss me. Believe me, I've tried.",
+      "tone": "gag"
+    },
+    {
+      "id": "line-45",
+      "text": "A little sparky, a little salty. That's the day.",
+      "tone": "food"
+    },
+    {
+      "id": "line-46",
+      "text": "Punch the clock, power the block.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-47",
+      "text": "Keeping the whole block lit. No big deal. Big deal.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-48",
+      "text": "I'd say I'm a morning person, but it's the night shift, so I'm just a person.",
+      "tone": "gag"
+    },
+    {
+      "id": "line-49",
+      "text": "Clocked in with a pretzel in each hand. Don't tell the cable.",
+      "tone": "food"
+    },
+    {
+      "id": "line-50",
+      "text": "My shadow has more antlers than your shadow.",
+      "tone": "gag"
+    },
+    {
+      "id": "line-51",
+      "text": "Chain's jingling. That's my entrance music.",
+      "tone": "gag"
+    },
+    {
+      "id": "line-52",
+      "text": "Alright. Let's light up the block.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-53",
+      "text": "Don't worry, I've got the lights. You've got the couch.",
+      "tone": "classic"
+    },
+    {
+      "id": "line-54",
+      "text": "Clocked in. Gravity isn't the problem. The tines are.",
+      "tone": "gag"
+    },
+    {
+      "id": "line-55",
+      "text": "First stop: the pole. Second stop: Wawa. Third stop: the pole again.",
+      "tone": "place"
+    },
+    {
+      "id": "line-56",
+      "text": "A day without a pretzel is just a day. Anyway, I'm in.",
+      "tone": "food"
+    },
+    {
+      "id": "line-57",
+      "text": "Antlers through, hat on tight. Ten out of ten fit.",
+      "tone": "gag"
+    },
+    {
+      "id": "line-58",
+      "text": "Lights on, everybody. Stay warm, stay lit, stay Philly.",
+      "tone": "place"
+    },
+    {
+      "id": "line-59",
+      "text": "The block's got power. The crew's got snacks. I've got the day.",
+      "tone": "crew"
+    },
+    {
+      "id": "line-60",
+      "text": "All clocked in. Go on, flip the switch. I'll wait.",
+      "tone": "classic"
+    }
+  ]
+}
