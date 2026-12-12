@@ -40,7 +40,8 @@
       "scene": "Dkorn sleeps under a tarp on the spool. Only the antlers poke out.",
       "caption": "Lights out. Antlers out. Shh.",
       "image": "art/gags/gag_01_tarp.png",
-      "alt": "A dark utility yard at night. Dkorn, an antlered ape-moose in a yellow hard hat and hi-vis vest, sleeps under a green tarp on a cable spool with both big antlers sticking out and a pretzel on his chest."
+      "alt": "A dark utility yard at night. Dkorn, an antlered ape-moose in a yellow hard hat and hi-vis vest, sleeps under a green tarp on a cable spool with both big antlers sticking out and a pretzel on his chest.",
+      "image4x5": "art/gags/gag_01_tarp_4x5.png"
     },
     {
       "id": "gag-sign",
@@ -48,7 +49,8 @@
       "scene": "The block is dark. One Wawa sign still glows. A cardboard sign hangs on the truck door.",
       "caption": "Whole block's dark. Wawa's still open.",
       "image": "art/gags/gag_02_wawa.png",
-      "alt": "A blacked-out street at night. Only the Wawa sign glows. An orange bucket truck has a cardboard sign on its door that reads Gone to Wawa."
+      "alt": "A blacked-out street at night. Only the Wawa sign glows. An orange bucket truck has a cardboard sign on its door that reads Gone to Wawa.",
+      "image4x5": "art/gags/gag_02_wawa_4x5.png"
     },
     {
       "id": "gag-dash",
@@ -56,7 +58,8 @@
       "scene": "Four Overnight Guys with flashlights find Dkorn because his vest glows.",
       "caption": "The Overnight Guys found him by the vest.",
       "image": "art/gags/gag_03_vest.png",
-      "alt": "Four elderly men in red caps with coffee mugs and flashlights stand around Dkorn in a dark street. His hi-vis vest glows like a lantern."
+      "alt": "Four elderly men in red caps with coffee mugs and flashlights stand around Dkorn in a dark street. His hi-vis vest glows like a lantern.",
+      "image4x5": "art/gags/gag_03_vest_4x5.png"
     },
     {
       "id": "gag-glove",
@@ -64,7 +67,8 @@
       "scene": "A raccoon in a tiny hard hat plugs the cable into a toaster. Dkorn watches.",
       "caption": "The raccoon fixed it. It's plugged into a toaster.",
       "image": "art/gags/gag_04_raccoon.png",
-      "alt": "A raccoon in a tiny hard hat and vest plugs a big cable into a toaster next to a junction box with an empty socket while Dkorn watches with a patient sigh."
+      "alt": "A raccoon in a tiny hard hat and vest plugs a big cable into a toaster next to a junction box with an empty socket while Dkorn watches with a patient sigh.",
+      "image4x5": "art/gags/gag_04_raccoon_4x5.png"
     },
     {
       "id": "gag-crooked",
@@ -72,10 +76,38 @@
       "scene": "The bucket truck sits crooked on the curb. Dkorn naps up in the bucket.",
       "caption": "Parked crooked. Back when the lights are.",
       "image": "art/gags/gag_05_crooked.png",
-      "alt": "An orange and white bucket truck parked crooked with a wheel up on the curb under a night sky. Dkorn sleeps in the raised bucket, antlers sticking up, a clipboard note on the windshield."
+      "alt": "An orange and white bucket truck parked crooked with a wheel up on the curb under a night sky. Dkorn sleeps in the raised bucket, antlers sticking up, a clipboard note on the windshield.",
+      "image4x5": "art/gags/gag_05_crooked_4x5.png"
     }
   ],
   "secrets": [
+    {
+      "quarter": 1,
+      "id": "secret-q1",
+      "title": "Icicles on the antlers",
+      "scene": "Ice storm left icicles on the wires. He taps one with the pretzel.",
+      "caption": "Ice storm overnight. Icicles on the lines, and a few on his antlers. He taps one loose with the pretzel and clocks in.",
+      "image": "art/story/story_secret_q1.png",
+      "alt": "A pale winter dawn after an ice storm. Dkorn stands in the bucket of a bucket truck beside an icy utility pole, icicles hanging from the wires and from the tips of his big antlers, tapping an icicle on the cable with his pretzel. Snowy brick rowhouses behind him."
+    },
+    {
+      "quarter": 2,
+      "id": "secret-q2",
+      "title": "Nest on the crossarm",
+      "scene": "Three baby birds on the crossarm. Mom is on his antler.",
+      "caption": "Three baby birds on the crossarm, all yelling for breakfast. Their mom parked herself on his antler. He holds real still.",
+      "image": "art/story/story_secret_q2.png",
+      "alt": "A sunny spring morning. Dkorn stands in a bucket truck bucket beside a utility pole where three baby birds gape from a nest on the crossarm, and a parent bird perches on the tip of his antler. He holds a pretzel and keeps very still."
+    },
+    {
+      "quarter": 3,
+      "id": "secret-q3",
+      "title": "Fireworks up high",
+      "scene": "Fourth of July. Shore traffic crawls. Fireworks stay high above the wires.",
+      "caption": "Shore traffic's backed up for the Fourth, and so is the heat. The fireworks stay way up high, clear of the wires.",
+      "image": "art/story/story_secret_q3.png",
+      "alt": "A hot summer dusk. Dkorn stands in the bucket of a bucket truck fanning himself with a paper fan and holding a pretzel, sweat on his brow, while Shore traffic crawls below with surfboards on the cars and fireworks burst high in the sky, well above the power lines."
+    },
     {
       "quarter": 4,
       "id": "secret-q4",
