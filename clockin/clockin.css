@@ -117,17 +117,12 @@ h1 {
   box-shadow: 3px 3px 0 #14110e;
 }
 .marks {
-  display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 10px 0;
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 10px 2px;
+  padding: 0; list-style: none;
 }
-.mark {
-  display: inline-flex; align-items: center; min-height: 24px; padding: 2px 7px;
-  border: 2px solid #14110e; border-radius: 999px;
-  font-family: Bangers, Impact, sans-serif; font-size: 13px; letter-spacing: .3px;
-  color: #14110e;
-}
-.mark.sticker { background: #ffd60a; }
-.mark.patch { background: #ff7a18; }
-.mark.tine { background: #e7c27a; }
+.mark { margin: 0; padding: 0; background: none; border: 0; }
+.mark img { width: 64px; height: 64px; display: block; }
+.mark.off { opacity: .35; filter: grayscale(1); }
 .sound {
   min-height: 32px; padding: 2px 8px; background: #fff; color: #14110e;
   border: 2px solid #14110e; border-radius: 999px; cursor: pointer;
@@ -167,9 +162,20 @@ h1 {
   opacity: 0; transform: translateY(8px);
   display: flex; flex-direction: column; overflow: hidden;
 }
-.gag.in { opacity: 1; transform: translateY(0) rotate(-1.5deg); transition: opacity .25s ease, transform .25s ease; }
-.gag picture { flex: 1; min-height: 0; display: flex; }
-.gag-art { width: 100%; height: 100%; object-fit: contain; object-position: center center; background: #101018; }
+.stage.off:has(.gag.in) .street,
+.stage.off:has(.gag.in) .hero,
+.stage.off:has(.gag.in) .bubble,
+.stage.off:has(.gag.in) .punch { display: none; }
+.gag.in {
+  position: relative; inset: auto; opacity: 1; transform: none; margin: 0;
+  display: block; border-width: 0; box-shadow: none; background: #101018;
+}
+.gag picture { display: block; }
+.gag-art { width: 100%; height: auto; display: block; background: #101018; }
+.gag figcaption { background: #fff; padding: 8px 8px 4px; }
+@media (min-width: 760px) {
+  .gag.in { margin: 8px; border: 3px solid #14110e; box-shadow: 4px 4px 0 #14110e; }
+}
 .artslot.filled picture, .artslot.filled img { display: block; width: 100%; height: auto; }
 .gag figcaption b {
   display: block; margin-top: 4px;

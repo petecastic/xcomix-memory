@@ -138,11 +138,17 @@ assert(new Set(ids).size === ids.length, 'unique panel ids');
 assert(pack.secrets.map(s => s.quarter).join() === '1,2,3,4', 'quarters in order');
 for (const item of [...pack.story, ...pack.gags, ...pack.secrets]) {
   assert(item.title && item.scene && item.caption && item.alt && item.image, 'panel fields ' + item.id);
+  assert(!/coming soon/i.test(item.caption), 'no coming soon ' + item.id);
   assert(!item.image.includes('captioned'), 'clean art ' + item.id);
   assert(fs.existsSync(path.join(dir, item.image)), 'file ' + item.image);
   const webp = item.image.replace(/\.png$/i, '.webp');
   assert(fs.existsSync(path.join(dir, webp)), 'webp ' + webp);
 }
+assert(pack.gags.every(g => g.image4x5 && g.image4x5.includes('_4x5.png')), 'phone gag art');
+for (const g of pack.gags) {
+  assert(fs.existsSync(path.join(dir, g.image4x5.replace(/\.png$/i, '.webp'))), '4x5 webp ' + g.id);
+}
+assert(pack.secrets.map(s => s.title).join('|') === 'Icicles on the antlers|Nest on the crossarm|Fireworks up high|The heater clicks', 'secret titles');
 for (const group of [PASS_FILES.apple, PASS_FILES.google]) {
   for (const file of Object.values(group)) assert(fs.existsSync(path.join(dir, file)), 'pass file ' + file);
 }

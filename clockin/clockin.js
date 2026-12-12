@@ -2,7 +2,7 @@
 // pass.js holds the record a pass can mirror later. Nothing here dials out.
 
 import {
-  LINES, HOW_IT_WORKS, activeMarks, chipText, emptyState, forceGag,
+  LINES, HOW_IT_WORKS, MARKS, chipText, emptyState, forceGag,
   localISO, missedState, nextShiftText, nextStoryDay, onShift, phaseOf,
   punch, reconcile, rehiredState, sanitize, seasonKey, skipDay, statusLine,
   storyOpenCount, withDays
@@ -95,14 +95,26 @@ function seasonLabel(key) {
   return bits[0] + ' Q' + bits[1];
 }
 
+function webpOf(png) {
+  return png && /\.png$/i.test(png) ? png.replace(/\.png$/i, '.webp') : '';
+}
+
 function media(item, cls) {
   const png = safeSrc(item && item.image);
   if (!png) return '';
   const alt = (item.alt || item.title || '').trim();
-  const img = '<img src="' + esc(png) + '" alt="' + esc(alt) + '"' + (cls ? ' class="' + cls + '"' : '') + '>';
-  if (!/\.png$/i.test(png)) return img;
-  const webp = png.replace(/\.png$/i, '.webp');
-  return '<picture><source srcset="' + esc(webp) + '" type="image/webp">' + img + '</picture>';
+  const tall = safeSrc(item && item.image4x5);
+  let html = '<picture>';
+  if (tall) {
+    const tallWebp = webpOf(tall);
+    if (tallWebp) html += '<source media="(max-width: 759px)" srcset="' + esc(tallWebp) + '" type="image/webp">';
+    html += '<source media="(max-width: 759px)" srcset="' + esc(tall) + '">';
+  }
+  const webp = webpOf(png);
+  if (webp) html += '<source srcset="' + esc(webp) + '" type="image/webp">';
+  html += '<img src="' + esc(png) + '" alt="' + esc(alt) + '"' + (cls ? ' class="' + cls + '"' : '') + '>';
+  html += '</picture>';
+  return html;
 }
 
 function drawGag(id) {
@@ -167,12 +179,22 @@ function secretFrames() {
   }).join('') + '</div>';
 }
 
+const STICKER_ART = {
+  sticker: ['art/milestones/milestone_day7_hat_128.png', 'art/milestones/milestone_day7_hat.png'],
+  patch: ['art/milestones/milestone_day30_vest_128.png', 'art/milestones/milestone_day30_vest.png'],
+  tine: ['art/milestones/milestone_day100_antler_128.png', 'art/milestones/milestone_day100_antler.png']
+};
+
 function marksHtml(days) {
-  const marks = activeMarks(days);
-  if (!marks.length) return '';
-  return '<p class="marks">' + marks.map(m =>
-    '<span class="mark ' + m.id + '">' + esc(m.name) + '</span>'
-  ).join('') + '</p>';
+  if (days < MARKS[0].days) return '';
+  return '<ul class="marks">' + MARKS.map(m => {
+    const on = days >= m.days;
+    const pair = STICKER_ART[m.id];
+    const alt = m.name + (on ? ', earned' : ', not yet');
+    return '<li class="mark ' + m.id + (on ? ' on' : ' off') + '">' +
+      '<img src="' + esc(pair[0]) + '" srcset="' + esc(pair[0]) + ' 1x, ' + esc(pair[1]) + ' 2x" width="64" height="64" alt="' + esc(alt) + '">' +
+      '</li>';
+  }).join('') + '</ul>';
 }
 
 function debugHtml(today) {
