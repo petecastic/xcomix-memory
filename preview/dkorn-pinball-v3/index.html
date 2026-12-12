@@ -150,6 +150,7 @@ table.hs tr.me td{background:#ffd40022}
   </div>
 </div>
 
+<script src="../save.js"></script>
 <script>
 (function(){
 "use strict";
@@ -848,6 +849,16 @@ function resize(){
 }
 window.addEventListener("resize",resize);
 resize();hud();panel();requestAnimationFrame(frame);
+/* $DKORN save (free preview): checkpoint between balls */
+function saveCan(){return st.mode==="play"&&!st.paused&&!!laneBall()&&balls.length===1}
+function saveSnap(){if(!saveCan())return{error:"Save between balls, with the ball in the plunger lane."};
+  return{state:{ball:st.ball,score:st.score,rank:st.rank,done:st.done,extra:st.extra,kick:!!st.kick,redeploy:!!st.redeploy},
+    summary:"Ball "+st.ball+" of 3 \u00b7 "+st.score.toLocaleString()+" pts \u00b7 "+RANKS[st.rank][0]+" \u00b7 "+st.done+(st.done===1?" mission":" missions")}}
+function applySave(s){var n=function(v,max){if(typeof v!=="number"||!isFinite(v)||v<0||v>max)throw 0;return Math.floor(v)};
+  var ball=n(s.ball,3),score=n(s.score,1e10),rank=n(s.rank,RANKS.length-1),done=n(s.done,999),extra=n(s.extra,9);if(ball<1)throw 0;
+  startGame();st.ball=ball;st.score=score;st.rank=st.promoSeen=rank;st.done=done;st.extra=extra;st.kick=!!s.kick;st.redeploy=!!s.redeploy;
+  hud();panel();callout("SAVED GAME \u00b7 BALL "+ball+" OF 3")}
+if(window.DkornSave){DkornSave.button("pinball",saveSnap,{can:saveCan,hide:true,onOpen:function(){setPause(true)}});DkornSave.resume("pinball",applySave)}
 if(new URLSearchParams(location.search).get("autostart")==="1")startGame();
 })();
 </script>

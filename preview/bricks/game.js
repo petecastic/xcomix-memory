@@ -20,12 +20,12 @@ const PUBAG='WWWWMMMMSSSFFFLLLCCCBBH';
 let bricks=[],balls=[],drops=[],lasers=[],bolts=[],portals=[],P=new FX.Parts(),lv=0,endless=false,lives=3,score=0,combo=0,bestCombo=0,run=false,phase='title',paused=false,M={};
 let pad=W/2,pw=78,tx=null,drag=null,wideT=0,slowT=0,fireT=0,laserT=0,catchT=0,shrinkT=0,shield=false,arm=0,shk=0,squash=0,tick=0,clearT=0,banner=null,lost=0,sway=0,bossMax=1,spd=4,keys={},lostBalls=0;
 const imgs={};LV.forEach(l=>{if(l.img){const i=new Image();i.src=A+l.img+'.jpg';imgs[l.img]=i}});
-const L=()=>LV[lv%LV.length];
+let cp={s:0,l:3},won=false;const L=()=>LV[lv%LV.length];
 const mult=()=>Math.min(8,1+Math.floor(combo/5));
 const lvName=()=>endless?(L().name+(lv>=LV.length?' +'+Math.floor(lv/LV.length):'')):L().name;
 const ls=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const mapStars=()=>{const a=ls('bricks-map',[]);while(a.length<LV.length)a.push(0);return a};
-function build(){const Lv=L(),cols=14;bricks=[];sway=0;portals=(Lv.portals||[]).map(p=>({x:p[0],y:p[1]}));lasers=[];bolts=[];
+function build(){cp={s:score,l:lives};const Lv=L(),cols=14;bricks=[];sway=0;portals=(Lv.portals||[]).map(p=>({x:p[0],y:p[1]}));lasers=[];bolts=[];
  M={maxCombo:0,caught:0,boom:0,frames:0,goldOK:false};
  if(Lv.map){const bw=W/cols,bh=15;Lv.map.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.'){const hp=ch==='G'?2:ch==='S'?3:1;bricks.push({bx:x*bw,x:x*bw,y:56+y*bh,w:bw-1.5,h:bh-1.5,col:PAL[ch],hp,max:hp,fl:0,t:ch,rgn:ch==='R',rg:0,row:y})}}))}
  else{const rows=12,bw=W/cols,bh=16;let d=null;
@@ -40,8 +40,8 @@ function build(){const Lv=L(),cols=14;bricks=[];sway=0;portals=(Lv.portals||[]).
  bossMax=bricks.reduce((a,k)=>a+k.hp,0)||1;
  spd=4+Math.min(endless?lv:lv*.55,14)*.17;serve();banner={t:130,a:endless?'LEVEL '+(lv+1):'LEVEL '+(lv+1),b:lvName()};FX.arp([60,64,67],.07,{type:'triangle',v:.05});misUI()}
 function serve(){shield=false;arm=45;pw=78;wideT=slowT=fireT=laserT=catchT=shrinkT=0;combo=0;pad=W/2;const a=(Math.random()-.5)*.8;balls=[{x:W/2,y:PY-R-1,vx:spd*Math.sin(a),vy:-spd*Math.cos(a),stuck:true,off:0,tr:[],pcd:0}];drops=[];lasers=[];bolts=[]}
-function startLevel(i){endless=false;lv=i;lives=3;score=0;lostBalls=0;bestCombo=0;phase='play';run=true;paused=false;$('#menu').hidden=true;build();hud()}
-function startEndless(){endless=true;lv=0;lives=3;score=0;lostBalls=0;bestCombo=0;phase='play';run=true;paused=false;$('#menu').hidden=true;build();hud()}
+function startLevel(i){won=false;endless=false;lv=i;lives=3;score=0;lostBalls=0;bestCombo=0;phase='play';run=true;paused=false;$('#menu').hidden=true;build();hud()}
+function startEndless(){won=false;endless=true;lv=0;lives=3;score=0;lostBalls=0;bestCombo=0;phase='play';run=true;paused=false;$('#menu').hidden=true;build();hud()}
 function hud(){$('#sc').textContent=score;$('#lv').textContent=endless?(lv+1):(lv+1);$('#li').textContent='♥'.repeat(Math.max(0,lives));$('#hi').textContent=XC.get('bricks-best')??'—'}
 const misOK=id=>{const m=/^(combo|time|pow|boom)(\d+)$/.exec(id);if(id==='gold')return M.goldOK;if(!m)return false;const n=+m[2];return m[1]==='combo'?M.maxCombo>=n:m[1]==='time'?M.frames<=n*60:m[1]==='pow'?M.caught>=n:M.boom>=n};
 let lastMis='';function misUI(){const el=$('#mis');if(endless||!run&&phase==='title'){el.textContent=endless?'ENDLESS: no mission, just survive and score':'';return}const id=L().mis[0],tm=/^time(\d+)$/.exec(id);let ok=misOK(id),extra='';
@@ -105,7 +105,7 @@ function cleared(){const boss=L().boss;for(const k of bricks)if(k.hp>0){k.hp=0;P
  if(!endless){if(lv===6)ARC.award('b_krampus');if(lv===9)ARC.award('b_overmind')}}
 function afterClear(){if(endless){if(L().boss)lives=Math.min(5,lives+1);lv++;phase='play';build();hud();return}
  const okM=misOK(L().mis[0]),stars=1+(okM?1:0)+(lostBalls===0?1:0),a=mapStars(),first=!a[lv];if(stars>a[lv]){a[lv]=stars;try{localStorage.setItem('bricks-map',JSON.stringify(a))}catch(e){}}
- const tot=a.reduce((x,y)=>x+y,0);if(tot>=15)ARC.award('b_stars15');run=false;phase='over';
+ const tot=a.reduce((x,y)=>x+y,0);if(tot>=15)ARC.award('b_stars15');won=true;run=false;phase='over';
  menu(`<div class="big">${L().boss?'BOSS DOWN!':'LEVEL CLEAR!'}</div><div class="st">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}">★</i>`).join('')}</div><div style="font-size:12px;color:#bbb">★ clear · ★ mission · ★ no ball lost</div><div class="ms ${okM?'ok':''}">${okM?'✅':'◻'} ${L().mis[1]}</div><div class="ms ${lostBalls===0?'ok':''}">${lostBalls===0?'✅':'◻'} Lost no balls</div><div style="margin:6px">Score <b style="color:#ffd400">${score}</b> · Best combo <b style="color:#ffd400">${bestCombo}</b></div><div class="row">${lv<LV.length-1?'<button type="button" id="mnext" class="go">Next level →</button>':''}<button type="button" id="mretry">Retry</button><button type="button" id="mmap">Map</button></div>`,{next:()=>startLevel(lv+1),retry:()=>startLevel(lv),map:levelMap});
  [0,1,2].forEach(i=>{if(i<stars)setTimeout(()=>FX.tone(FX.N(72+i*4),.2,{type:'triangle',v:.06}),300+i*300)})}
 function menu(html,h){const m=$('#menu');m.innerHTML=html;m.hidden=false;if(h){const n=$('#mnext'),r=$('#mretry'),p=$('#mmap');if(n)n.onclick=h.next;if(r)r.onclick=h.retry;if(p)p.onclick=h.map}}
@@ -114,7 +114,7 @@ function levelMap(){run=false;phase='title';const a=mapStars(),tot=a.reduce((x,y
  LV.forEach((l,i)=>{const open=i===0||a[i-1]>0;h+=`<button type="button" class="lv ${l.boss?'boss':''} ${open?'':'lock'}" data-i="${i}"><span class="n">${open?i+1:'🔒'}</span><span>${l.name}<small>${l.mis[1]}</small></span><span class="s">${'★'.repeat(a[i])}${'☆'.repeat(3-a[i])}</span></button>`});
  h+=`<button type="button" class="lv endless" id="mend"><span class="n">∞</span><span>ENDLESS<small>All levels on a loop, getting faster. Best ${XC.get('bricks-best')??'—'}</small></span></button>`;
  $('#menu').innerHTML=h;$('#menu').hidden=false;$('#menu').scrollTop=0;document.querySelectorAll('#menu .lv[data-i]').forEach(b=>b.onclick=()=>{if(b.classList.contains('lock'))return;startLevel(+b.dataset.i)});$('#mend').onclick=startEndless}
-function end(){run=false;phase='over';hud();FX.arp([67,64,60],.09,{type:'triangle',v:.06});
+function end(){won=false;run=false;phase='over';hud();FX.arp([67,64,60],.09,{type:'triangle',v:.06});
  if(endless){const b=XC.best('bricks-best',score);if(b.rec)FX.arp([67,71,74,79,83],.09,{type:'triangle',v:.06});
   XC.over({img:A+'krampus_face.jpg',title:b.rec?'NEW HI-SCORE!':'GAME OVER',stats:`Score <b>${score}</b> · Reached level ${lv+1}: ${lvName()}<br>Best combo <b>${bestCombo}</b> · Best score ${b.best}`,text:`I scored ${score} in X-COMIX Brick Breaker Endless and made it to ${lvName()}. Beat me.`,path:'bricks/',again:startEndless});
   const back=document.querySelector('#over a[href="../"]');if(back)back.href='../../';return}
@@ -159,5 +159,21 @@ $('#pz').onclick=()=>pause();$('#resume').onclick=()=>pause(false);document.addE
 addEventListener('keydown',e=>{keys[e.key]=1;if(e.key===' '){launch();e.preventDefault()}if(e.key==='p'||e.key==='Escape')pause();if(String(e.key).indexOf('Arrow')===0)tx=null});addEventListener('keyup',e=>keys[e.key]=0);
 XC.muteBtn();ARC.ui();hud();
 var ready=false;function boot(){if(ready)return;ready=true;lv=0;try{build()}catch(e){bricks=[];serve()}banner=null;run=false;requestAnimationFrame(loop);
- XC.title(stage,{name:'BRICK BREAKER',img:A+'krampus_face.jpg',how:'Drag anywhere to slide the paddle. Tap to launch. Clear 10 levels with missions and stars, beat Krampus and the Overmind. Capsules: W wide · M multi · S slow · F fire · L laser · C catch · B shield · ♥ life.',best:XC.get('bricks-best'),start:levelMap})}
+ const tt=XC.title(stage,{name:'BRICK BREAKER',img:A+'krampus_face.jpg',how:'Drag anywhere to slide the paddle. Tap to launch. Clear 10 levels with missions and stars, beat Krampus and the Overmind. Capsules: W wide · M multi · S slow · F fire · L laser · C catch · B shield · ♥ life.',best:XC.get('bricks-best'),start:levelMap});if(window.DkornSave){DkornSave.button('bricks',saveSnap,{can:saveCan,onOpen:()=>pause(true)});DkornSave.resume('bricks',applySave)}}
+/* $DKORN save (free preview): checkpoint at a level, or between balls */
+const saveCan=()=>phase==='play'?balls.length>0&&balls.every(b=>b.stuck):phase==='title'||(phase==='over'&&!endless);
+function saveSnap(){const a=mapStars(),best=XC.get('bricks-best')||0;
+ if(phase==='play'){if(!saveCan())return{error:'Save between balls, before you launch.'};
+  return{state:{e:endless?1:0,lv,score:cp.s,lives,map:a,best},summary:(endless?'Endless: level '+(lv+1):'Level '+(lv+1)+': '+L().name)+' · '+lives+(lives===1?' life':' lives')+' · '+cp.s+' pts'}}
+ if(!saveCan())return{error:'Save between levels or between balls.'};
+ const f=a.findIndex(x=>!x),n=phase==='over'?(won?Math.min(lv+1,LV.length-1):lv):(f<0?LV.length-1:f);
+ if(!a.some(x=>x)&&!won)return{error:'Clear a level first, then save.'};
+ return{state:{e:0,lv:n,score:0,lives:3,map:a,best},summary:'Level '+(n+1)+': '+LV[n].name+' · ★ '+a.reduce((x,y)=>x+y,0)+'/'+LV.length*3}}
+function applySave(s){if(!s||!Array.isArray(s.map)||s.map.length>LV.length)throw 0;
+ const a=mapStars();s.map.forEach((v,i)=>{if(v>a[i]&&v<=3)a[i]=v|0});try{localStorage.setItem('bricks-map',JSON.stringify(a))}catch(e){}
+ if(s.best>(XC.get('bricks-best')||0))XC.set('bricks-best',s.best|0);
+ const l=Math.max(1,Math.min(5,s.lives|0)),sc=Math.max(0,s.score|0),n=Math.max(0,s.lv|0);
+ document.querySelectorAll('#stage .title').forEach(t=>t.remove());
+ if(s.e){startEndless();lv=n}else{if(n>=LV.length)throw 0;startLevel(n)}
+ score=sc;lives=l;build();hud()}
 Promise.all(Object.values(imgs).map(function(i){return new Promise(function(r){if(i.complete&&i.naturalWidth)return r();i.onload=i.onerror=r})})).then(boot);setTimeout(boot,2500);

@@ -119,3 +119,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)
 $('#best').textContent=XC.get('moose')??'—';$('#go').onclick=arm;
 addEventListener('keydown',e=>{const n=+e.key;if(n>=1&&n<=9){e.preventDefault();hit(holes[n-1])}if(e.key==='p'||e.key==='Escape')pause()});
 sel=XC.embed?0:Math.min(SHIFTS.length-1,Math.max(0,shiftStars().findIndex(x=>!x)<0?SHIFTS.length-1:shiftStars().findIndex(x=>!x)));brief();
+/* $DKORN save (free preview): checkpoint between shifts */
+const saveCan=()=>!(st&&st.on);
+function saveSnap(){if(!saveCan())return{error:'Save between shifts, not mid-shift.'};
+ const a=shiftStars(),n=a.findIndex(x=>!x),s=n<0?SHIFTS.length-1:n;if(!a.some(x=>x)&&!xp())return{error:'Pass a shift first, then save.'};
+ return{state:{shift:s,mod,shifts:a,xp:xp(),life:XC.get('moose-life')||0,best:XC.get('moose')||0},summary:'Shift '+(s+1)+': '+SHIFTS[s].name+' · ★ '+a.reduce((x,y)=>x+y,0)+' · '+RANKS[rankIdx(xp())][1]+' · '+xp()+' XP'}}
+function applySave(s){if(!s||!Array.isArray(s.shifts)||s.shifts.length>SHIFTS.length)throw 0;
+ const a=shiftStars();s.shifts.forEach((v,i)=>{if(v>a[i]&&v<=3)a[i]=v|0});lset('moose-shifts',a);
+ if(s.xp>xp())lset('moose-xp',s.xp|0);if(s.life>(XC.get('moose-life')||0))XC.set('moose-life',s.life|0);if(s.best>(XC.get('moose')||0)){XC.set('moose',s.best|0);$('#best').textContent=s.best|0}
+ const md=MODS.find(m=>m[0]===s.mod);mod=md&&rankIdx(xp())>=md[3]?s.mod:null;
+ sel=Math.max(0,Math.min(SHIFTS.length-1,s.shift|0));const ov=$('#over');if(ov)ov.hidden=true;brief()}
+if(!XC.embed&&window.DkornSave){DkornSave.button('moose',saveSnap,{can:saveCan});DkornSave.resume('moose',applySave)}

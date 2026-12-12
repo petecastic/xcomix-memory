@@ -99,7 +99,7 @@ function stars(){const c=st.cfg;let s=1+(st.moves<=c.g2?1:0)+(st.moves<=c.g3?1:0
 function lose(){if(st.over)return;st.over=true;clearInterval(st.timer);st.lock=true;FX.arp([64,60,55,48],.12,{type:'sawtooth',v:.05});
  $('#stars').innerHTML='<i>★</i><i>★</i><i>★</i>';$('#wt').textContent="TIME'S UP!";$('#stats').textContent=`${st.found} of ${st.n} pairs · ${st.score} pts`;$('#meta').innerHTML='So close. Matches add time, so keep chaining them.';
  $('#share').hidden=true;$('#next').hidden=true;$('#maps').hidden=st.mode!=='camp';$('#maps').onclick=openMap;$('#again').textContent='Retry';$('#win').hidden=false}
-function win(){if(st.over)return;st.over=true;clearInterval(st.timer);const secs=hud();const b=ls(key(),null),c=st.cfg;
+function win(){if(st.over)return;st.over=true;st.won=1;clearInterval(st.timer);const secs=hud();const b=ls(key(),null),c=st.cfg;
  const star=stars(),tb=c.time?Math.round(st.left*20):Math.max(0,st.n*6-secs)*10,pb=st.peeked?0:200;st.score+=tb+pb+(c.boss?500:0);
  const rec=!b||st.score>(b.score||0);if(rec)lset(key(),{moves:st.moves,secs,score:st.score});
  const tBefore=totalStars(),before=rankOf(tBefore).name;
@@ -134,3 +134,14 @@ $('#backsb').onclick=openBacks;
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{const m=b.dataset.mode;if(m==='camp'){openMap()}else start(m,0)});
 $('#again').onclick=()=>start(st.mode,st.stage);
 const first=document.body.dataset.start||'camp';start(first==='camp'?'easy':first,0);if(first==='camp'){document.querySelector('[data-mode=camp]').classList.remove('on');openMap()}
+/* $DKORN save (free preview): checkpoint between stages */
+const saveCan=()=>!(st.t0&&!st.over);
+function saveSnap(){if(!saveCan())return{error:'Save between stages: finish or retry this board first.'};
+ const a=camp(),c=st.mode==='camp'?Math.min(STAGES.length-1,st.won?st.stage+1:st.stage):firstOpen(),stars={};ORDER.forEach(m=>stars[m]=starsOf(m));
+ return{state:{stage:c,camp:a,stars,back:ls('xcm-back','classic'),score:st.score},summary:'Stage '+(c+1)+': '+STAGES[c].name+' · '+a.filter(x=>x>0).length+'/'+STAGES.length+' cleared · ★ '+totalStars()}}
+function applySave(s){if(!s||!Array.isArray(s.camp)||s.camp.length>STAGES.length)throw 0;
+ const a=camp();s.camp.forEach((v,i)=>{if(v>a[i]&&v<=3)a[i]=v|0});lset('xcm-camp',a);
+ ORDER.forEach(m=>{const v=s.stars&&s.stars[m];if(v>starsOf(m)&&v<=3)lset('xcm-stars-'+m,v|0)});
+ if(BACKS.some(b=>b[0]===s.back))lset('xcm-back',s.back);
+ drawRank();start('camp',Math.max(0,Math.min(STAGES.length-1,s.stage|0)))}
+if(!XC.embed&&window.DkornSave){DkornSave.button('memory',saveSnap,{can:saveCan});DkornSave.resume('memory',applySave)}
