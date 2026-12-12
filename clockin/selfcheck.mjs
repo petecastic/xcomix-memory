@@ -6,7 +6,7 @@ import {
   emptyState, forceGag, missedState, nextStoryDay, onShift, phaseOf, punch,
   reconcile, seasonKey, skipDay, statusLine, storyOpenCount, withDays
 } from './rules.js';
-import { issue, toPassRecord } from './pass.js';
+import { PASS_FILES, issue, toPassRecord } from './pass.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 let failed = 0;
@@ -118,6 +118,9 @@ assert(seventh.ok && seventh.storyOpened && seventh.state.daysOnClock === 7, 'se
 
 const rec = toPassRecord(seventh.state, 1);
 assert(rec.kind === 'dkorn-clock-in' && rec.v === 1 && rec.storyUnlocked === 1, 'pass record shape');
+assert(rec.files.apple.stripOnShift.endsWith('strip-on-shift.png'), 'pass strip on shift');
+assert(rec.files.apple.stripLightsOut.endsWith('strip-lights-out.png'), 'pass strip lights out');
+assert(rec.files.google.heroOnShift.endsWith('hero-on-shift.png'), 'google hero');
 assert(!('price' in rec) && !('address' in rec) && !('balance' in rec), 'record has no value fields');
 assert(issue().reason === 'not-built', 'pass issue stays closed');
 
@@ -127,14 +130,21 @@ assert(phaseOf(future, today) === 'on', 'a future punch still counts as on');
 
 const pack = JSON.parse(fs.readFileSync(path.join(dir, 'panels.json'), 'utf8'));
 assert(pack.storyEvery === 7, 'story step');
-assert(pack.story.length >= 8, 'story sequence');
-assert(pack.gags.length === 5, 'five gags');
+assert(pack.story.length === 4, 'drawn story panels');
+assert(pack.gags.map(g => g.id).join() === 'gag-tarp,gag-sign,gag-dash,gag-glove,gag-crooked', 'gag order');
 assert(pack.secrets.length === 4, 'four seasons');
 const ids = [...pack.story, ...pack.gags, ...pack.secrets].map(x => x.id);
 assert(new Set(ids).size === ids.length, 'unique panel ids');
 assert(pack.secrets.map(s => s.quarter).join() === '1,2,3,4', 'quarters in order');
 for (const item of [...pack.story, ...pack.gags, ...pack.secrets]) {
-  assert(item.title && item.scene && item.image === '', 'placeholder ' + item.id);
+  assert(item.title && item.scene && item.caption && item.alt && item.image, 'panel fields ' + item.id);
+  assert(!item.image.includes('captioned'), 'clean art ' + item.id);
+  assert(fs.existsSync(path.join(dir, item.image)), 'file ' + item.image);
+  const webp = item.image.replace(/\.png$/i, '.webp');
+  assert(fs.existsSync(path.join(dir, webp)), 'webp ' + webp);
+}
+for (const group of [PASS_FILES.apple, PASS_FILES.google]) {
+  for (const file of Object.values(group)) assert(fs.existsSync(path.join(dir, file)), 'pass file ' + file);
 }
 
 const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');

@@ -1,99 +1,80 @@
 {
-  "note": "Placeholder copy. Leave image empty until real art is ready, then set image to a path or URL and alt to a description. Story order is top to bottom: every storyEvery days on the clock opens the next one. Gags repeat during a blackout. Secrets are one per calendar quarter, earned the first time he is called back from a blackout in that quarter.",
+  "note": "Story order is top to bottom. Every storyEvery days on the clock opens the next panel. Gag order is fixed. image is the clean PNG (no baked caption). The page prefers the .webp next to it and falls back to this PNG. Q1–Q3 reuse the Q4 picture with a coming-soon caption until those seasons are drawn.",
   "storyEvery": 7,
   "story": [
     {
       "id": "story-07",
       "title": "The hat goes on",
       "scene": "Antlers find the slots in the yellow hard hat. He calls that a day.",
-      "image": "",
-      "alt": ""
+      "caption": "Seven days in, the antlers finally find the slots. The hat fits. Barely. He's calling it a win.",
+      "image": "art/story/story_07.png",
+      "alt": "Dkorn in the depot locker room admires himself in the mirror, big antlers pushed up through the slots of his yellow hard hat, a pretzel in his hand."
     },
     {
       "id": "story-14",
       "title": "Pretzel in the pocket",
       "scene": "Mustard on the work order. The splice waits a minute.",
-      "image": "",
-      "alt": ""
+      "caption": "Mustard on the work order again. The splice can wait a minute. The pretzel can't.",
+      "image": "art/story/story_14.png",
+      "alt": "Dkorn sits on the tailgate of a bucket truck holding a clipboard with a mustard smear and a pretzel while a utility pole splice waits behind him."
     },
     {
       "id": "story-21",
       "title": "Keys on the spool",
       "scene": "Tony Two Trucks left them. Dkorn takes the truck.",
-      "image": "",
-      "alt": ""
+      "caption": "Tony Two Trucks left his keys on the spool. Dkorn took a truck. Tony has another one.",
+      "image": "art/story/story_21.png",
+      "alt": "At sunset in the utility yard, Dkorn drives off in a truck with his antlers poking up through the roof while Tony Two Trucks laughs beside his other truck. Keys sit on a cable spool."
     },
     {
       "id": "story-28",
       "title": "Up the pole",
       "scene": "The Valley goes quiet. He says he will be back in five.",
-      "image": "",
-      "alt": ""
-    },
-    {
-      "id": "story-35",
-      "title": "Corner coffee",
-      "scene": "The cup fits the holder. The spare glove does not.",
-      "image": "",
-      "alt": ""
-    },
-    {
-      "id": "story-42",
-      "title": "Quiet mode",
-      "scene": "Kernel stays asleep. The grid can wait.",
-      "image": "",
-      "alt": ""
-    },
-    {
-      "id": "story-49",
-      "title": "The bolt sticker",
-      "scene": "Somebody stuck a bolt on the hat. He leaves it there.",
-      "image": "",
-      "alt": ""
-    },
-    {
-      "id": "story-56",
-      "title": "The chain sits right",
-      "scene": "Seniority is a chain that sits right. He hums and clocks in.",
-      "image": "",
-      "alt": ""
+      "caption": "The whole block goes quiet. Up the pole he goes. 'Back in five,' he says.",
+      "image": "art/story/story_28.png",
+      "alt": "At dusk Dkorn climbs a wooden utility pole with a five-finger wave toward us, above a quiet street of brick rowhouses."
     }
   ],
   "gags": [
     {
       "id": "gag-tarp",
       "title": "Under the tarp",
-      "scene": "Dkorn is asleep under a tarp on the spool. Antlers poke out the end.",
-      "image": "",
-      "alt": ""
+      "scene": "Dkorn sleeps under a tarp on the spool. Only the antlers poke out.",
+      "caption": "Lights out. Antlers out. Shh.",
+      "image": "art/gags/gag_01_tarp.png",
+      "alt": "A dark utility yard at night. Dkorn, an antlered ape-moose in a yellow hard hat and hi-vis vest, sleeps under a green tarp on a cable spool with both big antlers sticking out and a pretzel on his chest."
     },
     {
       "id": "gag-sign",
       "title": "Gone to Wawa",
-      "scene": "A cardboard sign hangs on the truck door.",
-      "image": "",
-      "alt": ""
+      "scene": "The block is dark. One Wawa sign still glows. A cardboard sign hangs on the truck door.",
+      "caption": "Whole block's dark. Wawa's still open.",
+      "image": "art/gags/gag_02_wawa.png",
+      "alt": "A blacked-out street at night. Only the Wawa sign glows. An orange bucket truck has a cardboard sign on its door that reads Gone to Wawa."
     },
     {
       "id": "gag-dash",
-      "title": "Hat on the dash",
-      "scene": "The cab is dark. His hard hat and a pretzel are on the seat.",
-      "image": "",
-      "alt": ""
+      "title": "Found by the vest",
+      "scene": "Four Overnight Guys with flashlights find Dkorn because his vest glows.",
+      "caption": "The Overnight Guys found him by the vest.",
+      "image": "art/gags/gag_03_vest.png",
+      "alt": "Four elderly men in red caps with coffee mugs and flashlights stand around Dkorn in a dark street. His hi-vis vest glows like a lantern."
     },
     {
       "id": "gag-glove",
-      "title": "One glove on the mirror",
-      "scene": "A work glove hangs on the mirror. The yard lights are out.",
-      "image": "",
-      "alt": ""
+      "title": "The raccoon fixed it",
+      "scene": "A raccoon in a tiny hard hat plugs the cable into a toaster. Dkorn watches.",
+      "caption": "The raccoon fixed it. It's plugged into a toaster.",
+      "image": "art/gags/gag_04_raccoon.png",
+      "alt": "A raccoon in a tiny hard hat and vest plugs a big cable into a toaster next to a junction box with an empty socket while Dkorn watches with a patient sigh."
     },
     {
       "id": "gag-crooked",
       "title": "Parked crooked",
-      "scene": "The bucket truck sits crooked. The clipboard says back when the lights are.",
-      "image": "",
-      "alt": ""
+      "scene": "The bucket truck sits crooked on the curb. Dkorn naps up in the bucket.",
+      "caption": "Parked crooked. Back when the lights are.",
+      "image": "art/gags/gag_05_crooked.png",
+      "alt": "An orange and white bucket truck parked crooked with a wheel up on the curb under a night sky. Dkorn sleeps in the raised bucket, antlers sticking up, a clipboard note on the windshield."
     }
   ],
   "secrets": [
@@ -101,33 +82,37 @@
       "quarter": 1,
       "id": "secret-q1",
       "title": "Frost on the bucket",
-      "scene": "Frost on the boom. He knocks it off and clocks in.",
-      "image": "",
-      "alt": ""
+      "scene": "This season's panel is still on the truck.",
+      "caption": "Coming soon.",
+      "image": "art/story/story_secret_q4.png",
+      "alt": "Season panel coming soon. Stand-in: Dkorn on the step of a bucket truck in the early dark, antlers through his hard hat."
     },
     {
       "quarter": 2,
       "id": "secret-q2",
       "title": "Windows down",
-      "scene": "The lot smells like cut grass and warm cable. Windows down.",
-      "image": "",
-      "alt": ""
+      "scene": "This season's panel is still on the truck.",
+      "caption": "Coming soon.",
+      "image": "art/story/story_secret_q4.png",
+      "alt": "Season panel coming soon. Stand-in: Dkorn on the step of a bucket truck in the early dark, antlers through his hard hat."
     },
     {
       "quarter": 3,
       "id": "secret-q3",
       "title": "Salt on the dash",
-      "scene": "Pretzel salt on the dash. The vest stays on. Night shift anyway.",
-      "image": "",
-      "alt": ""
+      "scene": "This season's panel is still on the truck.",
+      "caption": "Coming soon.",
+      "image": "art/story/story_secret_q4.png",
+      "alt": "Season panel coming soon. Stand-in: Dkorn on the step of a bucket truck in the early dark, antlers through his hard hat."
     },
     {
       "quarter": 4,
       "id": "secret-q4",
       "title": "The heater clicks",
       "scene": "Early dark. The truck heater clicks. He is back on the clock.",
-      "image": "",
-      "alt": ""
+      "caption": "Early dark. The truck heater clicks. He's back on the clock.",
+      "image": "art/story/story_secret_q4.png",
+      "alt": "A snowy early evening. Dkorn sits on the step of a bucket truck with a steaming coffee and a pretzel, rowhouses strung with lights behind him."
     }
   ]
 }

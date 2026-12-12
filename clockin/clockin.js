@@ -95,11 +95,14 @@ function seasonLabel(key) {
   return bits[0] + ' Q' + bits[1];
 }
 
-function media(item) {
-  const src = safeSrc(item && item.image);
-  if (!src) return '';
+function media(item, cls) {
+  const png = safeSrc(item && item.image);
+  if (!png) return '';
   const alt = (item.alt || item.title || '').trim();
-  return '<img src="' + esc(src) + '" alt="' + esc(alt) + '">';
+  const img = '<img src="' + esc(png) + '" alt="' + esc(alt) + '"' + (cls ? ' class="' + cls + '"' : '') + '>';
+  if (!/\.png$/i.test(png)) return img;
+  const webp = png.replace(/\.png$/i, '.webp');
+  return '<picture><source srcset="' + esc(webp) + '" type="image/webp">' + img + '</picture>';
 }
 
 function drawGag(id) {
@@ -114,12 +117,12 @@ function gagBlock(mode) {
   if (mode !== 'off') return '';
   const gag = gagList().find(g => g.id === state.gagId) || gagList()[0];
   if (!gag) return '';
-  const img = media(gag);
-  const tag = img ? '' : '<span class="tag ghost">Placeholder</span>';
+  const img = media(gag, 'gag-art');
   const shown = reducedMotion() ? ' gag in' : ' gag';
-  return '<figure class="' + shown.trim() + '" id="gag">' + tag +
+  const cap = gag.caption ? '<p>' + esc(gag.caption) + '</p>' : '';
+  return '<figure class="' + shown.trim() + '" id="gag">' +
     (img || drawGag(gag.id)) +
-    '<figcaption><b>' + esc(gag.title) + '</b><p>' + esc(gag.scene) + '</p></figcaption></figure>';
+    '<figcaption><b>' + esc(gag.title) + '</b>' + cap + '</figcaption></figure>';
 }
 
 function frame(item, kicker, dayLabel, id) {
@@ -128,11 +131,12 @@ function frame(item, kicker, dayLabel, id) {
     ? '<div class="artslot filled">' + img + '</div>'
     : '<div class="artslot"><span class="tag ghost">Placeholder</span><p>' + esc(item.scene) + '</p><small>Art slot. Set image in panels.json.</small></div>';
   const flip = flipKeys.has(id) ? ' flip' : '';
+  const line = item.caption || (!img ? item.scene : '');
   return '<article class="frame' + flip + '" id="' + esc(id) + '">' + slot +
     '<div class="cap"><span class="tag">' + esc(kicker) + '</span>' +
     (dayLabel ? '<b class="daynum">' + esc(dayLabel) + '</b>' : '') +
     '<h3>' + esc(item.title || 'Panel') + '</h3>' +
-    (img ? '<p class="scene">' + esc(item.scene || '') + '</p>' : '') +
+    (line ? '<p class="scene">' + esc(line) + '</p>' : '') +
     '</div></article>';
 }
 
@@ -201,6 +205,26 @@ function debugHtml(today) {
     '</div></section>';
 }
 
+function heroFor(mode) {
+  const files = {
+    on: 'art/dkorn/dkorn_on_shift.png',
+    nap: 'art/dkorn/dkorn_napping.png',
+    wawa: 'art/dkorn/dkorn_gone_to_wawa.png',
+    cheer: 'art/dkorn/dkorn_callback_cheer.png'
+  };
+  const alts = {
+    on: 'Dkorn, an antlered ape-moose in a yellow hard hat, stands in the bucket holding a sparking cable and a pretzel.',
+    nap: 'Dkorn asleep in the bucket, antlers up through his hard hat, snoring over a pretzel.',
+    wawa: 'Dkorn walking off in his hi-vis vest, antlers through the hard hat, coffee in hand, beside a sign that says Gone to Wawa.',
+    cheer: 'Dkorn cheering with both arms up, sparking cable in one hand and a pretzel in the other, antlers wide.'
+  };
+  let key = 'on';
+  if (mode === 'nap') key = 'nap';
+  else if (mode === 'wawa') key = 'wawa';
+  else if (state.justRehired || (mode === 'on' && (state.daysOnClock === 7 || state.daysOnClock === 30 || state.daysOnClock === 100))) key = 'cheer';
+  return { src: files[key], alt: alts[key] };
+}
+
 function view(today, now) {
   const mode = phaseOf(state, today);
   const days = state.daysOnClock;
@@ -223,15 +247,14 @@ function view(today, now) {
     : '<p class="fine">Saved on this phone. No account.</p>';
 
   const sky = skyPick || skyName(now);
-  const nap = mode === 'nap' ? '<p class="zzz" aria-hidden="true">Zzz</p>' : '';
-  const truckSign = mode === 'wawa' ? '<p class="truck-sign">GONE TO WAWA</p>' : '';
   const call = mode === 'off' ? ' call' : '';
+  const hero = heroFor(mode);
   return '<h1>Dkorn Clock-In</h1>' +
     '<p class="deck">Route 13. One punch a day.</p>' +
     '<article class="stage ' + mode + '" id="card" data-phase="' + mode + '" data-sky="' + esc(sky) + '" data-gag="' + esc(state.gagId || '') + '">' +
       '<svg class="street" id="street" role="img" aria-label="' + esc(sceneLine(mode)) + '"></svg>' +
+      '<img class="hero" id="hero" src="' + esc(hero.src) + '" alt="' + esc(hero.alt) + '">' +
       '<p class="bubble status">' + esc(statusLine(state, today)) + '</p>' +
-      nap + truckSign + marksHtml(days) +
       '<div class="punch" id="punch" aria-hidden="true"><div class="slot"><div class="timecard"><b>DKORN</b><span>RT 13</span><em class="stamp">IN</em></div></div></div>' +
       gagBlock(mode) +
     '</article>' +
@@ -240,6 +263,7 @@ function view(today, now) {
         '<button class="sound" type="button" data-act="sound" aria-pressed="' + (soundOn ? 'true' : 'false') + '">' +
           (soundOn ? 'Sound on' : 'Sound off') + '</button></div>' +
       '<p class="chip">' + esc(chipText(state, today)) + '</p>' +
+      marksHtml(days) +
       '<button class="go' + call + '" type="button" data-act="punch"' + disabled + '>' +
         '<span class="k">' + actionLabel + '</span>' +
         '<span class="v">' + actionHint + '</span>' +

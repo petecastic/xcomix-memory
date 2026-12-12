@@ -77,10 +77,16 @@ h1 {
 .street {
   display: block; width: 100%; height: auto;
 }
+.hero {
+  position: absolute; z-index: 2; left: 0; right: 0; top: 0; bottom: 0;
+  width: 100%; height: 100%; object-fit: contain; object-position: center bottom;
+  pointer-events: none;
+}
+.stage.off .hero { opacity: .22; }
 .spark { animation: spark 0.4s steps(2) infinite; }
 .star { animation: twinkle 1.6s ease-in-out infinite; }
 .bubble {
-  position: absolute; z-index: 3; left: 8px; top: 8px; max-width: 46%;
+  position: absolute; z-index: 4; left: 8px; bottom: 8px; top: auto; max-width: 78%;
   margin: 0; padding: 6px 8px 7px; background: #fff; color: #14110e;
   border: 3px solid #14110e; border-radius: 12px 12px 12px 4px;
   box-shadow: 3px 3px 0 #14110e;
@@ -88,9 +94,9 @@ h1 {
   font-size: 18px; line-height: 1.05; letter-spacing: .4px;
 }
 .bubble:after {
-  content: ""; position: absolute; left: 16px; bottom: -11px;
-  border-width: 8px 7px 0 7px; border-style: solid;
-  border-color: #14110e transparent transparent transparent;
+  content: ""; position: absolute; left: 18px; top: -11px; bottom: auto;
+  border-width: 0 7px 8px 7px; border-style: solid;
+  border-color: transparent transparent #14110e transparent;
 }
 .chip {
   display: inline-block; margin: 8px 10px 0; padding: 1px 8px;
@@ -111,8 +117,7 @@ h1 {
   box-shadow: 3px 3px 0 #14110e;
 }
 .marks {
-  position: absolute; z-index: 3; left: 8px; right: 8px; bottom: 8px;
-  display: flex; flex-wrap: wrap; gap: 4px; margin: 0;
+  display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 10px 0;
 }
 .mark {
   display: inline-flex; align-items: center; min-height: 24px; padding: 2px 7px;
@@ -156,12 +161,16 @@ h1 {
 .punch.chunk .stamp { animation: ka .28s .38s both; }
 
 .gag {
-  position: absolute; z-index: 5; left: 8px; right: 8px; top: 40%; bottom: 6px;
+  position: absolute; z-index: 5; left: 8px; right: 8px; top: 6px; bottom: 6px;
   margin: 0; padding: 6px; background: #fff; color: #14110e;
   border: 3px solid #14110e; box-shadow: 4px 4px 0 #14110e;
-  opacity: 0; transform: translateY(10px) rotate(-1.5deg); overflow: hidden;
+  opacity: 0; transform: translateY(8px);
+  display: flex; flex-direction: column; overflow: hidden;
 }
 .gag.in { opacity: 1; transform: translateY(0) rotate(-1.5deg); transition: opacity .25s ease, transform .25s ease; }
+.gag picture { flex: 1; min-height: 0; display: flex; }
+.gag-art { width: 100%; height: 100%; object-fit: contain; object-position: center center; background: #101018; }
+.artslot.filled picture, .artslot.filled img { display: block; width: 100%; height: auto; }
 .gag figcaption b {
   display: block; margin-top: 4px;
   font-family: Bangers, Impact, sans-serif; font-size: 18px; font-weight: 400; letter-spacing: .4px;

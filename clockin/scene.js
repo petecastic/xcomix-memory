@@ -274,6 +274,10 @@ function apply(svg, model) {
   svg.querySelector('#cable').style.display = working ? '' : 'none';
 
   svg.querySelector('#veil').setAttribute('opacity', String(Math.min(0.78, model.darken * 0.78)));
+  ['#dkorn', '#bucket-back', '#bucket-front', '#boom', '#truck', '#wawa-sign', '#store'].forEach(function (sel) {
+    const node = svg.querySelector(sel);
+    if (node) node.style.display = 'none';
+  });
 }
 
 export function mountScene(svg, initial) {
