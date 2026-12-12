@@ -71,6 +71,9 @@
     return false;
   }
 
+  var L=0,TARGET=3,MAXSTRIKE=5;
+  /* Levels: serve more cars each level. Level 1 forgives 5 cones. */
+  function setLevel(i){L=i;TARGET=3+i;MAXSTRIKE=i<3?5:i<6?4:3}
   function fresh(){
     st={on:true,over:false,score:0,streak:0,strikes:0,served:0,seen:0,tray:[],car:null,doug:null,receipt:0,zib:0,zibDone:false,t:0};
     $('#play').hidden=false;
@@ -84,8 +87,9 @@
     if(!st.on)return;
     st.streak=0;
     st.strikes++;
+    K.miss();
     hud();
-    if(st.strikes>=3)endShift();
+    if(st.strikes>=MAXSTRIKE)endShift();
   }
 
   function addCoin(v){
@@ -149,6 +153,7 @@
 
   function step(dt){
     if(!st||!st.on)return;
+    if(st.served>=TARGET){st.on=false;st.over=true;XC.best('booth',st.score);K.win(st.strikes===0?3:st.strikes<=1?2:1,st.score);return;}
     st.t+=dt;
     if(st.car&&st.car.x>248)st.car.x=Math.max(248,st.car.x-240*dt);
     if(st.receipt>0)st.receipt--;
@@ -245,14 +250,7 @@
     st.on=false;st.over=true;
     var rec=XC.best('booth',st.score);
     $('#hi').textContent=rec.best;
-    XC.over({
-      img:'../td/img/pixel.png',
-      title:rec.rec?'CLEAN TILL!':'SHIFT OVER',
-      stats:st.served+' cars · score <b>'+st.score+'</b> · Best '+rec.best+'<br>'+(st.strikes>=3?'Gus: no.':'Pixel kept every heart receipt.'),
-      text:'Last Booth: Gus made exact change for '+st.served+' cars. Score '+st.score+'. Doug the Goose got in the way.',
-      path:'last-booth/',
-      again:function(){fresh();}
-    });
+    K.lose(st.score,st.served+' of '+TARGET+' cars served.');
   }
 
   function loop(t){
@@ -265,7 +263,6 @@
   }
 
   function begin(){
-    if(booted)return;
     booted=true;
     fresh();
   }
@@ -280,7 +277,7 @@
   $('#hand').addEventListener('click',hand);
   $('#shoo').addEventListener('click',shoo);
   addEventListener('keydown',function(e){
-    if(!st||!st.on||e.repeat)return;
+    if(!st||!st.on||e.repeat||Kit.overlayOpen())return;
     var map={Digit1:100,Digit2:25,Digit3:10,Digit4:5,Digit5:1,Numpad1:100,Numpad2:25,Numpad3:10,Numpad4:5,Numpad5:1};
     if(map[e.code]){e.preventDefault();addCoin(map[e.code]);return;}
     if(e.code==='Backspace'){e.preventDefault();undo();return;}
@@ -289,15 +286,12 @@
     if(e.code==='Space'){e.preventDefault();if(st.doug)shoo();}
   });
 
-  XC.muteBtn();
   var hi=XC.get('booth');
   $('#hi').textContent=hi==null?'—':hi;
   requestAnimationFrame(loop);
-  XC.title($('#stage'),{
-    name:'LAST BOOTH',
-    img:'../td/img/gus.png',
-    how:'Build the change due with the coins, then hand it over. 1–5 on the keyboard, Enter to hand it over, Space to shoo Doug. Three cones and the lane closes. Pixel prints a heart receipt when you are exact.',
-    best:hi,
-    start:begin
-  });
+  var K=Kit.create({id:'booth',name:'LAST BOOTH',img:'../td/img/gus.png',stripBefore:'.bhud',
+    how:['Tap coins to build the exact change due.','Tap HAND IT OVER when the tray matches.','Shoo Doug the Goose before he sits on the tray.'],
+    levels:10,bonus:5,levelName:function(i){return (3+i)+' cars'},play:function(i){setLevel(i);begin()},getScore:function(){return st?st.score:0},
+    revive:function(){st.on=true;st.over=false;st.strikes=0;hud();},
+    hint:'Start with the biggest coin that fits, then work down. Undo fixes a wrong coin.'});
 })();

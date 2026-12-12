@@ -26,3 +26,6 @@ button.on{background:#ffd400;color:#000}
 footer{text-align:center;color:#888;font-size:11px;margin-top:12px}
 body.embed{padding:6px}body.embed h1{font-size:20px}body.embed .wrap{max-width:470px}body.embed #board{gap:5px}body.embed #quip{min-height:1.4em;margin:5px;font-size:12px}body.embed .modes{margin:6px 0}body.embed button{padding:6px 2px;font-size:11px}
 body.embed #board{max-width:330px;margin:0 auto}
+
+.card.peek{outline:4px solid #2ee6ff;outline-offset:-2px;animation:pk .35s 4 alternate}@keyframes pk{to{transform:scale(1.06)}}
+body.kit-game .modes{display:none}

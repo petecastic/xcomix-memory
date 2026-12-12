@@ -1,19 +1,18 @@
-/* Arcade token shop config. The ONE place Pete fills in the token shop numbers.
-   While ENABLED is false, or ARCADE_WALLET is empty, the shop says "Coming soon"
-   and no wallet code is ever loaded. Saving and playing stay free either way.
-   No dollar values anywhere: the shop only ever shows "1 stack = N DKORN". */
+/* Arcade token machine config: the ONE place Pete fills in.
+   Tokens are paid with X Money: a player sends the price to the X-COMIX X account,
+   gets back a token code, and types it into the machine.
+   While SHOP_ENABLED is false, or XMONEY_HANDLE / TOKENS_PER_STACK are not set,
+   the machine shows "Coming soon". Saving and every game stay free either way.
+   No wallet SDK, no private keys, no secrets live here or anywhere on the site. */
 window.XC_TOKEN_CONFIG = {
-  ENABLED: false,              // flip to true only after a test-wallet run
-  ARCADE_WALLET: "",           // TODO(Pete): the LLC arcade wallet address that receives DKORN
-  DKORN_PER_STACK: 0,          // TODO(Pete): flat DKORN amount for one stack (whole DKORN, e.g. 1000)
-  TOKENS_PER_STACK: 0,         // TODO(Pete): arcade tokens credited per stack (e.g. 100)
+  SHOP_ENABLED: false,         // flip to true after a test run
+  XMONEY_HANDLE: "",           // TODO(Pete): the X account that receives X Money, e.g. "XComixWorld" (no @)
+  PRICE_USD: 1,                // what one token stack costs, sent with X Money
+  TOKENS_PER_STACK: 0,         // TODO(Pete): arcade tokens one code adds, e.g. 50
 
-  // Read from the existing repo code (coinjar/src/config.js, the official address on the home page).
-  DKORN_MINT: "A1gRAicaLnYRmKQwRbQCaEEp6iYfu5q5X5gTFAPBeVk",
-  DKORN_DECIMALS: 6,
-  TOKEN_PROGRAM: "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb", // Token-2022
-  RPCS: ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"],
+  CODES_URL: "arcade/codes.json",       // SHA-256 hashes of valid codes (never the codes themselves)
+  CODE_SALT: "xcomix-arcade-codes-v1:", // public prefix hashed in front of each code
 
-  // What extras cost, in arcade tokens (not money).
+  // What extras cost, in arcade tokens.
   COST: { CONTINUE: 5, BONUS_PACK: 25, SKIN: 15 }
 };

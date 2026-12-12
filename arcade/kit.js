@@ -35,7 +35,7 @@ Kit.muteButton=function(){var b=$('button','kit-b kit-mute');b.type='button';b.s
 
 /* ---------- tokens (shared across every game) ---------- */
 function tokState(){var t=LS.get('xca-tokens');if(!t||typeof t.bal!=='number')t={bal:0,credited:[],log:[]};return t}
-Kit.shopOn=function(){return !!(CFG.ENABLED&&CFG.ARCADE_WALLET&&CFG.DKORN_PER_STACK>0&&CFG.TOKENS_PER_STACK>0)};
+Kit.shopOn=function(){return !!(CFG.SHOP_ENABLED&&String(CFG.XMONEY_HANDLE||'').replace(/^@/,'')&&CFG.TOKENS_PER_STACK>0)};
 Kit.tokens={
  get:function(){return tokState().bal},
  add:function(n,why,sig){var t=tokState();if(sig){if(t.credited.indexOf(sig)>=0)return false;t.credited.push(sig)}t.bal+=n;t.log.unshift({n:n,why:why||'',t:Date.now()});t.log=t.log.slice(0,30);LS.set('xca-tokens',t);paintChips();return true},
@@ -174,37 +174,62 @@ Kit.create=function(o){document.body.classList.add('kit-game');setTimeout(remeas
  Kit.game=g;return g;
 };
 
-/* ---------- the token machine ---------- */
-var walletLoading=null;
-function loadWallet(){if(window.XCWallet)return Promise.resolve(window.XCWallet);if(walletLoading)return walletLoading;
- walletLoading=new Promise(function(res,rej){var s=document.createElement('script');s.src=root+'arcade/token-wallet.js';s.onload=function(){window.XCWallet?res(window.XCWallet):rej(new Error('wallet code missing'))};s.onerror=function(){rej(new Error('wallet code missing'))};document.head.appendChild(s)});return walletLoading}
+/* ---------- the token machine: "Easy Pay. Click click." ----------
+   Paid with X Money. The player sends the price to the X-COMIX account, gets a token code back,
+   types it here, and double-taps the big button. Codes are checked against SHA-256 hashes in
+   arcade/codes.json, so the site holds no secret. Each code works once per device. */
+function normCode(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function hex(buf){var a=new Uint8Array(buf),s='';for(var i=0;i<a.length;i++)s+=(a[i]<16?'0':'')+a[i].toString(16);return s}
+function sha256js(str){/* fallback for webviews without crypto.subtle */var b=unescape(encodeURIComponent(str)),K=[],H=[],i,j,p=2;
+ function isP(n){for(var f=2;f*f<=n;f++)if(n%f===0)return false;return true}
+ for(i=0;i<64;p++)if(isP(p)){if(i<8)H[i]=(Math.pow(p,1/2)*4294967296)|0;K[i++]=(Math.pow(p,1/3)*4294967296)|0}
+ var w=[],l=b.length*8;b+='\x80';while(b.length%64-56)b+='\x00';for(i=0;i<b.length;i++){j=b.charCodeAt(i);w[i>>2]|=j<<((3-i)%4)*8}
+ w[w.length]=(l/4294967296)|0;w[w.length]=l;
+ for(j=0;j<w.length;){var W=w.slice(j,j+=16),o=H.slice(0);for(i=0;i<64;i++){var w15=W[i-15],w2=W[i-2],a=H[0],e=H[4];
+  var t1=H[7]+(((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)))+((e&H[5])^(~e&H[6]))+K[i]+(W[i]=i<16?W[i]:(W[i-16]+(((w15>>>7)|(w15<<25))^((w15>>>18)|(w15<<14))^(w15>>>3))+W[i-7]+(((w2>>>17)|(w2<<15))^((w2>>>19)|(w2<<13))^(w2>>>10)))|0);
+  var t2=(((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10)))+((a&H[1])^(a&H[2])^(H[1]&H[2]));H=[(t1+t2)|0].concat(H);H[4]=(H[4]+t1)|0;H.length=8}
+  for(i=0;i<8;i++)H[i]=(H[i]+o[i])|0}
+ var out='';for(i=0;i<8;i++)out+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);return out}
+function sha256(str){try{if(window.crypto&&crypto.subtle&&window.isSecureContext)return crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)).then(hex)}catch(e){}return Promise.resolve(sha256js(str))}
+Kit.sha256=sha256;
+var codesP=null;
+function loadCodes(){if(!codesP)codesP=fetch(root+(CFG.CODES_URL||'arcade/codes.json'),{cache:'no-store',credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return (j&&j.hashes)||[]}).catch(function(){codesP=null;return null});return codesP}
+Kit.redeem=function(code){var c=normCode(code);if(c.length<8)return Promise.resolve({ok:false,why:'That code looks too short. Check it and try again.'});
+ return Promise.all([sha256((CFG.CODE_SALT||'')+c),loadCodes()]).then(function(r){var h=r[0],list=r[1];
+  if(!list)return{ok:false,why:'Could not check codes right now. Try again in a minute.'};
+  if(list.indexOf(h)<0)return{ok:false,why:'That code is not on the list. Check each letter.'};
+  if(Kit.tokens.credited(h))return{ok:false,why:'This code was already used on this device.'};
+  Kit.tokens.add(CFG.TOKENS_PER_STACK,'code',h);return{ok:true,n:CFG.TOKENS_PER_STACK}})};
 Kit.dispenser=function(opt){opt=opt||{};var on=Kit.shopOn(),bal=Kit.tokens.get();
- var per=CFG.TOKENS_PER_STACK,dk=CFG.DKORN_PER_STACK;
+ var per=CFG.TOKENS_PER_STACK,handle=String(CFG.XMONEY_HANDLE||'').replace(/^@/,''),price=CFG.PRICE_USD||1;
  var sel=Kit.skin().key,ow=owned(),skinCost=(CFG.COST&&CFG.COST.SKIN)||15;
- var skins=Kit.SKINS.map(function(s){var have=s.free||ow.skins[s.key];return '<button type="button" class="tm-skin'+(s.key===sel?' on':'')+'" data-skin="'+s.key+'" '+(!on&&!have?'disabled':'')+'><span class="sw" style="--h:'+(s.hat==null?48:s.hat)+'"></span>'+esc(s.name)+(have?'':' · 🪙'+skinCost)+'</button>'}).join('');
+ var skins=Kit.SKINS.map(function(s){var have=s.free||ow.skins[s.key];return '<button type="button" class="tm-skin'+(s.key===sel?' on':'')+'" data-skin="'+s.key+'" '+(!on&&!have?'disabled':'')+'><img src="'+root+'arcade/dkorn-art/skins/dkorn_'+s.key+'.png" alt="" onerror="this.remove()">'+esc(s.name)+(have?'':' · 🪙'+skinCost)+'</button>'}).join('');
  overlay('<div class="kit-card tm"><div class="tm-top"><span class="tm-mq">EASY PAY. CLICK CLICK.</span><small>DKORN\'S TOKEN MACHINE</small></div>'+
-  '<div class="tm-face"><img class="tm-dk" src="'+root+'arcade/dkorn-art/'+'dkorn_machine.jpg" alt="Dkorn, the antlered ape-moose in his yellow hard hat, minding the machine" onerror="this.remove()">'+
+  '<div class="tm-face"><img class="tm-dk" src="'+root+'arcade/dkorn-art/dkorn_machine.jpg" alt="Dkorn, the antlered ape-moose in his yellow hard hat, minding the machine" onerror="this.remove()">'+
   '<div class="tm-count" aria-live="polite"><small>YOUR TOKENS</small><b id="tmBal">'+bal+'</b></div>'+
-  (on?'<p class="tm-rate">1 stack = '+esc(dk)+' DKORN → '+esc(per)+' tokens</p>':'<p class="tm-rate">COMING SOON</p>')+
+  (on?'<div class="tm-pay"><p class="tm-step"><b>1</b> Send $'+esc(price)+' with X Money to <b class="tm-h">@'+esc(handle)+'</b> for a token stack ('+esc(per)+' tokens).</p><p class="tm-how">Open X → Money → Send <button type="button" class="tm-copy" data-a="copy">Copy @'+esc(handle)+'</button></p>'+
+      '<p class="tm-step"><b>2</b> We send you back a token code. Type it here:</p><input class="tm-code" id="tmCode" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="XCMX-XXXX-XXXX" aria-label="Token code"><p class="tm-step"><b>3</b> Double-tap the button. Click click!</p></div>'
+     :'<p class="tm-rate">COMING SOON</p>')+
   '<button class="tm-go" data-a="get" '+(on?'':'disabled')+' data-focus>'+(on?'GET TOKENS':'COMING SOON')+'</button>'+
-  '<p class="tm-msg" id="tmMsg">'+(on?(opt.need?'You need '+opt.need+' tokens for that.':'Double-tap the big button: click click. Approve in your wallet, and the tokens drop.'):'The token machine is still being built. Saving and every game stay free.')+'</p>'+
+  '<p class="tm-msg" id="tmMsg">'+(on?(opt.need?'You need '+opt.need+' tokens for that.':'Double-tap the big button: click click.'):'The token machine is still being built. Saving and every game stay free.')+'</p>'+
   '<div class="tm-tray" id="tmTray" aria-hidden="true"></div></div>'+
-  '<details class="tm-extras"><summary>Spend tokens: Dkorn hat colors</summary><p class="kit-note">Only the hard hat, vest and cable change color. The antlers never come off.</p><div class="tm-skins">'+skins+'</div></details>'+
+  '<p class="tm-fine">Arcade tokens are for fun in the X-COMIX arcade only. No cash value.</p>'+
+  '<details class="tm-extras"><summary>Spend tokens: Dkorn hat, vest &amp; cable colors</summary><p class="kit-note">Only the hard hat, vest and cable change color. The antlers always stay.</p><div class="tm-skins">'+skins+'</div></details>'+
   '<button class="kit-go alt" data-a="close">'+(opt.after?'◀ Back to the game':'◀ Close')+'</button></div>','tm-ov');
+ var armedAt=0,busy=false;
  ov.onclick=function(e){var a=e.target.closest('[data-a]'),sk=e.target.closest('[data-skin]');
   if(sk){var k=sk.dataset.skin,o2=owned(),sd=null;Kit.SKINS.forEach(function(x){if(x.key===k)sd=x});if(!sd)return;
    if(!sd.free&&!o2.skins[k]){if(!on)return;if(!Kit.tokens.spend(skinCost,'skin '+k)){msg('You need '+skinCost+' tokens for that color.');return}o2.skins[k]=1}
    o2.skin=k;Kit.setOwned(o2);if(Kit.onSkin)try{Kit.onSkin(sd)}catch(_){}Kit.dispenser(opt);return}
   if(!a)return;a=a.dataset.a;
   if(a==='close'){closeOv();if(opt.after)opt.after();return}
-  if(a==='get'&&on){var bt=e.target.closest('button'),now=Date.now();click();burst(bt);
-   if(armedAt&&now-armedAt<1200){armedAt=0;bt.classList.remove('armed');buy(bt)}else{armedAt=now;bt.classList.add('armed');msg('Tap again to get tokens. Click click!');setTimeout(function(){if(armedAt===now){armedAt=0;bt.classList.remove('armed');msg('Double-tap the button: click click.')}},1200)}}};
- var armedAt=0;
+  if(a==='copy'){var t='@'+handle;try{navigator.clipboard.writeText(t).then(function(){msg('Copied '+t)},function(){msg('Send to '+t)})}catch(_){msg('Send to '+t)}return}
+  if(a==='get'&&on&&!busy){var bt=e.target.closest('button'),now=Date.now();click();burst(bt);
+   if(armedAt&&now-armedAt<1200){armedAt=0;bt.classList.remove('armed');fire(bt)}
+   else{armedAt=now;bt.classList.add('armed');msg('Tap again! Click click.');setTimeout(function(){if(armedAt===now){armedAt=0;bt.classList.remove('armed');msg('Double-tap the big button: click click.')}},1200)}}};
  function msg(t){var m=document.getElementById('tmMsg');if(m)m.textContent=t}
- function buy(btn){btn.disabled=true;msg('Opening your wallet…');
-  loadWallet().then(function(W){return W.buyStack(CFG,{status:msg})}).then(function(r){
-   if(Kit.tokens.add(CFG.TOKENS_PER_STACK,'stack',r.signature)){dropCoins(CFG.TOKENS_PER_STACK);msg('Got it! '+CFG.TOKENS_PER_STACK+' tokens dropped in the tray.')}else msg('That one was already counted.');
-   btn.disabled=false}).catch(function(err){btn.disabled=false;msg(err&&err.friendly||'Nothing was sent. Try again when you are ready.')})}
+ function fire(btn){var inp=document.getElementById('tmCode'),code=inp&&inp.value;if(!normCode(code)){msg('Type your token code first, then click click.');if(inp)inp.focus();return}
+  busy=true;msg('Checking your code…');Kit.redeem(code).then(function(r){busy=false;if(r.ok){if(inp)inp.value='';dropCoins(r.n);msg(r.n+' tokens dropped in the tray!')}else{msg(r.why);beep(140,.2,'sawtooth')}})}
 };
 Kit.dropCoins=dropCoins;
 /* "Easy Pay. Click click." Each tap on the big button pops a comic CLICK! burst and a crisp click. */

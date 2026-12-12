@@ -1,0 +1,4 @@
+{
+  "note": "SHA-256 of CODE_SALT + code. Made by tools/make_codes.py on the box. Plaintext codes never go in this repo.",
+  "hashes": []
+}

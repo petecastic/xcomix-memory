@@ -27,7 +27,7 @@
     $('#ms').textContent=st.misses+'/3';
   }
   function anchor(e){return e.type==='house'?e.x+e.w*0.72:e.x;}
-  function winHalf(){return Math.max(0.09,0.18-st.lit*0.004);}
+  function winHalf(){return Math.max(0.08,(0.24-L*0.012)-st.lit*0.003);}
 
   function pushPair(x){
     var n=st.litSeed++;
@@ -42,9 +42,12 @@
     return hx+k.w+150;
   }
 
+  var L=0,TARGET=4,MAXMISS=5;
+  /* Levels: light more houses each level; the van gets quicker and the green window narrower. Level 1 forgives 5 misses. */
+  function setLevel(i){L=i;TARGET=4+i*2;MAXMISS=i<3?5:i<6?4:3}
   function fresh(){
     st={
-      on:true,over:false,cam:0,speed:62,score:0,streak:0,misses:0,lit:0,
+      on:true,over:false,cam:0,speed:50+L*4,score:0,streak:0,misses:0,lit:0,
       events:[],nextX:300,litSeed:0,puck:0,puckDir:1,lastHot:null,can:null,zib:null,zibDone:false,
       fx:[],bear:0,quip:'Night route. Hook the house. Never the pole.'
     };
@@ -59,10 +62,11 @@
     if(!st.on)return;
     st.streak=0;
     st.misses++;
+    K.miss();
     say(msg);
     XC.sfx(150,.16,'sawtooth');
     hud();
-    if(st.misses>=3)endShift();
+    if(st.misses>=MAXMISS)endShift();
   }
 
   function hook(){
@@ -130,6 +134,7 @@
 
   function step(dt){
     if(!st.on)return;
+    if(st.lit>=TARGET){st.on=false;st.over=true;XC.best('droprun',st.score);K.win(st.misses===0?3:st.misses<=2?2:1,st.score);return;}
     st.bear+=dt;
     st.cam+=st.speed*dt;
     var rate=0.78+Math.min(0.7,st.lit*0.035);
@@ -348,14 +353,7 @@
     var rec=false,best=prev;
     if(st.score>0){var r=XC.best('droprun',st.score);rec=!!r.rec;best=r.best;}
     $('#hi').textContent=best==null?'—':best;
-    XC.over({
-      img:'../arcade/art/bear_face.jpg',
-      title:rec?'SHIFT RECORD!':'END OF SHIFT',
-      stats:'Score <b>'+st.score+'</b> · '+st.lit+' houses lit · Best '+(best==null?'—':best)+'<br>Bear gets the hoagie end bite.<br><small>The tech pretends that wasn\'t the plan.</small>',
-      text:'Drop Run: I lit '+st.lit+' houses on the night route and scored '+st.score+'. Ladders stayed on the houses. Bear got the end bite.',
-      path:'drop-run/',
-      again:function(){fresh();}
-    });
+    K.lose(st.score,st.lit+' of '+TARGET+' houses lit.');
   }
 
   function loop(t){
@@ -368,14 +366,13 @@
   }
 
   function begin(){
-    if(booted)return;
     booted=true;
     loop.lt=0;
     fresh();
   }
 
   addEventListener('keydown',function(e){
-    if(e.repeat)return;
+    if(e.repeat||Kit.overlayOpen())return;
     if(e.code==='Space'||e.code==='Enter'||e.code==='ArrowDown'){e.preventDefault();hook();}
     else if(e.code==='ArrowUp'||e.code==='KeyW'||e.code==='ShiftLeft'||e.code==='ShiftRight'){
       e.preventDefault();
@@ -397,16 +394,13 @@
     if(st&&st.zib)pokeZib();else grabCan();
   });
 
-  XC.muteBtn();
   var hi=XC.get('droprun');
   $('#hi').textContent=hi==null?'—':hi;
   fresh();st.on=false;draw();
   requestAnimationFrame(loop);
-  XC.title($('#stage'),{
-    name:'DROP RUN',
-    img:'../arcade/art/peter_face.jpg',
-    how:'Tap HOOK or press Space when the cyan mark sits in the green and a house is in the bay. If the bay says POLE, wait. Ladders go on the house, never the pole. GRAB CAN or press Up for Uncle Gene\'s good kind. Bear stays in the van.',
-    best:hi,
-    start:begin
-  });
+  var K=Kit.create({id:'droprun',name:'DROP RUN',img:'../arcade/art/bear_face.jpg',stripBefore:'.bhud',
+    how:['Tap HOOK (or Space) when the cyan mark is in the green and a house is in the bay.','If the bay says POLE, wait. Ladders go on houses, never the pole.','Light the target number of houses to clear the level.'],
+    levels:10,bonus:5,levelName:function(i){return (4+i*2)+' houses'},play:function(i){setLevel(i);begin()},getScore:function(){return st?st.score:0},
+    revive:function(){st.on=true;st.over=false;st.misses=0;hud();},
+    hint:'Wait for the house to sit in the bay, then tap when the cyan mark crosses the green.'});
 })();
