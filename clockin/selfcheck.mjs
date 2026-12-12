@@ -7,6 +7,10 @@ import {
   reconcile, seasonKey, skipDay, statusLine, storyOpenCount, withDays
 } from './rules.js';
 import { PASS_FILES, issue, toPassRecord } from './pass.js';
+import {
+  cameoForStreak, lineForDate, moodFromReading, normalizeManifest, readLines,
+  shareBlurb, syncCrew, xIntentUrl
+} from './v2.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 let failed = 0;
@@ -130,7 +134,8 @@ assert(phaseOf(future, today) === 'on', 'a future punch still counts as on');
 
 const pack = JSON.parse(fs.readFileSync(path.join(dir, 'panels.json'), 'utf8'));
 assert(pack.storyEvery === 7, 'story step');
-assert(pack.story.length === 4, 'drawn story panels');
+assert(pack.story.length === 8, 'drawn story panels');
+assert(pack.story.map(s => s.id).join() === 'story-07,story-14,story-21,story-28,story-35,story-42,story-49,story-56', 'story order');
 assert(pack.gags.map(g => g.id).join() === 'gag-tarp,gag-sign,gag-dash,gag-glove,gag-crooked', 'gag order');
 assert(pack.secrets.length === 4, 'four seasons');
 const ids = [...pack.story, ...pack.gags, ...pack.secrets].map(x => x.id);
@@ -159,7 +164,61 @@ assert(html.includes('data-nav="clockin"'), 'page nav link');
 const nav = fs.readFileSync(path.join(dir, '../arcade/site-nav.js'), 'utf8');
 assert(nav.includes("id:'clockin'") && nav.includes("root+'clockin/'") && nav.includes("clockin/"), 'shared nav link');
 
-const pageSrc = ['index.html', 'clockin.js', 'clockin.css', 'scene.js', 'rules.js', 'panels.json']
+const pool = readLines(JSON.parse(fs.readFileSync(path.join(dir, 'art/v2/lines.json'), 'utf8')));
+assert(pool.length >= 12, 'one-liner pool');
+assert(pool.every(line => !/kong|coin|price|token/i.test(line)), 'lines stay clean');
+const seen = new Set();
+let cursor = '2026-01-01';
+for (let i = 0; i < pool.length; i++) {
+  const line = lineForDate(cursor, pool);
+  assert(!seen.has(line), 'line repeats before the pool cycles');
+  seen.add(line);
+  cursor = addDays(cursor, 1);
+}
+assert(seen.size === pool.length, 'a full cycle uses every line');
+assert(lineForDate('2026-01-01', pool) === lineForDate(addDays('2026-01-01', pool.length), pool), 'the pool repeats after one cycle');
+assert(lineForDate('2026-12-12', pool) === lineForDate('2026-12-12', pool), 'a date keeps its line');
+
+assert(moodFromReading({ code: 0, tempF: 46, windMph: 5, precip: 0 }) === 'clear', 'clear mood');
+assert(moodFromReading({ code: 61, tempF: 50, windMph: 5, precip: 1 }) === 'rain', 'rain mood');
+assert(moodFromReading({ code: 73, tempF: 30, windMph: 5, precip: 1 }) === 'snow', 'snow code');
+assert(moodFromReading({ code: 0, tempF: 30, windMph: 4, precip: 0.2 }) === 'snow', 'cold precip is snow');
+assert(moodFromReading({ code: 0, tempF: 88, windMph: 30, precip: 0 }) === 'heat', 'heat beats wind');
+assert(moodFromReading({ code: 0, tempF: 70, windMph: 25, precip: 0 }) === 'wind', 'wind at 25');
+assert(moodFromReading({ code: 95, tempF: 90, windMph: 40, precip: 2 }) === 'rain', 'a storm stays rain');
+assert(moodFromReading(null) === '', 'no reading, no mood');
+
+const crew = [
+  { id: 'bear', streak: 3 }, { id: 'tony', streak: 10 },
+  { id: 'overnight', streak: 17 }, { id: 'raccoon', streak: 24 }
+];
+assert(cameoForStreak(2, crew) === null, 'no cameo before day 3');
+assert(cameoForStreak(3, crew).id === 'bear', 'day 3 is Bear');
+assert(cameoForStreak(10, crew).id === 'tony', 'day 10 is Tony');
+assert(cameoForStreak(17, crew).id === 'overnight', 'day 17 is the Overnight Guys');
+assert(cameoForStreak(24, crew).id === 'raccoon', 'day 24 is the raccoon');
+assert(cameoForStreak(31, crew).id === 'bear', 'the crew rotates');
+assert(cameoForStreak(4, crew) === null, 'day 4 is a regular shift');
+const met = syncCrew({ streak: 10, crew: [], secrets: [] }, crew);
+assert(met.crew.join() === 'bear,tony', 'a streak remembers who showed up');
+const kept = syncCrew({ streak: 1, crew: ['raccoon'], secrets: ['2026-Q4'] }, crew);
+assert(kept.crew.join() === 'raccoon' && kept.secrets[0] === '2026-Q4', 'a reset streak keeps old crew');
+
+const blurb = shareBlurb(12, true);
+assert(blurb === 'Clocked in with Dkorn. Day 12. Lights on. x-comix', 'share line');
+assert(shareBlurb(3, false).includes('Lights out.'), 'lights out share line');
+assert(!/coin|price|token|\$/i.test(blurb), 'share line has no value words');
+assert(xIntentUrl(12, true).includes(encodeURIComponent(blurb)), 'X intent is prefilled');
+const manifest = normalizeManifest(JSON.parse(fs.readFileSync(path.join(dir, 'art/v2/manifest.json'), 'utf8')));
+assert(manifest.weather.map(w => w.id).join() === 'rain,snow,heat,wind,clear', 'weather moods');
+assert(manifest.crew.map(c => c.id).join() === 'bear,tony,overnight,raccoon', 'crew order');
+assert(manifest.shareWide.endsWith('card_1200x675.png'), 'wide share template');
+assert(manifest.shareSquare.endsWith('card_1080x1080.png'), 'square share template');
+for (const item of [...manifest.weather, ...manifest.crew]) {
+  if (item.image) assert(fs.existsSync(path.join(dir, item.image)), 'v2 file ' + item.image);
+}
+
+const pageSrc = ['index.html', 'clockin.js', 'clockin.css', 'scene.js', 'rules.js', 'panels.json', 'v2.js', 'sharecard.js']
   .map(name => fs.readFileSync(path.join(dir, name), 'utf8')).join('\n');
 assert(!/kong/i.test(pageSrc), 'the name stays Dkorn');
 for (const word of ['phantom', 'solana', 'web3', 'sell button', '$dkorn']) {

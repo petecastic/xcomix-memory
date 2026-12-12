@@ -1,5 +1,6 @@
 // Dkorn Clock-In. One punch a day, saved on this phone.
-// pass.js holds the record a pass can mirror later. Nothing here dials out.
+// Weather reads Open-Meteo for Bensalem. Nothing else leaves the phone.
+// pass.js holds the record a pass can mirror later. It does not connect one.
 
 import {
   LINES, HOW_IT_WORKS, MARKS, chipText, emptyState, forceGag,
@@ -9,25 +10,66 @@ import {
 } from './rules.js';
 import { toPassRecord } from './pass.js';
 import { mountScene, skyName } from './scene.js';
+import {
+  applyStoryArt, cameoForStreak, lineForDate, moodFromReading, normalizeManifest,
+  readLines, shareBlurb, syncCrew, xIntentUrl
+} from './v2.js';
+import { canvasBlob, paintCard } from './sharecard.js';
 
 const KEY = 'xcomix.dkorn-clockin.v1';
 const SOUND_KEY = 'xcomix.dkorn-clockin.sound';
+const WEATHER_KEY = 'xcomix.dkorn-clockin.weather';
+const WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=40.10&longitude=-74.95&current=temperature_2m,precipitation,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FNew_York';
+const HOUR = 60 * 60 * 1000;
 
 const params = new URLSearchParams(location.search);
 const debugOn = params.get('debug') === '1';
 
 let pack = { storyEvery: 7, story: [], gags: [], secrets: [] };
+let manifest = normalizeManifest(null);
+let dayLines = [];
 let state = emptyState();
 let sessionNote = '';
 let saveError = '';
 let skyPick = '';
+let weather = null;
+let weatherPick = '';
 let soundOn = false;
+let shareNote = '';
+let shareSquare = '';
 let flipKeys = new Set();
 let stopScene = function () {};
 const clock = { today: localISO(new Date()) };
 
 function reducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function todayLine(today) {
+  return lineForDate(today, dayLines);
+}
+
+function spoken(today) {
+  const mode = phaseOf(state, today);
+  if (mode === 'on') {
+    const line = todayLine(today);
+    if (line) return line;
+  }
+  return statusLine(state, today);
+}
+
+function activeMood() {
+  if (weatherPick === 'off') return '';
+  if (weatherPick) return weatherPick;
+  return weather && weather.mood ? weather.mood : '';
+}
+
+function moodMeta(id) {
+  return manifest.weather.find(item => item.id === id) || null;
+}
+
+function keepCrew(next) {
+  return syncCrew(next, manifest.crew);
 }
 
 function sceneLine(mode) {
@@ -205,7 +247,8 @@ function debugHtml(today) {
   return '<section class="debug" id="debug">' +
     '<h2>Test controls</h2>' +
     '<p>Skip a day walks the shift and keeps your days. The other buttons replace the save on this phone.</p>' +
-    '<p class="debug-now">Phase: ' + esc(phaseOf(state, today)) + '. Season ' + esc(seasonKey(today) || '—') + '.</p>' +
+    '<p class="debug-now">Phase: ' + esc(phaseOf(state, today)) + '. Season ' + esc(seasonKey(today) || '—') +
+      '. Weather: ' + esc(activeMood() || 'normal') + '.</p>' +
     '<div class="rowbtns">' +
     '<button type="button" data-act="debug" data-debug="skip">Skip a day</button>' +
     '<button type="button" data-act="debug" data-debug="on">On shift</button>' +
@@ -224,6 +267,16 @@ function debugHtml(today) {
     '<button type="button" data-act="debug" data-debug="sky" data-sky="day">Day</button>' +
     '<button type="button" data-act="debug" data-debug="sky" data-sky="dusk">Dusk</button>' +
     '<button type="button" data-act="debug" data-debug="sky" data-sky="night">Night</button>' +
+    '<button type="button" data-act="debug" data-debug="weather" data-mood="rain">Rain</button>' +
+    '<button type="button" data-act="debug" data-debug="weather" data-mood="snow">Snow</button>' +
+    '<button type="button" data-act="debug" data-debug="weather" data-mood="heat">Heat</button>' +
+    '<button type="button" data-act="debug" data-debug="weather" data-mood="wind">Wind</button>' +
+    '<button type="button" data-act="debug" data-debug="weather" data-mood="clear">Clear</button>' +
+    '<button type="button" data-act="debug" data-debug="weather" data-mood="off">Weather off</button>' +
+    '<button type="button" data-act="debug" data-debug="days" data-days="3">Day 3 cameo</button>' +
+    '<button type="button" data-act="debug" data-debug="days" data-days="10">Day 10 cameo</button>' +
+    '<button type="button" data-act="debug" data-debug="days" data-days="17">Day 17 cameo</button>' +
+    '<button type="button" data-act="debug" data-debug="days" data-days="24">Day 24 cameo</button>' +
     '</div></section>';
 }
 
@@ -245,6 +298,70 @@ function heroFor(mode) {
   else if (mode === 'wawa') key = 'wawa';
   else if (state.justRehired || (mode === 'on' && (state.daysOnClock === 7 || state.daysOnClock === 30 || state.daysOnClock === 100))) key = 'cheer';
   return { src: files[key], alt: alts[key] };
+}
+
+function wordmarkHtml() {
+  const src = safeSrc(manifest.wordmark);
+  if (src) return '<h1 class="wordmark"><img src="' + esc(src) + '" alt="Clock in. Lights on."></h1>';
+  return '<h1 class="wordmark">Clock in. <span>Lights on.</span></h1>';
+}
+
+function weatherBlock(mode) {
+  if (mode !== 'on') return '';
+  const id = activeMood();
+  if (!id) return '';
+  const item = moodMeta(id);
+  if (!item) return '';
+  if (id === 'clear' && !weatherPick) {
+    return '<p class="wxchip" id="weather">' + esc(item.caption) + '</p>';
+  }
+  const label = id.charAt(0).toUpperCase() + id.slice(1);
+  const img = item.image
+    ? '<img class="weather-art" src="' + esc(item.image) + '" alt="' + esc(item.alt || item.caption) + '">'
+    : '';
+  let caption = item.caption;
+  if (!weatherPick && weather && Number.isFinite(weather.tempF)) {
+    caption = caption.replace(/\.$/, '') + '. ' + Math.round(weather.tempF) + '\u00b0F.';
+  }
+  return '<figure class="weather in" id="weather">' + img +
+    '<figcaption><b>' + esc(label) + '</b><p>' + esc(caption) + '</p></figcaption></figure>';
+}
+
+function cameoBlock(mode) {
+  if (mode !== 'on') return '';
+  const person = cameoForStreak(state.streak, manifest.crew);
+  if (!person) return '';
+  const img = person.image
+    ? '<img src="' + esc(person.image) + '" alt="' + esc(person.alt || person.name) + '">'
+    : '';
+  return '<figure class="cameo in" id="cameo">' + img +
+    '<figcaption><b>' + esc(person.name) + '</b>' +
+    (person.caption ? '<p>' + esc(person.caption) + '</p>' : '') +
+    '</figcaption></figure>';
+}
+
+function crewHtml() {
+  const met = manifest.crew.filter(person => state.crew.includes(person.id));
+  if (!met.length) {
+    return '<div class="row"><span class="k">Crew</span><span class="v">Nobody yet</span></div>';
+  }
+  return '<div class="row crewrow"><span class="k">Crew</span><ul class="crew">' + met.map(person => {
+    const img = person.image ? '<img src="' + esc(person.image) + '" alt="">' : '';
+    return '<li>' + img + '<b>' + esc(person.name) + '</b></li>';
+  }).join('') + '</ul></div>';
+}
+
+function shareHtml(today) {
+  const lightsOn = phaseOf(state, today) !== 'off';
+  const href = xIntentUrl(state.daysOnClock, lightsOn);
+  const preview = shareNote
+    ? '<div class="share-out" id="share-out"><img id="share-preview" alt="Your time card, ready to share" src="' + shareNote + '">' +
+      '<img id="share-preview-square" alt="Square time card" src="' + shareSquare + '"></div>'
+    : '';
+  return '<div class="sharebar">' +
+    '<button type="button" data-act="share">Share my time card</button>' +
+    '<a class="xpost" target="_blank" rel="noopener" href="' + esc(href) + '">Post on X</a>' +
+    '</div>' + preview;
 }
 
 function view(today, now) {
@@ -271,13 +388,19 @@ function view(today, now) {
   const sky = skyPick || skyName(now);
   const call = mode === 'off' ? ' call' : '';
   const hero = heroFor(mode);
-  return '<h1>Dkorn Clock-In</h1>' +
-    '<p class="deck">Route 13. One punch a day.</p>' +
-    '<article class="stage ' + mode + '" id="card" data-phase="' + mode + '" data-sky="' + esc(sky) + '" data-gag="' + esc(state.gagId || '') + '">' +
+  const wx = weatherBlock(mode);
+  const cameo = cameoBlock(mode);
+  const stageClass = 'stage ' + mode + (wx ? ' has-wx' : '') + (cameo ? ' has-cameo' : '');
+  const line = todayLine(today);
+  return wordmarkHtml() +
+    '<p class="deck">Dkorn Clock-In. Route 13. One punch a day.</p>' +
+    '<article class="' + stageClass + '" id="card" data-phase="' + mode + '" data-sky="' + esc(sky) + '" data-gag="' + esc(state.gagId || '') + '">' +
       '<svg class="street" id="street" role="img" aria-label="' + esc(sceneLine(mode)) + '"></svg>' +
       '<img class="hero" id="hero" src="' + esc(hero.src) + '" alt="' + esc(hero.alt) + '">' +
-      '<p class="bubble status">' + esc(statusLine(state, today)) + '</p>' +
+      '<p class="bubble status">' + esc(spoken(today)) + '</p>' +
       '<div class="punch" id="punch" aria-hidden="true"><div class="slot"><div class="timecard"><b>DKORN</b><span>RT 13</span><em class="stamp">IN</em></div></div></div>' +
+      wx +
+      cameo +
       gagBlock(mode) +
     '</article>' +
     '<section class="timecard-sheet" aria-label="Time card">' +
@@ -292,7 +415,10 @@ function view(today, now) {
       '</button>' +
       '<div class="row"><span class="k">Days on the Clock</span><span class="v" id="days">' + days + '</span></div>' +
       '<div class="row"><span class="k">Streak</span><span class="v" id="streak">' + state.streak + '</span></div>' +
+      '<div class="row today"><span class="k">Today</span><p>' + esc(line || 'The line is still on the truck.') + '</p></div>' +
+      crewHtml() +
       '<div class="row"><span class="k">Next Shift</span><span class="v" id="next">' + esc(nextShiftText(state, today, now)) + '</span></div>' +
+      shareHtml(today) +
       '<div class="row note"><span class="k">How It Works</span><p>' + esc(HOW_IT_WORKS) + '</p></div>' +
       '<a class="row link" href="../"><span class="k">Arcade</span><span class="v">Back to the arcade</span></a>' +
     '</section>' +
@@ -313,7 +439,8 @@ function kaChunk() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
   try {
-    const ac = kaChunk.ac || (kaChunk.ac = new AC());
+    const ac = audioContext();
+    if (!ac) return;
     const now = ac.currentTime;
     const osc = ac.createOscillator();
     const gain = ac.createGain();
@@ -349,7 +476,7 @@ function render(opts) {
   stopScene();
   root.innerHTML = view(today, now);
   const live = document.getElementById('live');
-  if (live) live.textContent = statusLine(state, today);
+  if (live) live.textContent = spoken(today);
   const slot = document.getElementById('shift-record');
   if (slot) {
     const open = storyOpenCount(state.daysOnClock, everyOf(), storyList().length);
@@ -374,8 +501,17 @@ function render(opts) {
   if (opts && opts.celebrate) {
     requestAnimationFrame(function () {
       const punchEl = document.getElementById('punch');
-      if (punchEl && !reducedMotion()) punchEl.classList.add('chunk');
+      const hero = document.getElementById('hero');
+      const stage = document.getElementById('card');
+      if (!reducedMotion()) {
+        if (punchEl) punchEl.classList.add('chunk');
+        if (hero) hero.classList.add('wiggle');
+        if (stage) stage.classList.add('sparked');
+        const cameo = document.getElementById('cameo');
+        if (cameo) cameo.classList.add('pop');
+      }
       kaChunk();
+      sparkZap();
     });
   }
   if (opts && opts.scrollUnlock) {
@@ -384,14 +520,106 @@ function render(opts) {
   }
 }
 
+function audioContext() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  try {
+    const ac = audioContext.ac || (audioContext.ac = new AC());
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  } catch (e) {
+    return null;
+  }
+}
+
+function sparkZap() {
+  if (!soundOn) return;
+  const ac = audioContext();
+  if (!ac) return;
+  try {
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(720, now);
+    osc.frequency.exponentialRampToValueAtTime(2400, now + 0.03);
+    osc.frequency.exponentialRampToValueAtTime(160, now + 0.12);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.045, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  } catch (e) { /* this browser stayed quiet */ }
+}
+
+function stickerSrcs(days) {
+  return MARKS.filter(mark => days >= mark.days).map(mark => STICKER_ART[mark.id][0]);
+}
+
+async function onShare() {
+  const today = localISO(new Date());
+  const lightsOn = phaseOf(state, today) !== 'off';
+  const blurb = shareBlurb(state.daysOnClock, lightsOn);
+  const wide = document.createElement('canvas');
+  wide.width = 1200;
+  wide.height = 675;
+  const square = document.createElement('canvas');
+  square.width = 1080;
+  square.height = 1080;
+  const opts = {
+    days: state.daysOnClock,
+    streak: state.streak,
+    line: todayLine(today) || spoken(today),
+    stickers: stickerSrcs(state.daysOnClock)
+  };
+  try {
+    await paintCard(wide, { ...opts, template: manifest.shareWide });
+    await paintCard(square, { ...opts, template: manifest.shareSquare });
+  } catch (e) {
+    return;
+  }
+  shareNote = wide.toDataURL('image/png');
+  shareSquare = square.toDataURL('image/png');
+  render();
+  const blob = await canvasBlob(wide);
+  if (!blob) return;
+  const file = new File([blob], 'dkorn-time-card.png', { type: 'image/png' });
+  const payload = { files: [file], text: blurb, title: 'Dkorn Clock-In' };
+  const canFile = navigator.canShare && navigator.canShare({ files: [file] });
+  try {
+    if (canFile) {
+      await navigator.share(payload);
+      return;
+    }
+    if (navigator.share) {
+      await navigator.share({ text: blurb, url: 'https://petecastic.github.io/xcomix-memory/clockin/' });
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'dkorn-time-card.png';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+}
+
 function onPunch() {
   const today = localISO(new Date());
   state = reconcile(state, today, gagList());
+  const beforeCrew = new Set(state.crew);
   const beforeSecrets = state.secrets.length;
   const result = punch(state, today, LINES.length, everyOf(), storyList().length);
   if (!result.ok) return;
-  state = result.state;
+  state = keepCrew(result.state);
   const bits = [];
+  const added = state.crew.filter(id => !beforeCrew.has(id));
+  if (added.length) {
+    const person = manifest.crew.find(item => item.id === added[added.length - 1]);
+    bits.push((person ? person.name : 'Someone') + ' showed up.');
+  }
   if (result.secret) {
     const meta = secretMeta(result.secret);
     bits.push('Secret panel unlocked. ' + (meta && meta.title ? meta.title : seasonLabel(result.secret)));
@@ -417,18 +645,22 @@ function onDebug(btn) {
   if (name === 'reset') {
     state = emptyState();
     skyPick = '';
+    weatherPick = '';
+    shareNote = '';
+    shareSquare = '';
   } else if (name === 'sky') skyPick = btn.dataset.sky || '';
-  else if (name === 'skip') state = reconcile(skipDay(state, today), today, gagList());
-  else if (name === 'on') state = reconcile(onShift(today), today, gagList());
-  else if (name === 'nap') state = reconcile(missedState(1, today), today, gagList());
-  else if (name === 'wawa') state = reconcile(missedState(2, today), today, gagList());
-  else if (name === 'off') state = reconcile(missedState(3, today), today, gagList());
-  else if (name === 'gag') state = reconcile(forceGag(today, Number(btn.dataset.i), gagList()), today, gagList());
-  else if (name === 'days') state = reconcile(withDays(Number(btn.dataset.days), today), today, gagList());
-  else if (name === 'rehire') state = reconcile(rehiredState(today), today, gagList());
+  else if (name === 'weather') weatherPick = btn.dataset.mood || '';
+  else if (name === 'skip') state = keepCrew(reconcile(skipDay(state, today), today, gagList()));
+  else if (name === 'on') state = keepCrew(reconcile(onShift(today), today, gagList()));
+  else if (name === 'nap') state = keepCrew(reconcile(missedState(1, today), today, gagList()));
+  else if (name === 'wawa') state = keepCrew(reconcile(missedState(2, today), today, gagList()));
+  else if (name === 'off') state = keepCrew(reconcile(missedState(3, today), today, gagList()));
+  else if (name === 'gag') state = keepCrew(reconcile(forceGag(today, Number(btn.dataset.i), gagList()), today, gagList()));
+  else if (name === 'days') state = keepCrew(reconcile(withDays(Number(btn.dataset.days), today), today, gagList()));
+  else if (name === 'rehire') state = keepCrew(reconcile(rehiredState(today), today, gagList()));
   else if (name === 'clear-secret') {
     const key = seasonKey(today);
-    state = reconcile({ ...state, secrets: state.secrets.filter(s => s !== key) }, today, gagList());
+    state = keepCrew(reconcile({ ...state, secrets: state.secrets.filter(s => s !== key) }, today, gagList()));
   }
   save(state);
   render();
@@ -445,19 +677,74 @@ function onClick(e) {
     return;
   }
   if (btn.dataset.act === 'punch') onPunch();
+  else if (btn.dataset.act === 'share') onShare();
   else if (btn.dataset.act === 'debug') onDebug(btn);
+}
+
+function readWeatherCache() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(WEATHER_KEY) || 'null');
+    if (!saved || typeof saved.at !== 'number') return null;
+    if (Date.now() - saved.at > HOUR) return null;
+    if (!saved.mood) return null;
+    return saved;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function loadWeather() {
+  const cached = readWeatherCache();
+  if (cached) {
+    weather = cached;
+    return;
+  }
+  try {
+    const res = await fetch(WEATHER_URL);
+    if (!res.ok) return;
+    const data = await res.json();
+    const current = data && data.current ? data.current : null;
+    if (!current) return;
+    const mood = moodFromReading({
+      code: current.weather_code,
+      tempF: current.temperature_2m,
+      windMph: current.wind_speed_10m,
+      precip: current.precipitation
+    });
+    if (!mood) return;
+    weather = {
+      at: Date.now(),
+      mood,
+      tempF: Number(current.temperature_2m),
+      windMph: Number(current.wind_speed_10m)
+    };
+    try { localStorage.setItem(WEATHER_KEY, JSON.stringify(weather)); } catch (e) { /* the mood can stay for this view */ }
+  } catch (e) { /* normal art, no banner */ }
 }
 
 async function boot() {
   const res = await fetch(new URL('./panels.json', import.meta.url));
   if (!res.ok) throw new Error('panels');
   pack = await res.json();
+  try {
+    const manifestUrl = new URL('./art/v2/manifest.json', import.meta.url);
+    const manifestRes = await fetch(manifestUrl);
+    if (manifestRes.ok) {
+      manifest = normalizeManifest(await manifestRes.json());
+      applyStoryArt(pack, manifest);
+      const lineRes = await fetch(new URL(manifest.linesFile || 'lines.json', manifestUrl));
+      if (lineRes.ok) dayLines = readLines(await lineRes.json());
+    }
+  } catch (e) { /* the shift still runs without the extra art */ }
   try { soundOn = localStorage.getItem(SOUND_KEY) === '1'; } catch (e) { soundOn = false; }
-  state = reconcile(sanitize(loadRaw(), LINES.length), clock.today, gagList());
+  state = keepCrew(reconcile(sanitize(loadRaw(), LINES.length), clock.today, gagList()));
   save(state);
   const app = document.getElementById('app');
   if (app) app.addEventListener('click', onClick);
   render();
+  loadWeather().then(() => {
+    if (!weatherPick) render();
+  });
   const link = document.querySelector('a[data-nav="clockin"]');
   const nav = link && link.parentElement;
   if (link && nav) {

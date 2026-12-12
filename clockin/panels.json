@@ -33,6 +33,38 @@
       "caption": "The whole block goes quiet. Up the pole he goes. 'Back in five,' he says.",
       "image": "art/story/story_28.png",
       "alt": "At dusk Dkorn climbs a wooden utility pole with a five-finger wave toward us, above a quiet street of brick rowhouses."
+    },
+    {
+      "id": "story-35",
+      "title": "The gull's clipboard",
+      "scene": "A gull lands on the bucket with a clipboard. Dkorn signs. The gull does not.",
+      "caption": "A gull landed on the bucket with a clipboard. Dkorn signed it. The gull did not.",
+      "image": "art/v2/story/story_35.png",
+      "alt": "Dkorn in the bucket of a bucket truck signs a clipboard held by a gull perched on the rail, pretzel in his other hand, brick rowhouses behind him."
+    },
+    {
+      "id": "story-42",
+      "title": "Salt on the pretzel",
+      "scene": "River air salts the pretzel. He calls it seasoning.",
+      "caption": "The air off the river put salt on the pretzel. He called that seasoning and clocked in.",
+      "image": "art/v2/story/story_42.png",
+      "alt": "Dkorn stands in the bucket beside the river, holding up a salted pretzel, hard hat on, antlers through the slots, utility wires behind him."
+    },
+    {
+      "id": "story-49",
+      "title": "Bear on the tailgate",
+      "scene": "Bear brings two coffees and drinks both. He stays anyway.",
+      "caption": "Bear sat on the tailgate with two coffees. One was for Dkorn. Bear drank both and stayed anyway.",
+      "image": "art/v2/story/story_49.png",
+      "alt": "A bear in a hi-vis vest sits on the tailgate of an orange bucket truck with two coffee cups while Dkorn stands beside him holding a pretzel."
+    },
+    {
+      "id": "story-56",
+      "title": "The last pole",
+      "scene": "The last pole on the block is lit. He says that is the job.",
+      "caption": "Fifty-six days. The last pole on the block is lit. He says that's the whole job.",
+      "image": "art/v2/story/story_56.png",
+      "alt": "At dusk Dkorn stands in the bucket beside the last lit utility pole on a block of brick rowhouses, pretzel raised, lights on in the windows."
     }
   ],
   "gags": [

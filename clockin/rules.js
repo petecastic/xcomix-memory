@@ -43,12 +43,17 @@ export function emptyState() {
     gagId: null,
     blackoutMarked: false,
     secrets: [],
+    crew: [],
     justRehired: false
   };
 }
 
 function clone(state) {
-  return { ...state, secrets: state.secrets.slice() };
+  return {
+    ...state,
+    secrets: state.secrets.slice(),
+    crew: Array.isArray(state.crew) ? state.crew.slice() : []
+  };
 }
 
 function clampInt(n, min, max) {
@@ -109,6 +114,9 @@ export function sanitize(raw, lineCount) {
   if (typeof raw.gagId === 'string' && raw.gagId.length > 0 && raw.gagId.length < 40) s.gagId = raw.gagId;
   if (Array.isArray(raw.secrets)) {
     s.secrets = [...new Set(raw.secrets.filter(x => typeof x === 'string' && SEASON.test(x)))];
+  }
+  if (Array.isArray(raw.crew)) {
+    s.crew = [...new Set(raw.crew.filter(x => typeof x === 'string' && /^[a-z0-9-]{1,32}$/.test(x)))];
   }
   return s;
 }

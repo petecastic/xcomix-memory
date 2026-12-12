@@ -1,0 +1,112 @@
+{
+  "lines": "lines.json",
+  "wordmark": "",
+  "share": {
+    "wide": "share/card_1200x675.png",
+    "square": "share/card_1080x1080.png"
+  },
+  "weather": [
+    {
+      "id": "rain",
+      "image": "weather/rain.png",
+      "caption": "Rain on the wires. The pretzel stays in the vest.",
+      "alt": "Rain over a Route 13 block. Dkorn's bucket truck sits under a dark sky, drops on the wires, the Wawa sign still glowing."
+    },
+    {
+      "id": "snow",
+      "image": "weather/snow.png",
+      "caption": "Snow on the antlers. He clocks in anyway.",
+      "alt": "Snow falling on brick rowhouses and a bucket truck. Dkorn's antlers catch the flakes."
+    },
+    {
+      "id": "heat",
+      "image": "weather/heat.png",
+      "caption": "Hot enough to soften the mustard. The bucket still goes up.",
+      "alt": "A blazing sun over Route 13. The bucket truck's boom is up and the street shimmers."
+    },
+    {
+      "id": "wind",
+      "image": "weather/wind.png",
+      "caption": "The wind wants the hard hat. The antlers say no.",
+      "alt": "A hard wind on Route 13. The wires bow and the bucket truck holds its ground."
+    },
+    {
+      "id": "clear",
+      "image": "weather/clear.png",
+      "caption": "Clear over Bensalem. The block can see him coming.",
+      "alt": "A clear blue sky over brick rowhouses, a utility pole, and an orange bucket truck."
+    }
+  ],
+  "crew": [
+    {
+      "id": "bear",
+      "name": "Bear",
+      "streak": 3,
+      "image": "crew/bear.png",
+      "caption": "Bear brought coffee. He drank it on the way.",
+      "alt": "Bear, a brown bear in a hi-vis vest, holding an empty coffee cup."
+    },
+    {
+      "id": "tony",
+      "name": "Tony Two Trucks",
+      "streak": 10,
+      "image": "crew/tony.png",
+      "caption": "Tony Two Trucks left the keys. He kept the other truck.",
+      "alt": "Tony Two Trucks, a grinning driver in a cap, with two orange trucks behind him."
+    },
+    {
+      "id": "overnight",
+      "name": "Overnight Guys",
+      "streak": 17,
+      "image": "crew/overnight.png",
+      "caption": "The Overnight Guys found the vest glowing and stayed for the story.",
+      "alt": "Four Overnight Guys in red caps with flashlights and coffee mugs."
+    },
+    {
+      "id": "raccoon",
+      "name": "Raccoon",
+      "streak": 24,
+      "image": "crew/raccoon.png",
+      "caption": "The raccoon clocked in wearing a tiny hard hat. Dkorn allowed it.",
+      "alt": "A raccoon in a tiny yellow hard hat and a hi-vis vest."
+    }
+  ],
+  "story": [
+    {
+      "day": 35,
+      "id": "story-35",
+      "title": "The gull's clipboard",
+      "scene": "A gull lands on the bucket with a clipboard. Dkorn signs. The gull does not.",
+      "caption": "A gull landed on the bucket with a clipboard. Dkorn signed it. The gull did not.",
+      "image": "story/story_35.png",
+      "alt": "Dkorn in the bucket of a bucket truck signs a clipboard held by a gull perched on the rail, pretzel in his other hand, brick rowhouses behind him."
+    },
+    {
+      "day": 42,
+      "id": "story-42",
+      "title": "Salt on the pretzel",
+      "scene": "River air salts the pretzel. He calls it seasoning.",
+      "caption": "The air off the river put salt on the pretzel. He called that seasoning and clocked in.",
+      "image": "story/story_42.png",
+      "alt": "Dkorn stands in the bucket beside the river, holding up a salted pretzel, hard hat on, antlers through the slots, utility wires behind him."
+    },
+    {
+      "day": 49,
+      "id": "story-49",
+      "title": "Bear on the tailgate",
+      "scene": "Bear brings two coffees and drinks both. He stays anyway.",
+      "caption": "Bear sat on the tailgate with two coffees. One was for Dkorn. Bear drank both and stayed anyway.",
+      "image": "story/story_49.png",
+      "alt": "A bear in a hi-vis vest sits on the tailgate of an orange bucket truck with two coffee cups while Dkorn stands beside him holding a pretzel."
+    },
+    {
+      "day": 56,
+      "id": "story-56",
+      "title": "The last pole",
+      "scene": "The last pole on the block is lit. He says that is the job.",
+      "caption": "Fifty-six days. The last pole on the block is lit. He says that's the whole job.",
+      "image": "story/story_56.png",
+      "alt": "At dusk Dkorn stands in the bucket beside the last lit utility pole on a block of brick rowhouses, pretzel raised, lights on in the windows."
+    }
+  ]
+}

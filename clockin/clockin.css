@@ -63,11 +63,13 @@ button, input { font: inherit; color: inherit; }
   max-width: 440px; margin: 0 auto;
   padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
 }
-h1 {
+h1, .wordmark {
   margin: 2px 0 0; font-family: Bangers, Impact, "Arial Black", sans-serif;
-  font-size: 40px; font-weight: 400; letter-spacing: 1px; line-height: .95;
-  text-shadow: 3px 3px 0 #fff, -1px 0 0 #14110e;
+  font-size: 42px; font-weight: 400; letter-spacing: .5px; line-height: .9;
+  text-shadow: 3px 3px 0 #fff;
 }
+.wordmark span { color: #ff2e63; text-shadow: 3px 3px 0 #14110e; }
+.wordmark img { width: min(100%, 420px); height: auto; display: block; }
 .deck { margin: 2px 0 10px; font-weight: 750; }
 
 .stage {
@@ -80,7 +82,14 @@ h1 {
 .hero {
   position: absolute; z-index: 2; left: 0; right: 0; top: 0; bottom: 0;
   width: 100%; height: 100%; object-fit: contain; object-position: center bottom;
-  pointer-events: none;
+  pointer-events: none; transform-origin: 50% 18%;
+}
+.hero.wiggle { animation: antlerwiggle .7s ease; }
+.stage.sparked::after {
+  content: ""; position: absolute; z-index: 7; left: 22%; top: 18%;
+  width: 36px; height: 36px; pointer-events: none;
+  background: radial-gradient(circle, #fff 0 18%, #7ecbff 42%, transparent 70%);
+  animation: sparkpop .45s ease forwards;
 }
 .stage.off .hero { opacity: .22; }
 .spark { animation: spark 0.4s steps(2) infinite; }
@@ -182,6 +191,55 @@ h1 {
   font-family: Bangers, Impact, sans-serif; font-size: 18px; font-weight: 400; letter-spacing: .4px;
 }
 .gag figcaption p { margin: 2px 0 0; font-size: 13px; }
+.weather, .cameo {
+  position: absolute; z-index: 5; margin: 0; background: #fff; color: #14110e;
+  border: 3px solid #14110e; box-shadow: 4px 4px 0 #14110e;
+}
+.weather { left: 8px; right: 8px; top: 8px; }
+.weather-art { width: 100%; height: 132px; object-fit: cover; object-position: center; display: block; background: #101018; }
+.weather figcaption, .cameo figcaption { padding: 4px 6px 6px; background: #fff; }
+.weather figcaption b, .cameo figcaption b {
+  display: block; font-family: Bangers, Impact, sans-serif; font-size: 16px;
+  font-weight: 400; letter-spacing: .4px;
+}
+.weather figcaption p, .cameo figcaption p { margin: 0; font-size: 12px; font-weight: 750; }
+.cameo { z-index: 6; right: 8px; top: 8px; width: 42%; }
+.cameo img { width: 100%; height: 78px; object-fit: cover; object-position: center; display: block; background: #ffd84a; }
+.stage.has-wx .bubble { display: none; }
+.stage.has-cameo .bubble { max-width: 54%; z-index: 7; }
+.stage.has-wx .cameo { top: auto; bottom: 8px; }
+.cameo.pop { animation: cameopop .45s ease; }
+.wxchip {
+  position: absolute; z-index: 5; left: 8px; top: 8px; max-width: 78%;
+  margin: 0; padding: 4px 8px; background: #fff; color: #14110e;
+  border: 3px solid #14110e; box-shadow: 3px 3px 0 #14110e;
+  font-size: 13px; font-weight: 800;
+}
+.row.today { display: block; padding-bottom: 6px; }
+.row.today p {
+  margin: 2px 0 0; font-family: Bangers, Impact, sans-serif;
+  font-size: 20px; letter-spacing: .3px; line-height: 1.05;
+}
+.row.crewrow { align-items: flex-start; }
+.crew {
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end;
+  margin: 0; padding: 0; list-style: none;
+}
+.crew li { width: 58px; text-align: center; }
+.crew img {
+  width: 48px; height: 48px; object-fit: cover; display: block; margin: 0 auto;
+  border: 2px solid #14110e; background: #ffd84a;
+}
+.crew b { display: block; font-size: 10px; line-height: 1.1; }
+.sharebar { display: flex; gap: 8px; align-items: center; padding: 8px 10px; }
+.sharebar button, .sharebar a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 6px 10px;
+  background: #14110e; color: #fff; border: 3px solid #14110e; text-decoration: none;
+  font-family: Bangers, Impact, sans-serif; font-size: 18px; letter-spacing: .4px; cursor: pointer;
+}
+.sharebar a { background: #fff; color: #14110e; }
+.share-out { padding: 0 10px 10px; }
+.share-out img { display: block; width: 100%; margin-top: 8px; border: 3px solid #14110e; }
 .tag {
   display: inline-block; margin: 0 4px 4px 0; padding: 1px 5px;
   border: 2px solid #14110e; background: #fff; color: #14110e;
@@ -319,8 +377,26 @@ a.row .v { text-decoration: underline; text-underline-offset: 2px; }
   0% { transform: rotateY(-78deg) scale(.96); opacity: .15; }
   100% { transform: none; opacity: 1; }
 }
+@keyframes antlerwiggle {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-3.5deg); }
+  40% { transform: rotate(3deg); }
+  60% { transform: rotate(-2deg); }
+  80% { transform: rotate(1.6deg); }
+}
+@keyframes sparkpop {
+  0% { opacity: 0; transform: scale(.4); }
+  30% { opacity: 1; transform: scale(1.3); }
+  100% { opacity: 0; transform: scale(1.8); }
+}
+@keyframes cameopop {
+  0% { transform: translateY(12px) scale(.9); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .zzz, .frame.flip, .punch.chunk, .punch.chunk .timecard, .punch.chunk .stamp, .spark, .star { animation: none; }
+  .zzz, .frame.flip, .punch.chunk, .punch.chunk .timecard, .punch.chunk .stamp, .spark, .star,
+  .hero.wiggle, .stage.sparked::after, .cameo.pop { animation: none; }
+  .stage.sparked::after { display: none; }
   .gag.in { transition: none; }
   .punch.chunk { opacity: 0; }
 }
