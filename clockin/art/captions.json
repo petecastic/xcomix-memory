@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "note": "Art for Dkorn Clock-In. 'file' paths are relative to /workspace/petecastic/clockin_assets/. In panels.json set image to art/<file> after copying the folders to clockin/art/. Captions are NOT baked into story panels or the clean gag PNGs; render them from 'caption'. gag_XX_captioned.png has the caption baked in as an alternate.",
+  "states": [
+    {
+      "state": "on",
+      "phase": "on / open (on the clock)",
+      "file": "dkorn/dkorn_on_shift.png",
+      "alt": "Dkorn working in a bucket truck bucket beside a utility pole."
+    },
+    {
+      "state": "nap",
+      "phase": "nap (missed 1 day)",
+      "file": "dkorn/dkorn_napping.png",
+      "alt": "Dkorn asleep in the bucket of a bucket truck, Zzz."
+    },
+    {
+      "state": "wawa",
+      "phase": "wawa (missed 2 days)",
+      "file": "dkorn/dkorn_gone_to_wawa.png",
+      "caption": "GONE TO WAWA (sign text baked into art)",
+      "alt": "Dkorn strolling away with a coffee cup past a cardboard sign that says Gone to Wawa."
+    },
+    {
+      "state": "cheer",
+      "phase": "call-back (after a blackout, or milestone cheer)",
+      "file": "dkorn/dkorn_callback_cheer.png",
+      "alt": "Dkorn cheering with both arms up, holding the sparking cable and a pretzel, confetti around him."
+    }
+  ],
+  "gags": [
+    {
+      "id": "gag-tarp",
+      "slot": 1,
+      "file": "gags/gag_01_tarp.png",
+      "title": "Under the tarp",
+      "scene": "Dkorn sleeps under a tarp on the spool. Only the antlers poke out.",
+      "alt": "A dark utility yard at night. Dkorn, an antlered ape-moose in a yellow hard hat and hi-vis vest, sleeps under a green tarp on a cable spool with both big antlers sticking out and a pretzel on his chest.",
+      "image": "art/gags/gag_01_tarp.png",
+      "imageCaptioned": "art/gags/gag_01_tarp_captioned.png",
+      "caption": "Lights out. Antlers out. Shh."
+    },
+    {
+      "id": "gag-sign",
+      "slot": 2,
+      "file": "gags/gag_02_wawa.png",
+      "title": "Gone to Wawa",
+      "scene": "The block is dark. One Wawa sign still glows. A cardboard sign hangs on the truck door.",
+      "alt": "A blacked-out street at night. Only the Wawa sign glows. An orange bucket truck has a cardboard sign on its door that reads Gone to Wawa.",
+      "image": "art/gags/gag_02_wawa.png",
+      "imageCaptioned": "art/gags/gag_02_wawa_captioned.png",
+      "caption": "Whole block's dark. Wawa's still open."
+    },
+    {
+      "id": "gag-dash",
+      "slot": 3,
+      "file": "gags/gag_03_vest.png",
+      "title": "Found by the vest",
+      "scene": "Four Overnight Guys with flashlights find Dkorn because his vest glows.",
+      "alt": "Four elderly men in red caps with coffee mugs and flashlights stand around Dkorn in a dark street. His hi-vis vest glows like a lantern.",
+      "image": "art/gags/gag_03_vest.png",
+      "imageCaptioned": "art/gags/gag_03_vest_captioned.png",
+      "caption": "The Overnight Guys found him by the vest."
+    },
+    {
+      "id": "gag-glove",
+      "slot": 4,
+      "file": "gags/gag_04_raccoon.png",
+      "title": "The raccoon fixed it",
+      "scene": "A raccoon in a tiny hard hat plugs the cable into a toaster. Dkorn watches.",
+      "alt": "A raccoon in a tiny hard hat and vest plugs a big cable into a toaster next to a junction box with an empty socket while Dkorn watches with a patient sigh.",
+      "image": "art/gags/gag_04_raccoon.png",
+      "imageCaptioned": "art/gags/gag_04_raccoon_captioned.png",
+      "caption": "The raccoon fixed it. It's plugged into a toaster."
+    },
+    {
+      "id": "gag-crooked",
+      "slot": 5,
+      "file": "gags/gag_05_crooked.png",
+      "title": "Parked crooked",
+      "scene": "The bucket truck sits crooked on the curb. Dkorn naps up in the bucket.",
+      "alt": "An orange and white bucket truck parked crooked with a wheel up on the curb under a night sky. Dkorn sleeps in the raised bucket, antlers sticking up, a clipboard note on the windshield.",
+      "image": "art/gags/gag_05_crooked.png",
+      "imageCaptioned": "art/gags/gag_05_crooked_captioned.png",
+      "caption": "Parked crooked. Back when the lights are."
+    }
+  ],
+  "story": [
+    {
+      "id": "story-07",
+      "day": 7,
+      "file": "story/story_07.png",
+      "title": "The hat goes on",
+      "scene": "Antlers find the slots in the yellow hard hat. He calls that a day.",
+      "alt": "Dkorn in the depot locker room admires himself in the mirror, big antlers pushed up through the slots of his yellow hard hat, a pretzel in his hand.",
+      "image": "art/story/story_07.png",
+      "caption": "Seven days in, the antlers finally find the slots. The hat fits. Barely. He's calling it a win."
+    },
+    {
+      "id": "story-14",
+      "day": 14,
+      "file": "story/story_14.png",
+      "title": "Pretzel in the pocket",
+      "scene": "Mustard on the work order. The splice waits a minute.",
+      "alt": "Dkorn sits on the tailgate of a bucket truck holding a clipboard with a mustard smear and a pretzel while a utility pole splice waits behind him.",
+      "image": "art/story/story_14.png",
+      "caption": "Mustard on the work order again. The splice can wait a minute. The pretzel can't."
+    },
+    {
+      "id": "story-21",
+      "day": 21,
+      "file": "story/story_21.png",
+      "title": "Keys on the spool",
+      "scene": "Tony Two Trucks left them. Dkorn takes the truck.",
+      "alt": "At sunset in the utility yard, Dkorn drives off in a truck with his antlers poking up through the roof while Tony Two Trucks laughs beside his other truck. Keys sit on a cable spool.",
+      "image": "art/story/story_21.png",
+      "caption": "Tony Two Trucks left his keys on the spool. Dkorn took a truck. Tony has another one."
+    },
+    {
+      "id": "story-28",
+      "day": 28,
+      "file": "story/story_28.png",
+      "title": "Up the pole",
+      "scene": "The Valley goes quiet. He says he will be back in five.",
+      "alt": "At dusk Dkorn climbs a wooden utility pole with a five-finger wave toward us, above a quiet street of brick rowhouses.",
+      "image": "art/story/story_28.png",
+      "caption": "The whole block goes quiet. Up the pole he goes. 'Back in five,' he says."
+    }
+  ],
+  "secrets": [
+    {
+      "id": "secret-q4",
+      "quarter": 4,
+      "file": "story/story_secret_q4.png",
+      "title": "The heater clicks",
+      "scene": "Early dark. The truck heater clicks. He is back on the clock.",
+      "alt": "A snowy early evening. Dkorn sits on the step of a bucket truck with a steaming coffee and a pretzel, rowhouses strung with Christmas lights behind him.",
+      "image": "art/story/story_secret_q4.png",
+      "caption": "Early dark. The truck heater clicks. He's back on the clock."
+    }
+  ],
+  "pass": [
+    {
+      "file": "pass/apple/strip-on-shift.png",
+      "size": "375x144",
+      "variant": "on-shift",
+      "textBaked": "none"
+    },
+    {
+      "file": "pass/apple/strip-on-shift@2x.png",
+      "size": "750x288",
+      "variant": "on-shift",
+      "textBaked": "none"
+    },
+    {
+      "file": "pass/apple/strip-on-shift@3x.png",
+      "size": "1125x432",
+      "variant": "on-shift",
+      "textBaked": "none"
+    },
+    {
+      "file": "pass/apple/strip-lights-out.png",
+      "size": "375x144",
+      "variant": "lights-out",
+      "textBaked": "none"
+    },
+    {
+      "file": "pass/apple/strip-lights-out@2x.png",
+      "size": "750x288",
+      "variant": "lights-out",
+      "textBaked": "none"
+    },
+    {
+      "file": "pass/apple/strip-lights-out@3x.png",
+      "size": "1125x432",
+      "variant": "lights-out",
+      "textBaked": "none"
+    },
+    {
+      "file": "pass/apple/icon.png",
+      "size": "29x29",
+      "variant": "static",
+      "textBaked": "none"
+    },
+    {
+      "file": "pass/apple/icon@2x.png",
+      "size": "58x58",
+      "variant": "static",
+      "textBaked": "none"
+    },
+    {
+      "file": "pass/apple/icon@3x.png",
+      "size": "87x87",
+      "variant": "static",
+      "textBaked": "none"
+    },
+    {
+      "file": "pass/apple/logo.png",
+      "size": "160x50",
+      "variant": "static",
+      "textBaked": "DKORN CLOCK-IN (wordmark)"
+    },
+    {
+      "file": "pass/apple/logo@2x.png",
+      "size": "320x100",
+      "variant": "static",
+      "textBaked": "DKORN CLOCK-IN (wordmark)"
+    },
+    {
+      "file": "pass/apple/logo@3x.png",
+      "size": "480x150",
+      "variant": "static",
+      "textBaked": "DKORN CLOCK-IN (wordmark)"
+    },
+    {
+      "file": "pass/google/hero-on-shift.png",
+      "size": "1032x336",
+      "variant": "on-shift",
+      "textBaked": "none"
+    },
+    {
+      "file": "pass/google/hero-lights-out.png",
+      "size": "1032x336",
+      "variant": "lights-out",
+      "textBaked": "none"
+    },
+    {
+      "file": "pass/google/wordmark-480x150.png",
+      "size": "480x150",
+      "variant": "static",
+      "textBaked": "DKORN CLOCK-IN (wordmark)"
+    },
+    {
+      "file": "pass/google/logo-circle-660.png",
+      "size": "660x660",
+      "variant": "static",
+      "textBaked": "DKORN CLOCK-IN (wordmark)"
+    },
+    {
+      "file": "pass/google/logo-square-660.png",
+      "size": "660x660",
+      "variant": "static",
+      "textBaked": "DKORN CLOCK-IN (wordmark)"
+    }
+  ]
+}
