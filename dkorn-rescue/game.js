@@ -33,9 +33,12 @@ function hudPlayers(){
   });
 }
 
+let L=0,DMG=1.4,HP=5;
+/* Levels: the Phantom Outage gets tougher each level; early levels give 5 hearts and extra-strong hits. */
+function setLevel(i){L=i;DMG=i<3?1.5-i*.1:Math.max(.6,1.1-(i-3)*.08);HP=i<3?5:i<6?4:3}
 function reset(){
   st={
-    on:true,phase:1,player:1,hp:3,t:0,
+    on:true,phase:1,player:1,hp:HP,t:0,
     // phase 1 climb
     y:H-50,vy:0,climb:0,bridges:[],gaps:[0.35,0.55,0.75],bridged:{},arcs:[],
     // phase 2 prisms
@@ -151,7 +154,7 @@ function stepP3(dt){
   if(st.player===3)st.bucket=Math.min(1,st.bucket+dt*.15);
   else st.bucket=Math.min(1,st.bucket+dt*.05);
   // boss weak when steamed
-  if(st.steam>0)st.boss=Math.max(0,st.boss-12*dt);
+  if(st.steam>0)st.boss=Math.max(0,st.boss-12*dt*DMG);
   // ambient
   if(Math.random()<dt*.4){/* spark */}
   if(st.boss<=0){
@@ -176,7 +179,7 @@ function stepP4(dt){
 }
 
 function hurt(){
-  st.hp--;XC.sfx(120,.25,'sawtooth');msg('Arc surge!',.8);
+  st.hp--;K.miss();XC.sfx(120,.25,'sawtooth');msg('Arc surge!',.8);
   if(st.hp<=0){st.on=false;lose()}
 }
 
@@ -186,34 +189,19 @@ function action(){
   else if(st.phase===2)fireBeam();
   else if(st.phase===3){
     if(st.player===3){st.steam=1.6;XC.sfx(250,.15,'sawtooth');msg('Coffee steam blast!',.8)}
-    else if(st.player===1&&st.spoolCD<=0){st.spoolCD=.4;st.boss=Math.max(0,st.boss-4);XC.sfx(360,.05);msg('Flat spool toss!',.5)}
-    else if(st.player===2&&st.lassoCD<=0){st.lassoCD=.5;st.boss=Math.max(0,st.boss-3);st.steam=Math.max(st.steam,.4);XC.sfx(780,.06,'triangle');msg('Lasso core!',.5)}
+    else if(st.player===1&&st.spoolCD<=0){st.spoolCD=.4;st.boss=Math.max(0,st.boss-4*DMG);XC.sfx(360,.05);msg('Flat spool toss!',.5)}
+    else if(st.player===2&&st.lassoCD<=0){st.lassoCD=.5;st.boss=Math.max(0,st.boss-3*DMG);st.steam=Math.max(st.steam,.4);XC.sfx(780,.06,'triangle');msg('Lasso core!',.5)}
   }
 }
 
 function win(){
   st.on=false;st.won=true;
-  const{best,rec}=XC.best('dkorn-rescue',(4-st.hp)*1000+Math.floor(st.t*10));
-  XC.over({
-    img:A+'dkorn_family_arcade_hero.jpg',
-    title:'STORM-HEAD CLEARED!',
-    stats:`Pole #A1gR-APBeVk · Phase ${st.encore?4:3}<br>♥ left ${st.hp}`+(rec?' · NEW BEST CLEAR!':''),
-    text:`Cleared Storm-Head on Pole #A1gR-APBeVk — See you in another timeline.`,
-    path:'dkorn-rescue/',
-    again:()=>{reset();last=0;loop(performance.now())}
-  });
+  XC.best('dkorn-rescue',(4-st.hp)*1000+Math.floor(st.t*10));
+  K.win(st.hp>=HP?3:st.hp>=HP-1?2:1,st.hp*1000+Math.max(0,3000-Math.floor(st.t*10)));
 }
 function lose(){
-  XC.over({
-    img:A+'boss_phantom_outage.jpg',
-    title:'OUTAGE WINS… FOR NOW',
-    stats:`Made it to Phase ${st.phase} on Storm-Head Tower`,
-    text:`Phantom Outage pushed us back on Pole #A1gR-APBeVk. Rematch?`,
-    path:'dkorn-rescue/',
-    again:()=>{reset();last=0;loop(performance.now())}
-  });
+  K.lose(null,'Made it to phase '+st.phase+' on Storm-Head Tower.');
 }
-
 function draw(){
   const vip=vipVerified();
   c.fillStyle=vip?'#120e00':'#0a1020';c.fillRect(0,0,W,H);
@@ -319,6 +307,7 @@ cv.addEventListener('pointermove',e=>{
   if(st?.phase===2&&(e.buttons||hold)){const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*W-W/2;const y=(e.clientY-r.top)/r.height*H-H/2;st.aim=Math.atan2(y,x)}
 });
 addEventListener('keydown',e=>{
+  if(Kit.overlayOpen())return;
   keys[e.key]=1;keys[e.code]=1;
   if(e.key==='1')setPlayer(1);if(e.key==='2')setPlayer(2);if(e.key==='3')setPlayer(3);
   if(e.code==='Space'){e.preventDefault();hold=true;action()}
@@ -327,12 +316,9 @@ addEventListener('keyup',e=>{keys[e.key]=0;keys[e.code]=0;if(e.code==='Space')ho
 document.querySelectorAll('#chips button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();setPlayer(+b.dataset.p)}));
 $('#vipPill').onclick=e=>{e.stopPropagation();promptVip()};
 
-XC.muteBtn();refreshVip();
-XC.title($('#stage'),{
-  name:'CO-OP GRID RESCUE',
-  img:A+'krampus_face.jpg',
-  how:'3 phases on Storm-Head Tower: Dkorn spool-bridges → Voltia prism cores → Krampus steam vs Phantom Outage. Tap chips or keys 1/2/3 to tag-team. Local hotseat friendly.',
-  best:XC.get('dkorn-rescue'),
-  extra:'<p style="font-size:11px;color:#7dff5a">Share: Cleared Storm-Head on Pole #A1gR-APBeVk</p>',
-  start
-});
+refreshVip();
+const K=Kit.create({id:'dkorn-rescue',name:'CO-OP GRID RESCUE',img:A+'dkorn_face.jpg',stripBefore:'.bhud',
+ how:['Phase 1: tap to spool-bridge the gaps as Dkorn climbs.','Phase 2: aim Voltia\'s beam at the prisms. Phase 3: hit the Outage.','Tap the chips or keys 1/2/3 to tag-team. Pass the phone to a friend!'],
+ levels:10,bonus:5,levelName:i=>i<3?'Easy tower':i<6?'Storm tower':'Big outage',play:i=>{setLevel(i);start()},getScore:()=>0,
+ revive:()=>{st.hp=HP;st.on=true;last=0;loop(performance.now())},
+ hint:'Tap right when a gap reaches Dkorn. Arc surges flash first, so wait for them to pass.'})

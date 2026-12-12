@@ -1,4 +1,6 @@
-const A='../arcade/art/',$=XC.$,cv=$('#cv'),c=cv.getContext('2d'),W=400,H=300,GY=250,FINISH=5200;
+const A='../arcade/art/',$=XC.$,cv=$('#cv'),c=cv.getContext('2d'),W=400,H=300,GY=250;let FINISH=3000,L=0;
+/* Level ramp: longer street, faster top speed, more Bucky as levels go up. Level 1 is the gentlest. */
+function setLevel(i){L=i;FINISH=3000+i*450}
 const img=n=>{const i=new Image();i.src=A+n+'.jpg';return i},BEAR=img('bear_run'),GOOSE=img('bucky'),HONK=img('bucky_honk');
 const QUIPS=[
  '<b>Sal:</b> “Hoagie\'s on me.”',
@@ -8,12 +10,12 @@ const QUIPS=[
 let st,raf,loopOn=false;
 function fresh(){return {y:0,vy:0,obs:[],t:0,dist:0,hoag:0,honks:0,phase:'idle',count:3,countT:0,next:70,bx:0,slow:0,fx:[]}}
 function score(){return Math.floor(st.dist/40)+st.hoag*10}
-function spNow(){const base=Math.min(6.2,2.55+st.dist/1500);return st.slow>0?base*0.46:base}
+function spNow(){const base=Math.min(4.3+L*.24,2.3+L*.08+st.dist/1500);return st.slow>0?base*0.46:base}
 function resetIdle(){st=fresh();$('#score').textContent='0';$('#quip').innerHTML='Bear is at the curb. Hoagies score. Bucky only slows him down.'}
 function jump(){if(!st||st.phase==='done')return;if(st.y===0){st.vy=11.2;XC.sfx(520,.05);navigator.vibrate?.(10)}}
 function spawn(){
  const r=Math.random();
- const goose=st.dist<850?0.1:st.dist<1900?0.3:0.46;
+ const gk=Math.min(1.15,.45+L*.08),goose=(st.dist<850?0.1:st.dist<1900?0.3:0.46)*gk;
  if(r<goose)st.obs.push({k:'goose',x:W+24,y:0,w:46,h:52});
  else st.obs.push({k:'hoagie',x:W+24,y:r<.78?0:58+Math.random()*48,w:34,h:22});
  st.next=Math.max(48,108-st.dist/160)+Math.random()*40}
@@ -30,7 +32,7 @@ function step(){
  st.obs.forEach(o=>{o.x-=sp;const oy=GY-o.y;
   if(!o.dead&&!o.passed&&o.x<bx+bw-12&&o.x+o.w>bx+10&&oy-o.h<by-8&&oy>by-bh+10){
    if(o.k==='hoagie'){o.dead=1;st.hoag++;$('#quip').innerHTML=QUIPS[(st.hoag-1)%3];st.fx.push({x:o.x,y:oy,txt:'+10',t:42,col:'#7dff5a'});XC.sfx(880,.06);navigator.vibrate?.(12)}
-   else{o.passed=1;o.hit=1;st.honks++;st.vy=Math.max(st.vy,9);st.slow=78;
+   else{o.passed=1;o.hit=1;st.honks++;K.miss();st.vy=Math.max(st.vy,9);st.slow=78;
     $('#quip').innerHTML='<b>Bucky:</b> HONK. Bear bounces and keeps the harness on.';
     st.fx.push({x:o.x+10,y:oy-16,txt:'HONK',t:48,col:'#ffd400'});XC.sfx(200,.16,'square');navigator.vibrate?.(16)}}});
  st.obs=st.obs.filter(o=>o.x>-80&&!o.dead);
@@ -49,19 +51,27 @@ function draw(){c.fillStyle='#120c24';c.fillRect(0,0,W,H);
  if(st.phase==='run'&&FINISH-st.dist<520){c.fillStyle='#ffd400';c.font='900 16px Impact,sans-serif';c.fillText("SAL'S AHEAD",W/2,36)}
  if(st.phase==='count'){c.fillStyle='#000a';c.fillRect(0,0,W,H);c.fillStyle='#ffd400';c.font='900 64px Impact,sans-serif';c.textAlign='center';c.fillText(String(Math.max(st.count,1)),W/2,H/2);c.fillStyle='#fff';c.font='bold 16px system-ui';c.fillText('Get ready',W/2,H/2+34)}}
 function loop(){step();draw();raf=requestAnimationFrame(loop)}
-function begin(){const over=$('#over');if(over)over.hidden=true;st=fresh();st.phase='count';$('#startcard').hidden=true;$('#retry').hidden=false;$('#quip').innerHTML='<b>Get ready.</b> Try the jump button.'}
-function finish(){st.phase='done';const s=score(),{best,rec}=XC.best('fetch',s);$('#best').textContent=best;$('#score').textContent=s;
+function begin(){const over=$('#over');if(over)over.hidden=true;st=fresh();st.phase='count';$('#startcard').hidden=true;$('#retry').hidden=false;$('#quip').innerHTML='<b>Get ready.</b> Level '+(L+1)+': reach Sal\'s.'}
+function playLevel(i){setLevel(i);begin()}
+function finish(){st.phase='done';const s=score(),{best}=XC.best('fetch',s);$('#best').textContent=best;$('#score').textContent=s;
  $('#quip').innerHTML='<b>Sal:</b> “End bite\'s yours, Bear.”';
- XC.over({img:A+'bear_face.jpg',title:rec?'NEW BEST!':"SAL'S HOAGIES",stats:`Score ${s} · ${st.hoag} hoagies · Bucky honked ${st.honks}`+(rec?' · NEW BEST!':` · Best ${best}`),text:`Bear ran Mill Street, grabbed ${st.hoag} hoagies and scored ${s}. Bucky honked. Bear was fine.`,path:'fetch/',again:begin,againLabel:'Try again'})}
+ K.win(st.honks===0?3:st.honks<=2?2:1,s)}
 $('#best').textContent=XC.get('fetch')??'—';
 resetIdle();
-$('#go').onclick=begin;
-$('#retry').onclick=begin;
+$('#startcard').hidden=true;
+$('#go').onclick=()=>K.play(K.level);
+$('#retry').onclick=()=>K.play(K.level);
+const K=Kit.create({id:'fetch',name:'BEAR FETCH',img:A+'bear_face.jpg',stripBefore:'.hud',
+ how:['Tap JUMP, the street, Space or ↑ to jump.','Grab hoagies for points. Reach Sal\'s to clear the level.','Bucky only honks. Bear bounces and slows down, he never gets hurt.'],
+ levels:10,bonus:5,levelName:i=>['Mill Street','Radcliffe St','Route 13','Bath Street','Otter Creek','Bristol Pike','Mill Street at 3 AM','Wood Street','Market Street','Sal\'s Big Night','Bonus: Pond St','Bonus: Beaver Dam','Bonus: Lagoon','Bonus: Commons','Bonus: Ferry Hill'][i]||('Street '+(i+1)),
+ play:playLevel,getScore:()=>st?score():0,
+ hint:'Jump when Bucky is about one Bear-length away. Holding still is fine too.'});
 $('#jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 cv.addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 addEventListener('keydown',e=>{
- if(e.code==='Enter'&&st.phase==='idle'){e.preventDefault();begin();return}
- if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(st.phase==='idle')begin();else jump()}
+ if(Kit.overlayOpen())return;
+ if(e.code==='Enter'&&st.phase==='idle'){e.preventDefault();K.play(K.level);return}
+ if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(st.phase==='idle')K.play(K.level);else jump()}
 });
 BEAR.onload=draw;
 if(!loopOn){loopOn=true;loop()}

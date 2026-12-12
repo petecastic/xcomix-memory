@@ -152,11 +152,15 @@ table.hs tr.me td{background:#ffd40022}
   </div>
 </div>
 
+<link rel="stylesheet" href="../arcade/kit.css"><script src="../arcade/tokens-config.js"></script><script src="../arcade/kit.js"></script>
 <script>
 (function(){
 "use strict";
 var W=360,H=640,BR=8;               // table units, ball radius
 var DT=1/240, MAXV=1700, G=780;     // fixed physics step, speed cap, gravity
+var L=0,TARGET=10000,MAXB=5;
+/* Levels: reach a target score; it climbs each level. Early levels give 5 balls. */
+function setLevel(i){L=i;TARGET=Math.round(10000*Math.pow(1.35,i)/500)*500;MAXB=i<3?5:i<6?4:3}
 var HSKEY="xcomix_dkorn_pinball_top7", MUTEKEY="xcomix_dkorn_pinball_mute";
 var $=function(id){return document.getElementById(id)};
 var cv=$("c"), ctx=cv.getContext("2d");
@@ -256,6 +260,7 @@ function add(base,col,x,y){
   var cf=1+Math.min(st.combo,7)*0.25;
   var pts=Math.round(base*st.mult*cf*(st.multiball?2:1)/10)*10;
   st.score+=pts;
+  if(st.mode==='play'&&!st.lvDone&&st.score>=TARGET){st.lvDone=1;setTimeout(function(){st.mode='over';balls=[];hud();K.win(st.ball<=1?3:st.ball<=2?2:1,st.score)},400)}
   if(st.combo>=3&&st.combo%2===1)msg("COMBO x"+st.combo+"!");
   if(x!=null)parts.push({x:x,y:y,t:0.9,txt:"+"+pts.toLocaleString(),c:col||"#ffd400"});
   hud();return pts;
@@ -276,7 +281,7 @@ function esc(s){return String(s).replace(/[^A-Z0-9]/g,"")}
 function resetBallState(){st.tilt=0;st.tilted=false;st.mult=1;st.multT=0;st.combo=0;st.multiball=false;st.mbSaveT=0;st.rampCombo=0;st.rampT=0}
 function startGame(){
   au();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-  st.mode="play";st.paused=false;st.score=0;st.ball=1;st.lamp1=st.lamp3=false;st.t13Done=st.rampDone=false;st.bearHits=st.dkHits=0;
+  st.mode="play";st.paused=false;st.score=0;st.ball=1;st.lvDone=0;st.lamp1=st.lamp3=false;st.t13Done=st.rampDone=false;st.bearHits=st.dkHits=0;
   topLanes.forEach(function(l){l.lit=false});resetBallState();
   st.dropsDown=[false,false,false];drops.forEach(function(d){d.on=true});
   lastSaved=-1;st.saveUsed=false;serve();hud();msg("BALL 1 · SWIPE DOWN OR HOLD SPACE TO LAUNCH");
@@ -311,8 +316,8 @@ function ballGone(b){
   if(st.saveT>0&&!st.tilted){msg("BALL SAVED! BEAR FETCHED IT");SFX.save();serve();st.saveUsed=true;st.skillLive=false;return}
   SFX.drain();
   resetBallState();
-  if(st.ball>=3){gameOver();return}
-  st.ball++;st.saveUsed=false;msg("BALL "+st.ball+" OF 3");serve();hud();
+  if(window.K)K.miss();if(st.ball>=MAXB){gameOver();return}
+  st.ball++;st.saveUsed=false;msg("BALL "+st.ball+" OF "+MAXB);serve();hud();
 }
 function gameOver(){
   st.mode="over";balls=[];hud();$("dmd").textContent="GAME OVER · FREE PLAY";st.msgT=0;
@@ -333,7 +338,7 @@ $("ini").addEventListener("keydown",function(e){e.stopPropagation();if(e.key==="
 function showHS(){renderHS();$("ovHS").hidden=false}
 $("btnHS").onclick=function(){if(st.mode==="play"&&!st.paused)setPause(true);showHS()};$("btnBoard").onclick=showHS;
 $("btnHSClose").onclick=function(){$("ovHS").hidden=true;if(st.mode==="over"){$("ovOver").hidden=false}else if(st.mode==="attract"){$("ovStart").hidden=false}};
-$("btnAgain").onclick=startGame;$("btnPlay").onclick=startGame;
+$("btnAgain").onclick=function(){K.play(K.level)};$("btnPlay").onclick=function(){K.play(K.level)};
 $("btnSkip").onclick=startGame; // score not saved
 $("slot").onclick=function(){ // placeholder only: no wallet, no on-chain call
   au();SFX.coin();
@@ -695,7 +700,7 @@ function frame(now){
     if(st.pop){st.pop.t-=el;if(st.pop.t<=0)st.pop=null}
     balls.forEach(function(b){b.trail.push([b.x,b.y]);if(b.trail.length>8)b.trail.shift();if(b.lane&&b.y>=596)b.trail.length=0});
   }
-  if(st.msgT>0){st.msgT-=el;if(st.msgT<=0)$("dmd").textContent=st.mode==="play"?(st.multiball?"MULTIBALL · ALL SCORES x2":st.mult>1?"MULTIPLIER x"+st.mult+" · "+Math.ceil(st.multT)+"s":"BALL "+st.ball+" OF 3 · FREE PLAY"):"FREE PLAY · JUNCTION 13 OPEN ALL NIGHT"}
+  if(st.msgT>0){st.msgT-=el;if(st.msgT<=0)$("dmd").textContent=st.mode==="play"?(st.multiball?"MULTIBALL · ALL SCORES x2":st.mult>1?"MULTIPLIER x"+st.mult+" · "+Math.ceil(st.multT)+"s":"BALL "+st.ball+" OF "+MAXB+" · GOAL "+TARGET.toLocaleString()):"FREE PLAY · JUNCTION 13 OPEN ALL NIGHT"}
   render();
   frames++;fpsT+=el;if(fpsT>=1){window.__pb.fps=frames/fpsT;frames=0;fpsT=0}
   requestAnimationFrame(frame);
@@ -711,6 +716,15 @@ function resize(){
 window.addEventListener("resize",resize);
 resize();hud();requestAnimationFrame(frame);
 if(new URLSearchParams(location.search).get("autostart")==="1")startGame();
+
+var K=Kit.create({id:'pinball',name:'DKORN PINBALL',img:'../arcade/dkorn-art/dkorn_face.jpg',
+ how:['Tap or hold the left / right half of the table to flip.','Swipe down (or tap the plunger) to launch the ball.','Reach the goal score to clear the level. Light Bear and Dkorn for multiball.'],
+ levels:10,bonus:5,levelName:function(i){return 'Goal '+(Math.round(10000*Math.pow(1.35,i)/500)*500).toLocaleString()},
+ play:function(i){setLevel(i);startGame()},getScore:function(){return st.score|0},
+ revive:function(){st.mode='play';st.ball=Math.max(1,MAXB-1);st.saveUsed=false;serve();hud()},
+ hint:'Flip a moment late to aim up the ramp. The first seconds of every ball are saved.'});
+window.K=K;$("ovStart").hidden=true;
+Kit.onMute=function(m){muted=m;try{localStorage.setItem(MUTEKEY,m?"1":"0");setMuteBtn()}catch(e){}};
 })();
 </script>
 <script src="../arcade/site-nav.js"></script>

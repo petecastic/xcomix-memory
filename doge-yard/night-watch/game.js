@@ -54,10 +54,13 @@
   function hud(){
     $('#sc').textContent=st.score;
     $('#pr').textContent=st.pretzels;
-    $('#lv').textContent=Math.max(0, 3-st.misses);
+    $('#lv').textContent=Math.max(0, MAXMISS-st.misses);
   }
+  var L=0,GOAL=1500,MAXMISS=5;
+  /* Levels: a longer yard each level and a little more speed. Early levels forgive 5 bumps. */
+  function setLevel(i){L=i;GOAL=1500+i*600;MAXMISS=i<3?5:i<6?4:3}
   function speed(){
-    var base=Math.min(5.4, 2.05 + st.dist/1400 + st.score/180);
+    var base=Math.min(4.4+L*.12, 1.8+L*.07 + st.dist/1600 + st.score/220);
     return st.slow>0 ? base*0.5 : base;
   }
 
@@ -122,13 +125,14 @@
   function hit(){
     if(st.inv>0)return;
     st.misses++;
+    K.miss();
     st.inv=50;
     st.vy=Math.max(st.vy, 7);
     say(pickQuip(QUIP.hit));
     XC.sfx(140,.16,'sawtooth');
     try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}
     hud();
-    if(st.misses>=3) endWatch();
+    if(st.misses>=MAXMISS) endWatch();
   }
 
   function collide(a,b){
@@ -155,6 +159,7 @@
 
     var sp=speed();
     st.dist+=sp;
+    if(st.dist>=GOAL){st.on=false;st.over=true;XC.best('nightwatch',st.score);K.win(st.misses===0?3:st.misses<=1?2:1,st.score);return;}
     if(--st.next<=0)spawn();
     if(--st.nextGuest<=0)spawnGuest();
 
@@ -288,7 +293,7 @@
     });
     // lives as hearts in the canvas corner (backup to HUD)
     for(var i=0;i<3;i++){
-      if(i>=3-st.misses){
+      if(i>=MAXMISS-st.misses){
         c.globalAlpha=0.25;
       }
       blit('heart', 8+i*18, 8, 2);
@@ -311,20 +316,13 @@
     var s=st.score;
     var r=XC.best('nightwatch', s);
     $('#hi').textContent=r.best;
-    XC.over({
-      title: r.rec ? 'NEW BEST!' : 'WATCH OVER',
-      stats:'Score '+s+' · '+st.pretzels+' pretzels · '+st.boxes+' boxes shooed'+(r.rec?' · NEW BEST!':' · Best '+r.best),
-      text:'I kept Night Watch in the Doge Yard and scored '+s+' with '+WHO[who].label+'.',
-      path:'doge-yard/night-watch/',
-      again:begin,
-      againLabel:'Watch again'
-    });
+    K.lose(s,'The yard got the best of you this time.');
   }
 
   function begin(){
     var over=$('#over'); if(over)over.hidden=true;
     fresh();
-    say('<b>'+WHO[who].label+':</b> '+QUIP.start);
+    say(who==='bear'?'<b>Bear</b> wags and sniffs the yard.':'<b>'+WHO[who].label+':</b> '+QUIP.start);
   }
 
   function bindHold(id, key){
@@ -338,7 +336,6 @@
     el.addEventListener('pointercancel', up);
   }
 
-  XC.muteBtn();
   var hi=XC.get('nightwatch');
   $('#hi').textContent=hi==null?'—':hi;
   fresh(); st.on=false; draw();
@@ -350,15 +347,15 @@
     +'<button type="button" data-k="bear" aria-pressed="false"><img src="../art/bear.png" alt="Bear" width="56" height="72"></button>'
     +'</div><p class="who-name" id="whoName">Domino</p>';
 
-  XC.title($('#stage'),{
-    name:'NIGHT WATCH',
-    how:'Catch pretzels. Jump rocks and puddles. Bark at the box before it bumps you. Hearts fix a miss. Score stays on this device.',
-    extra:extra,
-    best:hi,
-    start:begin
-  });
+  var K=Kit.create({id:'nightwatch',name:'NIGHT WATCH',stripBefore:'.bhud',img:'../art/domino.png',
+    how:['Hold ◀ ▶ to move. Tap JUMP for rocks and puddles.','Tap BARK to shoo a box before it bumps you.','Catch pretzels. Reach the end of the yard to clear the level.'],
+    extra:extra,autoStart:false,
+    onStartClick:function(e){var b=e.target.closest('button[data-k]');if(!b)return false;who=b.dataset.k;[].slice.call(b.parentNode.querySelectorAll('button')).forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});var n=document.getElementById('whoName');if(n)n.textContent=WHO[who].label;return true;},
+    levels:10,bonus:5,levelName:function(i){return 'Yard '+(i+1)},play:function(i){setLevel(i);begin();},getScore:function(){return st?st.score:0},
+    revive:function(){st.misses=0;st.on=true;st.over=false;hud();},
+    hint:'Bark early. The box backs off before it reaches you.'});
 
-  var pick=document.getElementById('who');
+  var pick=null;
   if(pick){
     pick.addEventListener('click', function(e){
       var b=e.target.closest('button[data-k]');
@@ -390,6 +387,7 @@
   cv.addEventListener('pointerleave', function(){ held.left=false; held.right=false; });
 
   addEventListener('keydown', function(e){
+    if(Kit.overlayOpen())return;
     keys[e.code]=true;
     if(e.code==='ArrowLeft'||e.code==='ArrowRight'||e.code==='ArrowUp'||e.code==='Space'||e.code==='KeyW'||e.code==='KeyA'||e.code==='KeyD'||e.code==='KeyX'||e.code==='KeyB') e.preventDefault();
     if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW') jump();
@@ -406,11 +404,8 @@
   };
   var q=new URLSearchParams(location.search);
   if(q.get('who')&&WHO[q.get('who')]) who=q.get('who');
-  if(q.get('play')==='1'){
-    var t=document.querySelector('.title');
-    if(t)t.remove();
-    begin();
-  }
+  if(q.get('play')==='1'){Kit.closeOverlay();K.play(0);}
+  else K.start();
 
   sheet.onload=function(){ if(st)draw(); };
 })();
