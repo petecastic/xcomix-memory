@@ -20,6 +20,7 @@
     {id:'locks',label:'Locks',href:root+'locks/'},
     {id:'about',label:'About',href:root+'about/'},
     {id:'volcano',label:'Volcano',href:root+'volcano/'},
+    {id:'clockin',label:'Clock-In',href:root+'clockin/'},
     {id:'license',label:'License',href:root+'license/'}
   ];
   var slots=[
@@ -58,6 +59,7 @@
     if(rel.indexOf('locks/')===0)return 'locks';
     if(rel.indexOf('about/')===0)return 'about';
     if(rel.indexOf('volcano/')===0)return 'volcano';
+    if(rel.indexOf('clockin/')===0)return 'clockin';
     if(rel.indexOf('license/')===0)return 'license';
     return 'play';
   }

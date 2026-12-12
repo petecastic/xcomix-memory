@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dkorn Clock-In · X-COMIX Arcade</title>
+<meta name="theme-color" content="#0a0812">
+<meta name="description" content="Clock Dkorn in once a day. Miss a day and he naps in the truck. A free X-COMIX arcade game. Saves on this phone.">
+<link rel="canonical" href="https://petecastic.github.io/xcomix-memory/clockin/">
+<meta property="og:title" content="Dkorn Clock-In · X-COMIX Arcade">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://petecastic.github.io/xcomix-memory/clockin/">
+<meta property="og:description" content="Clock Dkorn in once a day. Miss a day and he naps in the truck.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2310182e'/%3E%3Cpath d='M3 8h10v2H3zM4 6h8l1 2H3z' fill='%23ffd60a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="clockin.css">
+</head>
+<body>
+<a class="sr" href="#app">Skip to Dkorn</a>
+<header class="top">
+  <a class="logo" href="../">X-<span>COMIX</span></a>
+  <nav class="sitenav" aria-label="Arcade">
+    <a href="../" data-nav="home">Home</a>
+    <a href="../#play" data-nav="play">Play</a>
+    <a href="../cards/" data-nav="cards">Cards</a>
+    <a href="../coinjar/" data-nav="coinjar">Coin Jar</a>
+    <a href="../shop/" data-nav="shop">Shop</a>
+    <a href="../locks/" data-nav="locks">Locks</a>
+    <a href="../about/" data-nav="about">About</a>
+    <a href="../volcano/" data-nav="volcano">Volcano</a>
+    <a href="./" data-nav="clockin" aria-current="page">Clock-In</a>
+    <a href="../license/" data-nav="license">License</a>
+    <span class="slot" title="Family Capsule is still in review">Capsule · soon</span>
+    <span class="slot" title="The 1,000-Year Vault is still in review">1,000-Year · soon</span>
+  </nav>
+  <div class="clk" title="The mill clock, stuck">12:49</div>
+</header>
+<p id="live" class="sr" aria-live="polite"></p>
+<main class="sheet" id="app">
+  <h1>Dkorn Clock-In</h1>
+  <p class="deck">Loading the shift…</p>
+</main>
+<noscript>
+  <div class="noscript">
+    <h1>Dkorn Clock-In</h1>
+    <p>A free game in the X-COMIX Arcade. Clock Dkorn, the antlered ape-moose, in once a day. The save stays on this phone.</p>
+    <p>Clock in once a day. Miss a day and he naps in the truck, two and he's on a Wawa run, three and the lights go out. Every 7 days on the clock opens the next story panel. The first time each season you call him back from a blackout, you get that season's secret panel.</p>
+    <p><a href="../">Back to the arcade</a></p>
+  </div>
+</noscript>
+<script type="application/json" id="shift-record">{}</script>
+<script src="../arcade/site-nav.js"></script>
+<script type="module" src="clockin.js"></script>
+</body>
+</html>
