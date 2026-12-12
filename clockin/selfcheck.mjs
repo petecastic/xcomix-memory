@@ -211,9 +211,21 @@ assert(!/coin|price|token|\$/i.test(blurb), 'share line has no value words');
 assert(xIntentUrl(12, true).includes(encodeURIComponent(blurb)), 'X intent is prefilled');
 const manifest = normalizeManifest(JSON.parse(fs.readFileSync(path.join(dir, 'art/v2/manifest.json'), 'utf8')));
 assert(manifest.weather.map(w => w.id).join() === 'rain,snow,heat,wind,clear', 'weather moods');
-assert(manifest.crew.map(c => c.id).join() === 'bear,tony,overnight,raccoon', 'crew order');
-assert(manifest.shareWide.endsWith('card_1200x675.png'), 'wide share template');
-assert(manifest.shareSquare.endsWith('card_1080x1080.png'), 'square share template');
+assert(manifest.crew.map(c => c.id).join() === 'bear,tony,overnight_guys,raccoon', 'crew order');
+assert(manifest.shareWide.endsWith('share_template_1200x675.png'), 'wide share template');
+assert(manifest.shareSquare.endsWith('share_template_1080x1080.png'), 'square share template');
+assert(manifest.wordmark.endsWith('wordmark_clockin_lightson.png'), 'wordmark');
+assert(manifest.spark.endsWith('sfx_spark.mp3') && manifest.sparkWav.endsWith('sfx_spark.wav'), 'spark files');
+assert(manifest.weather.find(w => w.id === 'rain').caption.startsWith('Rain?'), 'rain caption');
+assert(manifest.crew.find(c => c.id === 'bear').caption.includes('half the pretzel'), 'bear caption');
+const story56 = pack.story.find(s => s.id === 'story-56');
+assert(story56 && story56.caption.includes('pretzel') && story56.caption.includes('raccoon'), 'story 56 caption');
+assert(!fs.existsSync(path.join(dir, 'art/v2/share/_zones_preview_1200x675.png')), 'no wide zone preview');
+assert(!fs.existsSync(path.join(dir, 'art/v2/share/_zones_preview_1080x1080.png')), 'no square zone preview');
+const zones = JSON.parse(fs.readFileSync(path.join(dir, 'art/v2/share/zones.json'), 'utf8'));
+for (const size of ['1200x675', '1080x1080']) {
+  assert(zones[size].streak_number && zones[size].day_line && zones[size].stickers.length === 3, 'zones ' + size);
+}
 for (const item of [...manifest.weather, ...manifest.crew]) {
   if (item.image) assert(fs.existsSync(path.join(dir, item.image)), 'v2 file ' + item.image);
 }

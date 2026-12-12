@@ -69,7 +69,8 @@ h1, .wordmark {
   text-shadow: 3px 3px 0 #fff;
 }
 .wordmark span { color: #ff2e63; text-shadow: 3px 3px 0 #14110e; }
-.wordmark img { width: min(100%, 420px); height: auto; display: block; }
+.wordmark picture, .wordmark img { display: block; width: 100%; height: auto; }
+.crew img { object-fit: cover; object-position: center 30%; }
 .deck { margin: 2px 0 10px; font-weight: 750; }
 
 .stage {

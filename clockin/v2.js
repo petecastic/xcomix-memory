@@ -19,7 +19,7 @@ const MOOD_COPY = {
 const CREW_FALLBACK = [
   { id: 'bear', name: 'Bear', streak: 3 },
   { id: 'tony', name: 'Tony Two Trucks', streak: 10 },
-  { id: 'overnight', name: 'Overnight Guys', streak: 17 },
+  { id: 'overnight_guys', name: 'Overnight Guys', streak: 17 },
   { id: 'raccoon', name: 'Raccoon', streak: 24 }
 ];
 
@@ -112,54 +112,81 @@ function textOf(item, fallback) {
 
 function findMood(list, id) {
   if (!Array.isArray(list)) return null;
-  return list.find(item => item && (item.id === id || item.mood === id)) || null;
+  return list.find(item => item && (item.id === id || item.mood === id || item.state === id)) || null;
+}
+
+function pngItems(data, kind) {
+  const items = Array.isArray(data.items) ? data.items : [];
+  return items.filter(item => {
+    const file = String(item && item.file || '');
+    return item.kind === kind && file && !/\.webp$/i.test(file) && !file.includes('_zones_preview');
+  });
 }
 
 export function normalizeManifest(raw) {
   const data = raw && typeof raw === 'object' ? raw : {};
-  const weatherSrc = data.weather || data.moods || [];
+  const fromItems = pngItems(data, 'weather');
+  const weatherSrc = fromItems.length ? fromItems : (data.weather || data.moods || []);
   const weather = MOODS.map(id => {
     const item = findMood(weatherSrc, id) || {};
     const caption = textOf(item, MOOD_COPY[id]);
     return {
       id,
-      image: asPath(item.image ? item : ''),
+      image: asPath(item.file || item.image ? item : ''),
       caption,
       alt: String(item.alt || caption).trim()
     };
   });
-  const crewSrc = Array.isArray(data.crew) ? data.crew : (Array.isArray(data.cameos) ? data.cameos : []);
+  const cameoItems = pngItems(data, 'cameo');
+  const crewSrc = cameoItems.length
+    ? cameoItems
+    : (Array.isArray(data.crew) ? data.crew : (Array.isArray(data.cameos) ? data.cameos : []));
   const base = crewSrc.length ? crewSrc : CREW_FALLBACK;
   const crew = base.map((item, i) => {
-    const fallback = CREW_FALLBACK[i] || { id: 'crew-' + i, name: 'Crew', streak: 3 + i * 7 };
+    const key = String(item.character || item.id || '');
+    const fallback = CREW_FALLBACK.find(person => person.id === key) || CREW_FALLBACK[i] || { id: 'crew-' + i, name: 'Crew', streak: 3 + i * 7 };
     const caption = textOf(item, '');
     return {
-      id: String(item.id || fallback.id),
+      id: key || fallback.id,
       name: String(item.name || item.title || fallback.name),
       streak: Number(item.streak) > 0 ? Number(item.streak) : fallback.streak,
-      image: asPath(item),
+      image: asPath(item.file || item.image ? item : ''),
       caption,
-      alt: String(item.alt || item.name || fallback.name).trim()
+      alt: String(item.alt || fallback.name).trim()
     };
   }).sort((a, b) => a.streak - b.streak);
-  const story = (Array.isArray(data.story) ? data.story : []).map(item => {
-    const day = Number(item.day || item.days || String(item.id || '').replace(/\D/g, ''));
+  const storySrc = pngItems(data, 'story');
+  const storyList = storySrc.length ? storySrc : (Array.isArray(data.story) ? data.story : []);
+  const story = storyList.map(item => {
+    const day = Number(item.day || item.days || String(item.id || item.file || '').replace(/\D/g, ''));
+    const caption = item.caption || item.scene || '';
     return {
       day,
       id: item.id || ('story-' + String(day).padStart(2, '0')),
       title: item.title || '',
-      scene: item.scene || item.caption || '',
-      caption: item.caption || item.scene || '',
-      image: asPath(item),
+      scene: item.scene || caption,
+      caption,
+      image: asPath(item.file || item.image ? item : ''),
       alt: item.alt || item.title || ''
     };
   }).filter(item => item.day > 0);
+  const shareItems = pngItems(data, 'share');
   const share = data.share || {};
+  const wideItem = shareItems.find(item => /1200x675\.png$/i.test(item.file));
+  const squareItem = shareItems.find(item => /1080x1080\.png$/i.test(item.file));
+  const brands = pngItems(data, 'brand');
+  const word = brands.find(item => /wordmark_clockin_lightson\.png$/i.test(item.file)) || brands[0];
+  const audio = Array.isArray(data.items) ? data.items.filter(item => item && item.kind === 'audio') : [];
+  const spark = audio.find(item => /\.mp3$/i.test(item.file || ''));
+  const sparkWav = audio.find(item => /\.wav$/i.test(item.file || ''));
+  const linesItem = Array.isArray(data.items) ? data.items.find(item => item && item.kind === 'lines') : null;
   return {
-    linesFile: typeof data.lines === 'string' ? data.lines : 'lines.json',
-    wordmark: asPath(data.wordmark),
-    shareWide: asPath(share.wide || share['1200x675'] || ''),
-    shareSquare: asPath(share.square || share['1080x1080'] || ''),
+    linesFile: (linesItem && linesItem.file) || (typeof data.lines === 'string' ? data.lines : 'lines.json'),
+    wordmark: asPath(word || data.wordmark),
+    shareWide: asPath(wideItem || share.wide || share['1200x675'] || ''),
+    shareSquare: asPath(squareItem || share.square || share['1080x1080'] || ''),
+    spark: asPath(spark || ''),
+    sparkWav: asPath(sparkWav || ''),
     weather,
     crew,
     story

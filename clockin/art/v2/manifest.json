@@ -1,112 +1,352 @@
 {
-  "lines": "lines.json",
-  "wordmark": "",
-  "share": {
-    "wide": "share/card_1200x675.png",
-    "square": "share/card_1080x1080.png"
-  },
-  "weather": [
+  "version": 2,
+  "note": "Clock-In 2.0 art and copy. Paths are relative to clockin_assets/v2/ (repo: clockin/art/v2/). Kid-friendly. Dkorn is locked to the mascot look.",
+  "items": [
     {
-      "id": "rain",
-      "image": "weather/rain.png",
-      "caption": "Rain on the wires. The pretzel stays in the vest.",
-      "alt": "Rain over a Route 13 block. Dkorn's bucket truck sits under a dark sky, drops on the wires, the Wawa sign still glowing."
+      "kind": "lines",
+      "file": "lines.json",
+      "count": 60,
+      "note": "60 daily clock-in one-liners; see lines[].text"
     },
     {
-      "id": "snow",
-      "image": "weather/snow.png",
-      "caption": "Snow on the antlers. He clocks in anyway.",
-      "alt": "Snow falling on brick rowhouses and a bucket truck. Dkorn's antlers catch the flakes."
+      "kind": "weather",
+      "file": "weather/dkorn_rain.png",
+      "size": "821x1121",
+      "transparent": true,
+      "caption": "Rain? Tarp's up. The pretzel stays dry and the job stays on.",
+      "alt": "Dkorn in the bucket under a big green tarp roof while rain pours off the edges, still holding his cable and pretzel.",
+      "state": "rain"
     },
     {
-      "id": "heat",
-      "image": "weather/heat.png",
-      "caption": "Hot enough to soften the mustard. The bucket still goes up.",
-      "alt": "A blazing sun over Route 13. The bucket truck's boom is up and the street shimmers."
+      "kind": "weather",
+      "file": "weather/dkorn_rain.webp",
+      "size": "821x1121",
+      "transparent": true,
+      "caption": "Rain? Tarp's up. The pretzel stays dry and the job stays on.",
+      "alt": "Dkorn in the bucket under a big green tarp roof while rain pours off the edges, still holding his cable and pretzel.",
+      "state": "rain"
     },
     {
-      "id": "wind",
-      "image": "weather/wind.png",
-      "caption": "The wind wants the hard hat. The antlers say no.",
-      "alt": "A hard wind on Route 13. The wires bow and the bucket truck holds its ground."
+      "kind": "weather",
+      "file": "weather/dkorn_snow.png",
+      "size": "844x1102",
+      "transparent": true,
+      "caption": "Snow day. He plows, he waves, he never drops the pretzel.",
+      "alt": "Dkorn driving a tiny red snowplow through falling snow, snow on his antler tips, pretzel in hand.",
+      "state": "snow"
     },
     {
-      "id": "clear",
-      "image": "weather/clear.png",
-      "caption": "Clear over Bensalem. The block can see him coming.",
-      "alt": "A clear blue sky over brick rowhouses, a utility pole, and an orange bucket truck."
-    }
-  ],
-  "crew": [
-    {
-      "id": "bear",
-      "name": "Bear",
-      "streak": 3,
-      "image": "crew/bear.png",
-      "caption": "Bear brought coffee. He drank it on the way.",
-      "alt": "Bear, a brown bear in a hi-vis vest, holding an empty coffee cup."
+      "kind": "weather",
+      "file": "weather/dkorn_snow.webp",
+      "size": "844x1102",
+      "transparent": true,
+      "caption": "Snow day. He plows, he waves, he never drops the pretzel.",
+      "alt": "Dkorn driving a tiny red snowplow through falling snow, snow on his antler tips, pretzel in hand.",
+      "state": "snow"
     },
     {
-      "id": "tony",
-      "name": "Tony Two Trucks",
-      "streak": 10,
-      "image": "crew/tony.png",
-      "caption": "Tony Two Trucks left the keys. He kept the other truck.",
-      "alt": "Tony Two Trucks, a grinning driver in a cap, with two orange trucks behind him."
+      "kind": "weather",
+      "file": "weather/dkorn_heat.png",
+      "size": "759x1124",
+      "transparent": true,
+      "caption": "Heat wave. He's in the slushie. Back when it cools down.",
+      "alt": "Dkorn sitting up to his chest in a giant plain slushie cup with a straw, sweating and relieved, antlers sticking out the top.",
+      "state": "heat"
     },
     {
-      "id": "overnight",
-      "name": "Overnight Guys",
-      "streak": 17,
-      "image": "crew/overnight.png",
-      "caption": "The Overnight Guys found the vest glowing and stayed for the story.",
-      "alt": "Four Overnight Guys in red caps with flashlights and coffee mugs."
+      "kind": "weather",
+      "file": "weather/dkorn_heat.webp",
+      "size": "759x1124",
+      "transparent": true,
+      "caption": "Heat wave. He's in the slushie. Back when it cools down.",
+      "alt": "Dkorn sitting up to his chest in a giant plain slushie cup with a straw, sweating and relieved, antlers sticking out the top.",
+      "state": "heat"
     },
     {
-      "id": "raccoon",
-      "name": "Raccoon",
-      "streak": 24,
-      "image": "crew/raccoon.png",
-      "caption": "The raccoon clocked in wearing a tiny hard hat. Dkorn allowed it.",
-      "alt": "A raccoon in a tiny yellow hard hat and a hi-vis vest."
-    }
-  ],
-  "story": [
-    {
-      "day": 35,
-      "id": "story-35",
-      "title": "The gull's clipboard",
-      "scene": "A gull lands on the bucket with a clipboard. Dkorn signs. The gull does not.",
-      "caption": "A gull landed on the bucket with a clipboard. Dkorn signed it. The gull did not.",
-      "image": "story/story_35.png",
-      "alt": "Dkorn in the bucket of a bucket truck signs a clipboard held by a gull perched on the rail, pretzel in his other hand, brick rowhouses behind him."
+      "kind": "weather",
+      "file": "weather/dkorn_wind.png",
+      "size": "837x1129",
+      "transparent": true,
+      "caption": "Wind's up. The antlers think they're sailboats.",
+      "alt": "Dkorn leaning sideways in the bucket on a windy day, his huge antlers spread like sails, leaves and paper blowing past.",
+      "state": "wind"
     },
     {
-      "day": 42,
-      "id": "story-42",
-      "title": "Salt on the pretzel",
-      "scene": "River air salts the pretzel. He calls it seasoning.",
-      "caption": "The air off the river put salt on the pretzel. He called that seasoning and clocked in.",
-      "image": "story/story_42.png",
-      "alt": "Dkorn stands in the bucket beside the river, holding up a salted pretzel, hard hat on, antlers through the slots, utility wires behind him."
+      "kind": "weather",
+      "file": "weather/dkorn_wind.webp",
+      "size": "837x1129",
+      "transparent": true,
+      "caption": "Wind's up. The antlers think they're sailboats.",
+      "alt": "Dkorn leaning sideways in the bucket on a windy day, his huge antlers spread like sails, leaves and paper blowing past.",
+      "state": "wind"
     },
     {
-      "day": 49,
-      "id": "story-49",
-      "title": "Bear on the tailgate",
-      "scene": "Bear brings two coffees and drinks both. He stays anyway.",
-      "caption": "Bear sat on the tailgate with two coffees. One was for Dkorn. Bear drank both and stayed anyway.",
-      "image": "story/story_49.png",
-      "alt": "A bear in a hi-vis vest sits on the tailgate of an orange bucket truck with two coffee cups while Dkorn stands beside him holding a pretzel."
+      "kind": "weather",
+      "file": "weather/dkorn_clear.png",
+      "size": "799x1152",
+      "transparent": true,
+      "caption": "Clear skies. Big thumbs up. Lights on.",
+      "alt": "Dkorn in the bucket beside the pole grinning and giving a big thumbs up on a sunny, sparkly day.",
+      "state": "clear"
     },
     {
-      "day": 56,
-      "id": "story-56",
-      "title": "The last pole",
-      "scene": "The last pole on the block is lit. He says that is the job.",
-      "caption": "Fifty-six days. The last pole on the block is lit. He says that's the whole job.",
-      "image": "story/story_56.png",
-      "alt": "At dusk Dkorn stands in the bucket beside the last lit utility pole on a block of brick rowhouses, pretzel raised, lights on in the windows."
+      "kind": "weather",
+      "file": "weather/dkorn_clear.webp",
+      "size": "799x1152",
+      "transparent": true,
+      "caption": "Clear skies. Big thumbs up. Lights on.",
+      "alt": "Dkorn in the bucket beside the pole grinning and giving a big thumbs up on a sunny, sparkly day.",
+      "state": "clear"
+    },
+    {
+      "kind": "cameo",
+      "file": "cameos/cameo_bear.png",
+      "size": "1014x1023",
+      "transparent": true,
+      "caption": "Bear stopped by for half the pretzel. No words. Just the look.",
+      "alt": "Bear, a chocolate-brown dog with a white chest blaze and orange harness, pops up beside Dkorn's bucket with his paws on the rim. Bear never speaks.",
+      "character": "bear"
+    },
+    {
+      "kind": "cameo",
+      "file": "cameos/cameo_bear.webp",
+      "size": "1014x1023",
+      "transparent": true,
+      "caption": "Bear stopped by for half the pretzel. No words. Just the look.",
+      "alt": "Bear, a chocolate-brown dog with a white chest blaze and orange harness, pops up beside Dkorn's bucket with his paws on the rim. Bear never speaks.",
+      "character": "bear"
+    },
+    {
+      "kind": "cameo",
+      "file": "cameos/cameo_tony.png",
+      "size": "959x1016",
+      "transparent": true,
+      "caption": "Tony Two Trucks is back with both sets of keys. Don't ask which truck. He doesn't know either.",
+      "alt": "Tony Two Trucks, grinning in a white hard hat and lime polo, leans in beside Dkorn's bucket dangling two sets of keys.",
+      "character": "tony"
+    },
+    {
+      "kind": "cameo",
+      "file": "cameos/cameo_tony.webp",
+      "size": "959x1016",
+      "transparent": true,
+      "caption": "Tony Two Trucks is back with both sets of keys. Don't ask which truck. He doesn't know either.",
+      "alt": "Tony Two Trucks, grinning in a white hard hat and lime polo, leans in beside Dkorn's bucket dangling two sets of keys.",
+      "character": "tony"
+    },
+    {
+      "kind": "cameo",
+      "file": "cameos/cameo_overnight_guys.png",
+      "size": "1124x860",
+      "transparent": true,
+      "caption": "The Overnight Guys swung by. They say it was better in '87. They're all wrong in different ways.",
+      "alt": "Four grumpy retirees with coffee mugs and pie crowd in beside Dkorn's bucket, arguing with each other.",
+      "character": "overnight_guys"
+    },
+    {
+      "kind": "cameo",
+      "file": "cameos/cameo_overnight_guys.webp",
+      "size": "1124x860",
+      "transparent": true,
+      "caption": "The Overnight Guys swung by. They say it was better in '87. They're all wrong in different ways.",
+      "alt": "Four grumpy retirees with coffee mugs and pie crowd in beside Dkorn's bucket, arguing with each other.",
+      "character": "overnight_guys"
+    },
+    {
+      "kind": "cameo",
+      "file": "cameos/cameo_raccoon.png",
+      "size": "956x1024",
+      "transparent": true,
+      "caption": "The raccoon's on the clock too. He says the toaster is fine. The toaster is not fine.",
+      "alt": "A small raccoon in a tiny hard hat and vest pops up beside Dkorn's bucket holding a plug.",
+      "character": "raccoon"
+    },
+    {
+      "kind": "cameo",
+      "file": "cameos/cameo_raccoon.webp",
+      "size": "956x1024",
+      "transparent": true,
+      "caption": "The raccoon's on the clock too. He says the toaster is fine. The toaster is not fine.",
+      "alt": "A small raccoon in a tiny hard hat and vest pops up beside Dkorn's bucket holding a plug.",
+      "character": "raccoon"
+    },
+    {
+      "kind": "story",
+      "file": "story/story_35.png",
+      "size": "1080x1350",
+      "transparent": false,
+      "caption": "Back in five turned into an hour. The view up here is too good, and Tony's holding the coffee down below.",
+      "alt": "At sunrise Dkorn sits relaxed on top of a utility pole, tied off with a safety strap, eating his pretzel, while Tony Two Trucks holds up a thermos and coffee far below.",
+      "day": 35
+    },
+    {
+      "kind": "story",
+      "file": "story/story_35.webp",
+      "size": "1080x1350",
+      "transparent": false,
+      "caption": "Back in five turned into an hour. The view up here is too good, and Tony's holding the coffee down below.",
+      "alt": "At sunrise Dkorn sits relaxed on top of a utility pole, tied off with a safety strap, eating his pretzel, while Tony Two Trucks holds up a thermos and coffee far below.",
+      "day": 35
+    },
+    {
+      "kind": "story",
+      "file": "story/story_42.png",
+      "size": "1080x1350",
+      "transparent": false,
+      "caption": "The Overnight Guys swear '87 was better. Dkorn just wants the pie. His antlers are wrecking the ceiling fan.",
+      "alt": "In a Levittown diner booth Dkorn is squeezed in across from four arguing retirees with coffee and pie, his antlers tangled in the ceiling fan and lamp.",
+      "day": 42
+    },
+    {
+      "kind": "story",
+      "file": "story/story_42.webp",
+      "size": "1080x1350",
+      "transparent": false,
+      "caption": "The Overnight Guys swear '87 was better. Dkorn just wants the pie. His antlers are wrecking the ceiling fan.",
+      "alt": "In a Levittown diner booth Dkorn is squeezed in across from four arguing retirees with coffee and pie, his antlers tangled in the ceiling fan and lamp.",
+      "day": 42
+    },
+    {
+      "kind": "story",
+      "file": "story/story_49.png",
+      "size": "1080x1350",
+      "transparent": false,
+      "caption": "Bear never says much. He just wants half the pretzel. Fair is fair.",
+      "alt": "At dusk on a truck tailgate Dkorn tears his pretzel in half to share with Bear, who sits beside him wagging.",
+      "day": 49
+    },
+    {
+      "kind": "story",
+      "file": "story/story_49.webp",
+      "size": "1080x1350",
+      "transparent": false,
+      "caption": "Bear never says much. He just wants half the pretzel. Fair is fair.",
+      "alt": "At dusk on a truck tailgate Dkorn tears his pretzel in half to share with Bear, who sits beside him wagging.",
+      "day": 49
+    },
+    {
+      "kind": "story",
+      "file": "story/story_56.png",
+      "size": "1080x1350",
+      "transparent": false,
+      "caption": "Eight weeks in, the crew made him a trophy. It's a pretzel. The raccoon gave the speech. Nobody got a word of it, but everybody clapped.",
+      "alt": "In the depot yard with confetti flying, a raccoon presents Dkorn with a gold pretzel trophy while Tony and Bear cheer.",
+      "day": 56
+    },
+    {
+      "kind": "story",
+      "file": "story/story_56.webp",
+      "size": "1080x1350",
+      "transparent": false,
+      "caption": "Eight weeks in, the crew made him a trophy. It's a pretzel. The raccoon gave the speech. Nobody got a word of it, but everybody clapped.",
+      "alt": "In the depot yard with confetti flying, a raccoon presents Dkorn with a gold pretzel trophy while Tony and Bear cheer.",
+      "day": 56
+    },
+    {
+      "kind": "share",
+      "file": "share/share_template_1200x675.png",
+      "size": "1200x675",
+      "transparent": false,
+      "caption": "Share template for X: empty zones for the streak number, the day's line, and up to three stickers (see share/zones.json).",
+      "alt": "Yellow comic time card with a red DKORN'S TIME CARD header, empty boxes for streak, line and stickers, Dkorn cheering on the right.",
+      "format": "x-landscape"
+    },
+    {
+      "kind": "share",
+      "file": "share/share_template_1080x1080.png",
+      "size": "1080x1080",
+      "transparent": false,
+      "caption": "Square share template with the same three empty zones.",
+      "alt": "Square version of the Dkorn's Time Card template.",
+      "format": "square"
+    },
+    {
+      "kind": "share",
+      "file": "share/share_template_1200x675.webp",
+      "size": "1200x675",
+      "transparent": false,
+      "caption": "Share template for X: empty zones for the streak number, the day's line, and up to three stickers (see share/zones.json).",
+      "alt": "Yellow comic time card with a red DKORN'S TIME CARD header, empty boxes for streak, line and stickers, Dkorn cheering on the right.",
+      "format": "x-landscape"
+    },
+    {
+      "kind": "share",
+      "file": "share/share_template_1080x1080.webp",
+      "size": "1080x1080",
+      "transparent": false,
+      "caption": "Square share template with the same three empty zones.",
+      "alt": "Square version of the Dkorn's Time Card template.",
+      "format": "square"
+    },
+    {
+      "kind": "share",
+      "file": "share/zones.json",
+      "caption": "Pixel boxes (x, y, w, h) for streak_number, day_line and stickers on each template size."
+    },
+    {
+      "kind": "share",
+      "file": "share/_zones_preview_1200x675.png",
+      "size": "1200x675",
+      "transparent": false,
+      "caption": "Zone preview with the empty boxes outlined. Not for publishing."
+    },
+    {
+      "kind": "share",
+      "file": "share/_zones_preview_1080x1080.png",
+      "size": "1080x1080",
+      "transparent": false,
+      "caption": "Zone preview with the empty boxes outlined. Not for publishing."
+    },
+    {
+      "kind": "brand",
+      "file": "brand/wordmark_clockin_lightson.png",
+      "size": "1915x420",
+      "transparent": true,
+      "caption": "Clock in. Lights on.",
+      "alt": "Comic lettering reading Clock in. Lights on. with a lightning bolt."
+    },
+    {
+      "kind": "brand",
+      "file": "brand/wordmark_clockin_lightson.webp",
+      "size": "1915x420",
+      "transparent": true,
+      "caption": "Clock in. Lights on.",
+      "alt": "Comic lettering reading Clock in. Lights on. with a lightning bolt."
+    },
+    {
+      "kind": "brand",
+      "file": "brand/wordmark_clockin_lightson_stacked.png",
+      "size": "1183x721",
+      "transparent": true,
+      "caption": "Clock in. Lights on.",
+      "alt": "Comic lettering reading Clock in. Lights on. with a lightning bolt."
+    },
+    {
+      "kind": "brand",
+      "file": "brand/wordmark_clockin_lightson_stacked.webp",
+      "size": "1183x721",
+      "transparent": true,
+      "caption": "Clock in. Lights on.",
+      "alt": "Comic lettering reading Clock in. Lights on. with a lightning bolt."
+    },
+    {
+      "kind": "audio",
+      "file": "audio/sfx_spark.wav",
+      "caption": "Original synthesized spark zap, about 0.6 seconds (ffmpeg, no samples).",
+      "duration_s": 0.62
+    },
+    {
+      "kind": "audio",
+      "file": "audio/sfx_spark.mp3",
+      "caption": "Same spark zap as mp3.",
+      "duration_s": 0.65
+    },
+    {
+      "kind": "contact_sheet",
+      "file": "contact_sheet_v2.png",
+      "size": "2400x4032",
+      "transparent": false,
+      "caption": "Contact sheet of all v2 art."
     }
   ]
 }

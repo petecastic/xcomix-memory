@@ -37,6 +37,7 @@ let weatherPick = '';
 let soundOn = false;
 let shareNote = '';
 let shareSquare = '';
+let shareZones = null;
 let flipKeys = new Set();
 let stopScene = function () {};
 const clock = { today: localISO(new Date()) };
@@ -49,9 +50,28 @@ function todayLine(today) {
   return lineForDate(today, dayLines);
 }
 
+function featureArt(mode) {
+  if (mode !== 'on') return null;
+  const cameo = cameoForStreak(state.streak, manifest.crew);
+  if (cameo && cameo.image) {
+    return { src: cameo.image, alt: cameo.alt || cameo.name, caption: cameo.caption };
+  }
+  const id = activeMood();
+  if (!id || (id === 'clear' && !weatherPick)) return null;
+  const item = moodMeta(id);
+  if (!item || !item.image) return null;
+  let caption = item.caption || '';
+  if (!weatherPick && weather && Number.isFinite(weather.tempF)) {
+    caption = caption.replace(/\.$/, '') + '. ' + Math.round(weather.tempF) + '\u00b0F.';
+  }
+  return { src: item.image, alt: item.alt || caption, caption };
+}
+
 function spoken(today) {
   const mode = phaseOf(state, today);
   if (mode === 'on') {
+    const feature = featureArt(mode);
+    if (feature && feature.caption) return feature.caption;
     const line = todayLine(today);
     if (line) return line;
   }
@@ -293,6 +313,8 @@ function heroFor(mode) {
     wawa: 'Dkorn walking off in his hi-vis vest, antlers through the hard hat, coffee in hand, beside a sign that says Gone to Wawa.',
     cheer: 'Dkorn cheering with both arms up, sparking cable in one hand and a pretzel in the other, antlers wide.'
   };
+  const feature = featureArt(mode);
+  if (feature) return { src: feature.src, alt: feature.alt };
   let key = 'on';
   if (mode === 'nap') key = 'nap';
   else if (mode === 'wawa') key = 'wawa';
@@ -300,44 +322,35 @@ function heroFor(mode) {
   return { src: files[key], alt: alts[key] };
 }
 
+function heroTag(hero) {
+  const src = safeSrc(hero.src);
+  const webp = src.indexOf('art/v2/') === 0 ? webpOf(src) : '';
+  const img = '<img class="hero" id="hero" src="' + esc(src) + '" alt="' + esc(hero.alt) + '">';
+  if (!webp) return img;
+  return '<picture><source srcset="' + esc(webp) + '" type="image/webp">' + img + '</picture>';
+}
+
 function wordmarkHtml() {
   const src = safeSrc(manifest.wordmark);
-  if (src) return '<h1 class="wordmark"><img src="' + esc(src) + '" alt="Clock in. Lights on."></h1>';
-  return '<h1 class="wordmark">Clock in. <span>Lights on.</span></h1>';
+  if (!src) return '<h1 class="wordmark">Clock in. <span>Lights on.</span></h1>';
+  const webp = webpOf(src);
+  const img = '<img src="' + esc(src) + '" alt="Clock in. Lights on.">';
+  const picture = webp
+    ? '<picture><source srcset="' + esc(webp) + '" type="image/webp">' + img + '</picture>'
+    : img;
+  return '<h1 class="wordmark">' + picture + '</h1>';
 }
 
 function weatherBlock(mode) {
-  if (mode !== 'on') return '';
-  const id = activeMood();
-  if (!id) return '';
-  const item = moodMeta(id);
-  if (!item) return '';
-  if (id === 'clear' && !weatherPick) {
-    return '<p class="wxchip" id="weather">' + esc(item.caption) + '</p>';
-  }
-  const label = id.charAt(0).toUpperCase() + id.slice(1);
-  const img = item.image
-    ? '<img class="weather-art" src="' + esc(item.image) + '" alt="' + esc(item.alt || item.caption) + '">'
-    : '';
-  let caption = item.caption;
-  if (!weatherPick && weather && Number.isFinite(weather.tempF)) {
-    caption = caption.replace(/\.$/, '') + '. ' + Math.round(weather.tempF) + '\u00b0F.';
-  }
-  return '<figure class="weather in" id="weather">' + img +
-    '<figcaption><b>' + esc(label) + '</b><p>' + esc(caption) + '</p></figcaption></figure>';
+  if (mode !== 'on' || featureArt(mode)) return '';
+  if (activeMood() !== 'clear' || weatherPick) return '';
+  const item = moodMeta('clear');
+  if (!item || !item.caption) return '';
+  return '<p class="wxchip" id="weather">' + esc(item.caption) + '</p>';
 }
 
-function cameoBlock(mode) {
-  if (mode !== 'on') return '';
-  const person = cameoForStreak(state.streak, manifest.crew);
-  if (!person) return '';
-  const img = person.image
-    ? '<img src="' + esc(person.image) + '" alt="' + esc(person.alt || person.name) + '">'
-    : '';
-  return '<figure class="cameo in" id="cameo">' + img +
-    '<figcaption><b>' + esc(person.name) + '</b>' +
-    (person.caption ? '<p>' + esc(person.caption) + '</p>' : '') +
-    '</figcaption></figure>';
+function cameoBlock() {
+  return '';
 }
 
 function crewHtml() {
@@ -390,13 +403,13 @@ function view(today, now) {
   const hero = heroFor(mode);
   const wx = weatherBlock(mode);
   const cameo = cameoBlock(mode);
-  const stageClass = 'stage ' + mode + (wx ? ' has-wx' : '') + (cameo ? ' has-cameo' : '');
+  const stageClass = 'stage ' + mode;
   const line = todayLine(today);
   return wordmarkHtml() +
     '<p class="deck">Dkorn Clock-In. Route 13. One punch a day.</p>' +
     '<article class="' + stageClass + '" id="card" data-phase="' + mode + '" data-sky="' + esc(sky) + '" data-gag="' + esc(state.gagId || '') + '">' +
       '<svg class="street" id="street" role="img" aria-label="' + esc(sceneLine(mode)) + '"></svg>' +
-      '<img class="hero" id="hero" src="' + esc(hero.src) + '" alt="' + esc(hero.alt) + '">' +
+      heroTag(hero) +
       '<p class="bubble status">' + esc(spoken(today)) + '</p>' +
       '<div class="punch" id="punch" aria-hidden="true"><div class="slot"><div class="timecard"><b>DKORN</b><span>RT 13</span><em class="stamp">IN</em></div></div></div>' +
       wx +
@@ -507,11 +520,8 @@ function render(opts) {
         if (punchEl) punchEl.classList.add('chunk');
         if (hero) hero.classList.add('wiggle');
         if (stage) stage.classList.add('sparked');
-        const cameo = document.getElementById('cameo');
-        if (cameo) cameo.classList.add('pop');
       }
       kaChunk();
-      sparkZap();
     });
   }
   if (opts && opts.scrollUnlock) {
@@ -534,23 +544,21 @@ function audioContext() {
 
 function sparkZap() {
   if (!soundOn) return;
-  const ac = audioContext();
-  if (!ac) return;
+  const src = manifest.spark || 'art/v2/audio/sfx_spark.mp3';
   try {
-    const now = ac.currentTime;
-    const osc = ac.createOscillator();
-    const gain = ac.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(720, now);
-    osc.frequency.exponentialRampToValueAtTime(2400, now + 0.03);
-    osc.frequency.exponentialRampToValueAtTime(160, now + 0.12);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.045, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
-    osc.connect(gain);
-    gain.connect(ac.destination);
-    osc.start(now);
-    osc.stop(now + 0.15);
+    const audio = sparkZap.audio || (sparkZap.audio = new Audio(src));
+    if (audio.src && !audio.src.endsWith(src) && !sparkZap.fellBack) audio.src = src;
+    audio.currentTime = 0;
+    const attempt = audio.play();
+    if (attempt && attempt.catch) {
+      attempt.catch(() => {
+        if (!sparkZap.fellBack && manifest.sparkWav) {
+          sparkZap.fellBack = true;
+          audio.src = manifest.sparkWav;
+          audio.play().catch(() => {});
+        }
+      });
+    }
   } catch (e) { /* this browser stayed quiet */ }
 }
 
@@ -571,8 +579,9 @@ async function onShare() {
   const opts = {
     days: state.daysOnClock,
     streak: state.streak,
-    line: todayLine(today) || spoken(today),
-    stickers: stickerSrcs(state.daysOnClock)
+    line: todayLine(today) || statusLine(state, today),
+    stickers: stickerSrcs(state.daysOnClock),
+    zones: shareZones
   };
   try {
     await paintCard(wide, { ...opts, template: manifest.shareWide });
@@ -634,6 +643,10 @@ function onPunch() {
   }
   if (result.secret) flipKeys.add('secret-' + result.secret);
   save(state);
+  if (soundOn) {
+    audioContext();
+    sparkZap();
+  }
   render({ scrollUnlock: !!sessionNote, celebrate: true });
 }
 
@@ -734,6 +747,8 @@ async function boot() {
       applyStoryArt(pack, manifest);
       const lineRes = await fetch(new URL(manifest.linesFile || 'lines.json', manifestUrl));
       if (lineRes.ok) dayLines = readLines(await lineRes.json());
+      const zoneRes = await fetch(new URL('share/zones.json', manifestUrl));
+      if (zoneRes.ok) shareZones = await zoneRes.json();
     }
   } catch (e) { /* the shift still runs without the extra art */ }
   try { soundOn = localStorage.getItem(SOUND_KEY) === '1'; } catch (e) { soundOn = false; }
