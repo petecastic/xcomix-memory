@@ -240,6 +240,24 @@ function dropCoins(n){var tray=document.getElementById('tmTray'),bal=document.ge
  for(var i=0;i<shown;i++)(function(i){setTimeout(function(){if(!tray)return;var c=$('i','tm-coin');c.style.left=(8+Math.random()*84)+'%';c.style.animationDelay='0s';tray.appendChild(c);beep(1500+Math.random()*500,.05,'triangle',.05);setTimeout(function(){beep(900,.04,'square',.03)},180);if(tray.children.length>30)tray.removeChild(tray.firstChild)},i*90)})(i);
  var t0=performance.now(),dur=Math.max(600,shown*90);(function tick(){var k=Math.min(1,(performance.now()-t0)/dur);if(bal)bal.textContent=Math.round(startN+(end-startN)*k);if(k<1)requestAnimationFrame(tick);else paintChips()})()}
 
+
+/* ---------- Kit.chrome: for the big games that already have their own levels, saves and title screens.
+   Adds the same back / mute / tokens dock, and mirrors their own progress into xca-save-<id>
+   so the arcade home page can show "Saved: level N". It never changes how the game plays. */
+Kit.chrome=function(o){
+ var stored=LS.get('xca-muted');Kit.muted=stored===true;
+ function mirror(){var n=null;try{n=o.progress?o.progress():null}catch(e){}var has=n!=null?n>0:!!(o.hasSave&&o.hasSave());
+  if(has)LS.set('xca-save-'+o.id,{level:n!=null?Math.min(n,(o.total||99)-1):0,chrome:1,total:o.total||null,t:Date.now()})}
+ mirror();window.addEventListener('pagehide',mirror);document.addEventListener('visibilitychange',function(){if(document.hidden)mirror()});setInterval(mirror,20000);
+ if(embed)return;
+ var d=$('div','kit-dock');d.setAttribute('aria-label','Arcade controls');
+ var back=$('a','kit-b kit-back','← Arcade');back.href=root+'#play';back.setAttribute('data-kit-back','');d.appendChild(back);
+ if(o.mute!==false)d.appendChild(Kit.muteButton());
+ d.appendChild(Kit.tokenChip());
+ function place(){document.body.appendChild(d)}
+ if(document.body)place();else document.addEventListener('DOMContentLoaded',place);
+};
+
 /* chip in the arcade bar */
 function barChip(){var bar=document.getElementById('xcbar')||document.querySelector('header.top');if(!bar||bar.querySelector('.xc-tok'))return;var c=Kit.tokenChip('xc-tok');var clk=bar.querySelector('.xc-clk,.clk');if(clk)bar.insertBefore(c,clk);else bar.appendChild(c)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(barChip,0)});else setTimeout(barChip,0);

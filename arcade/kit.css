@@ -85,3 +85,7 @@ body.xc-hasbar .kit-strip .kit-tok{display:none}
 .tm-code{width:100%;min-height:48px;border:3px solid #000;border-radius:10px;padding:8px 10px;font:900 20px/1 "Courier New",monospace;letter-spacing:2px;text-align:center;text-transform:uppercase;background:#fffbe6;color:#000}
 .tm-fine{font:600 11px system-ui;color:#aaa;margin:4px 0}
 .tm-skin img{width:30px;height:30px;object-fit:cover;object-position:50% 0;border-radius:50%;border:2px solid #000;background:#2b2240;flex:none}
+
+.kit-dock{position:fixed;left:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:70;display:flex;gap:6px;opacity:.92}
+.kit-dock .kit-b{min-height:40px;min-width:40px;padding:4px 10px;font-size:13px}
+body.xc-hasbar .kit-dock .kit-tok{display:none}
