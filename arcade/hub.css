@@ -113,3 +113,5 @@ footer.site .legal{display:block;margin-top:6px;font-size:11px;color:#8d87a3}
 .tile .th .saved{position:absolute;left:6px;bottom:6px;top:auto;right:auto;background:#7dff5a;color:#000;border:2px solid #000;border-radius:12px;padding:2px 8px;font:900 11px/1.2 system-ui,sans-serif;font-style:normal;transform:none}
 .tile .th img{object-fit:cover}
 .tmb{background:linear-gradient(#ffd400,#e0a800)!important;color:#000!important}
+
+.tile .body b{padding-right:64px}

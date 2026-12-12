@@ -69,9 +69,9 @@
 .tm-skin .sw{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #000;background:hsl(var(--h),90%,55%)}
 
 /* game pages: keep the play area on one phone screen */
-body.kit-game #xcbar nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-body.kit-game #xcbar nav::-webkit-scrollbar{display:none}
-body.kit-game #xcbar nav a,body.kit-game #xcbar nav .slot{min-height:36px;padding:6px 10px;font-size:13px}
+body.kit-game #xcbar nav,body.kit-nav #xcbar nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+body.kit-game #xcbar nav::-webkit-scrollbar,body.kit-nav #xcbar nav::-webkit-scrollbar{display:none}
+body.kit-game #xcbar nav a,body.kit-game #xcbar nav .slot,body.kit-nav #xcbar nav a,body.kit-nav #xcbar nav .slot{min-height:36px;padding:6px 10px;font-size:13px}
 @media (max-width:700px){body.kit-game h1,body.kit-game .sub,body.kit-game footer{display:none}body.kit-game{padding-top:calc(var(--xcbar-h,96px) + 2px)!important}}
 .kit-strip .kit-lv .kit-ln{font-weight:700}
 @media (max-width:430px){.kit-strip .kit-lv .kit-ln{display:none}.kit-strip{gap:4px}.kit-b{padding:6px 8px}}

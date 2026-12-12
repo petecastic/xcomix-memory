@@ -244,7 +244,7 @@ function dropCoins(n){var tray=document.getElementById('tmTray'),bal=document.ge
 /* ---------- Kit.chrome: for the big games that already have their own levels, saves and title screens.
    Adds the same back / mute / tokens dock, and mirrors their own progress into xca-save-<id>
    so the arcade home page can show "Saved: level N". It never changes how the game plays. */
-Kit.chrome=function(o){
+Kit.chrome=function(o){document.body.classList.add('kit-nav');setTimeout(remeasure,0);
  var stored=LS.get('xca-muted');Kit.muted=stored===true;
  function mirror(){var n=null;try{n=o.progress?o.progress():null}catch(e){}var has=n!=null?n>0:!!(o.hasSave&&o.hasSave());
   if(has)LS.set('xca-save-'+o.id,{level:n!=null?Math.min(n,(o.total||99)-1):0,chrome:1,total:o.total||null,t:Date.now()})}
