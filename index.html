@@ -5,241 +5,244 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>X-COMIX Arcade · 3 AM Valley</title>
 <meta name="theme-color" content="#0d0d14">
-<meta name="description" content="31 free X-COMIX games and toys in the 3 AM Valley, plus the Doge Yard, the Card Shop, the Binder, and the 2126 Clock. New: Feed the Volcano. No ads, no login.">
+<meta name="description" content="28 free X-COMIX games in the 3 AM Valley, including Doge Yard, Dkorn Pinball and Dkorn Clock-In. The mill clock's stuck at 12:49. No ads, no login. One tap and you're playing.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@XComixWorld">
 <meta name="twitter:title" content="X-COMIX Arcade · 3 AM Valley">
-<meta name="twitter:description" content="31 free games and toys, plus the Doge Yard. Feed the Volcano, Night Watch, Drop Run, Last Booth, and the rest of the 3 AM Valley. No ads, no login. Tap and play.">
+<meta name="twitter:description" content="28 free games in the 3 AM Valley. Pinball, the yard, the night shift and the classics. No ads, no login. Tap and play.">
 <meta name="twitter:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/arcade.jpg">
 <meta property="og:title" content="X-COMIX Arcade · 3 AM Valley">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://petecastic.github.io/xcomix-memory/">
-<meta property="og:description" content="31 free X-COMIX games and toys in the 3 AM Valley, plus the Doge Yard, the Card Shop, the Binder, and the 2126 Clock. New: Feed the Volcano.">
+<meta property="og:description" content="28 free X-COMIX games in the 3 AM Valley. The mill clock's stuck at 12:49. No ads, no login.">
 <meta property="og:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/arcade.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="675">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23ff2e63'/%3E%3Ctext x='3' y='13' font-size='12' font-family='Impact,sans-serif' fill='%23ffd400'%3EX%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="arcade/common.css">
-<link rel="stylesheet" href="arcade/hub.css">
-<link rel="stylesheet" href="arcade/dkorn-official.css">
-<link rel="stylesheet" href="arcade/dkorn-vip.css">
-<link rel="stylesheet" href="arcade/kit.css">
+<link rel="stylesheet" href="arcade/portal.css">
 </head>
-<body class="kit-nav hub">
+<body class="portal">
 <a class="sr" href="#grid">Skip to the games</a>
 <header class="top">
   <a class="logo" href="./">X-<span>COMIX</span> <small>ARCADE</small></a>
   <nav class="sitenav" aria-label="Arcade">
-    <a href="./" data-nav="home" aria-current="page">Home</a>
-    <a href="./#play" data-nav="play">Play</a>
-    <a href="cards/" data-nav="cards">Cards</a>
-    <a href="coinjar/" data-nav="coinjar">Coin Jar</a>
-    <a href="shop/" data-nav="shop">Shop</a>
-    <a href="locks/" data-nav="locks">Locks</a>
-    <a href="about/" data-nav="about">About</a>
-    <a href="volcano/" data-nav="volcano">Volcano</a>
-    <a href="license/" data-nav="license">License</a>
-    <span class="slot" title="Family Capsule is still in review">Capsule · soon</span>
-    <span class="slot" title="The 1,000-Year Vault is still in review">1,000-Year · soon</span>
+    <a href="./" aria-current="page">Games</a>
+    <a href="doge-yard/">Doge Yard</a>
+    <a href="coinjar/">Coin Jar</a>
+    <a href="about/">About</a>
   </nav>
-  <div class="clk" title="The mill clock, stuck">12:49</div>
+  <div class="clk" title="The mill clock, stuck">🕐 12:49</div>
 </header>
 <div class="wrap">
   <div class="hero">
-    <h1 class="free">X-COMIX</h1>
-    <p class="tagline">We never close.</p>
-    <p class="lead">Pick a door. Play a game, flip a card, drop a coin in the jar, browse the shop, or look at the locks. Free. No ads. No login.</p>
-    <a class="worldcount" href="cards/" data-world-count data-src="cards/data/counter.json"><b>Card #541 of the X-Comix World</b><small>186 on Solana · 83 on Base · 272 on Doge. Every card is a page of the story, kept in our own collection.</small></a>
+    <h1 class="free">FREE GAMES!</h1>
+    <p class="tagline">X-COMIX, we never close.</p>
+    <p class="story">The mill clock's stuck at 12:49 and Circuit 13 just blinked. Every world in the 3 AM Valley is one tap away.</p>
+    <p class="lead">Made in the 3 AM Valley by @PeteCastic. No ads, no login. One tap and you're playing.</p>
   </div>
-  <nav class="sections" aria-label="Arcade sections">
-    <a class="section play" href="#play"><b>Play</b><small>Free games on the floor. Pinball, the yard, and the night shift.</small></a>
-    <div class="section cards"><b>Cards</b><small>The catalog and the free binder.</small><span class="pair"><a href="cards/">Catalog</a><a href="binder/">Binder</a></span></div>
-    <a class="section jar" href="coinjar/"><b>Coin Jar</b><small>A piggy bank. Drop in, keep a streak, watch the jar fill.</small></a>
-    <a class="section shop" href="shop/"><b>Shop</b><small>Every minted card, on Solana, Base, and Doge.</small></a>
-    <a class="section locks" href="locks/"><b>Locks</b><small>The DKORN locks, with a clock on every door.</small></a>
-    <a class="section about" href="about/"><b>About</b><small>What this arcade is, in plain words.</small></a>
-  </nav>
-  <div class="soonrow" aria-label="Still in review">
-    <div class="soon"><b>Family Capsule</b><small>Still in review</small></div>
-    <div class="soon"><b>1,000-Year Vault</b><small>Still in review</small></div>
-  </div>
-  <p class="soonnote">Those two doors light up when Pete opens them. Until then they stay dark, so nothing here leads to a missing page.</p>
-  <div id="play">
-  <h2 class="free playhead">PLAY</h2>
   <div class="tools">
     <label class="find">
       <span class="sr">Find a game</span>
       <input id="q" type="search" placeholder="Find a game…" autocomplete="off" enterkeyhint="search">
     </label>
-    <button class="vipb tmb" id="tmHub" type="button">🪙 Token machine</button>
-    <button class="vipb" id="vipHub" type="button">VIP Pass (read-only)</button>
-    <span id="lockHub"></span>
-    <span class="showing" id="showing" aria-live="polite">31 on the board</span>
+    <span class="showing" id="showing" aria-live="polite">28 on the board</span>
   </div>
   <div class="cats" id="cats" role="tablist" aria-label="Game types">
     <button class="on" type="button" data-c="All" role="tab" aria-selected="true">ALL</button>
-    <button type="button" data-c="Action" role="tab">ACTION</button>
-    <button type="button" data-c="Puzzle" role="tab">PUZZLE</button>
-    <button type="button" data-c="Sim" role="tab">SIM</button>
-    <button type="button" data-c="Sports" role="tab">SPORTS</button>
-    <button type="button" data-c="Strategy" role="tab">STRATEGY</button>
-    <button type="button" data-c="Word" role="tab">WORD</button>
-    <button type="button" data-c="Dkorn" role="tab">DKORN</button>
-    <button type="button" data-c="Collectibles" role="tab">COLLECTIBLES</button>
+    <button type="button" data-c="Daily" role="tab" aria-selected="false">DAILY</button>
+    <button type="button" data-c="Action" role="tab" aria-selected="false">ACTION</button>
+    <button type="button" data-c="Puzzle" role="tab" aria-selected="false">PUZZLE</button>
+    <button type="button" data-c="Sim" role="tab" aria-selected="false">SIM</button>
+    <button type="button" data-c="Strategy" role="tab" aria-selected="false">STRATEGY</button>
+    <button type="button" data-c="Sports" role="tab" aria-selected="false">SPORTS</button>
+    <button type="button" data-c="Word" role="tab" aria-selected="false">WORD</button>
+    <button type="button" data-c="Dkorn" role="tab" aria-selected="false">DKORN</button>
+    <button type="button" data-c="Collectibles" role="tab" aria-selected="false">COLLECTIBLES</button>
   </div>
-  <a class="pick" id="pick" href="#"></a>
+  <div id="spot">
+    <a class="pick" id="pick" href="#"></a>
+    <section class="featured" aria-labelledby="feat-h">
+      <h2 id="feat-h">FEATURED · THE ORIGINALS</h2>
+      <p class="featnote">The first nine games from opening night in the 3 AM Valley. New here? Start with the ones marked START HERE.</p>
+      <div class="frow">
+    <a class="fcard" href="memory/" data-k="memory">
+      <span class="fth"><img src="shots/promo.png" alt="Memory match cards of the X-COMIX crew" width="320" height="180" loading="lazy"><i class="start">START HERE</i></span>
+      <span class="fbody"><b>MEMORY MATCH</b><small>Flip the cards and match the crew.</small><span class="play">PLAY</span></span>
+    </a>
+    <a class="fcard" href="moose/" data-k="moose">
+      <span class="fth"><img src="arcade/promo/moose.jpg" alt="Suspicious moose in a Mill Street window" width="320" height="180" loading="lazy"></span>
+      <span class="fbody"><b>SUSPICIOUS MOOSE</b><small>Tap the moose in the windows.</small><span class="play">PLAY</span></span>
+    </a>
+    <a class="fcard" href="fetch/" data-k="fetch">
+      <span class="fth"><img src="arcade/promo/fetch.jpg" alt="Bear running Mill Street past Bucky the Goose" width="320" height="180" loading="lazy"><i class="start">START HERE</i></span>
+      <span class="fbody"><b>BEAR FETCH</b><small>Jump for hoagies. Bucky just honks.</small><span class="play">PLAY</span></span>
+    </a>
+    <a class="fcard" href="said/" data-k="said">
+      <span class="fth"><img src="arcade/promo/said.jpg" alt="Who Said It quote cards" width="320" height="180" loading="lazy"></span>
+      <span class="fbody"><b>WHO SAID IT?</b><small>Match the line to who said it.</small><span class="play">PLAY</span></span>
+    </a>
+    <a class="fcard" href="panels/" data-k="panels">
+      <span class="fth"><img src="arcade/promo/panels.jpg" alt="A scrambled comic page" width="320" height="180" loading="lazy"></span>
+      <span class="fbody"><b>PANEL PANIC</b><small>Unscramble a real comic page.</small><span class="play">PLAY</span></span>
+    </a>
+    <a class="fcard" href="says/" data-k="says">
+      <span class="fth"><img src="arcade/promo/says.jpg" alt="Overmind the toaster flashing a sequence" width="320" height="180" loading="lazy"></span>
+      <span class="fbody"><b>OVERMIND SAYS</b><small>Repeat the sequence the toaster flashes.</small><span class="play">PLAY</span></span>
+    </a>
+    <a class="fcard" href="hangman/" data-k="hangman">
+      <span class="fth"><img src="arcade/promo/hangman.jpg" alt="Hangman, with Bucky eyeing a hoagie" width="320" height="180" loading="lazy"><i class="start">START HERE</i></span>
+      <span class="fbody"><b>HANGMAN</b><small>Save Sal's hoagie from Bucky the Goose.</small><span class="play">PLAY</span></span>
+    </a>
+    <a class="fcard" href="bricks/" data-k="bricks">
+      <span class="fth"><img src="arcade/promo/bricks.jpg" alt="Brick breaker on Mill Street" width="320" height="180" loading="lazy"></span>
+      <span class="fbody"><b>BRICK BREAKER</b><small>Smash Mill Street, then the Krampus wall.</small><span class="play">PLAY</span></span>
+    </a>
+    <a class="fcard" href="slalom/" data-k="slalom">
+      <span class="fth"><img src="arcade/promo/slalom.jpg" alt="Downhill slalom with gates, trees, and a goose" width="320" height="180" loading="lazy"></span>
+      <span class="fbody"><b>DOWNHILL SLALOM</b><small>Ski 25 gates and dodge Bucky.</small><span class="play">PLAY</span></span>
+    </a>
+      </div>
+    </section>
+  </div>
+  <h2 class="allhead" id="play">ALL THE GAMES</h2>
   <div class="grid" id="grid">
-    <a class="tile" id="g-pinball" data-cat="Action Dkorn" data-k="pinball" href="dkorn-pinball/">
+<a class="tile" id="g-pinball" data-cat="Action Dkorn" data-k="pinball" href="dkorn-pinball/">
       <span class="th"><img src="arcade/promo/dkorn-pinball.jpg" alt="The Dkorn Pinball table with the Roundhouse ramp and Bear and Dkorn bumpers" width="320" height="180"><i>NEW</i></span>
       <span class="body"><b>DKORN PINBALL</b><small>Ramp into the Roundhouse. Light Bear and Dkorn for multiball.</small><span class="foot"><span class="stars" data-k="pinball"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Action</em>
     </a>
-    <a class="tile" id="g-volcano" data-cat="Sim Dkorn" data-k="volcano" href="volcano/">
-      <span class="th"><img src="volcano/assets/volcano_hero_1600x900_titled.webp" alt="Dkorn, the antlered ape-moose, beside the Quiet Stack. Feed the Volcano." width="320" height="180"><i>NEW</i></span>
-      <span class="body"><b>FEED THE VOLCANO</b><small>Toss $DKORN into Dkorn's crater. What goes in is gone for good.</small><span class="foot"><span class="stars" data-k="volcano"></span><span class="play">PLAY</span></span></span>
-      <em class="cat">Sim</em>
-    </a>
-    <a class="tile" id="g-coinjar" data-cat="Sim Dkorn" data-k="coinjar" href="coinjar/">
+<a class="tile" id="g-coinjar" data-cat="Sim Dkorn" data-k="coinjar" href="coinjar/">
       <span class="th"><img src="arcade/promo/coinjar.jpg" alt="A glass jar with a yellow lid, filling with gold coins" width="320" height="180"><i>NEW</i></span>
-      <span class="body"><b>COIN JAR</b><small>A piggy bank for your coins. Drop in, keep a streak, watch your jar grow.</small><span class="foot"><span class="stars" data-k="coinjar"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>COIN JAR</b><small>A piggy bank. Drop in, keep a streak, watch your jar fill.</small><span class="foot"><span class="stars" data-k="coinjar"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Sim</em>
     </a>
-    <a class="tile" id="g-crewpets" data-cat="Sim Dkorn" data-k="crewpets" href="crew-pets/">
+<a class="tile" id="g-crewpets" data-cat="Sim Dkorn" data-k="crewpets" href="crew-pets/">
       <span class="th"><img src="arcade/promo/crew-pets.jpg" alt="Dkorn, the antlered moose-hybrid, ready to clock in" width="320" height="180"><i>NEW</i></span>
       <span class="body"><b>CREW PETS</b><small>Adopt Dkorn. Feed, play, and nap. He never runs off.</small><span class="foot"><span class="stars" data-k="crewpets"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Sim</em>
     </a>
-    <a class="tile" id="g-clockin" data-cat="Sim Dkorn" data-k="clockin" href="clockin/">
+<a class="tile" id="g-clockin" data-cat="Sim Dkorn" data-k="clockin" href="clockin/">
       <span class="th"><img src="clockin/art/dkorn/dkorn_on_shift.png" alt="Dkorn, the antlered ape-moose in his yellow hard hat, on shift in a bucket truck" width="320" height="180" loading="lazy" style="object-fit:contain;background:#1b1430"><i>NEW</i></span>
       <span class="body"><b>DKORN CLOCK-IN</b><small>Clock in with Dkorn every day and keep the lights on.</small><span class="foot"><span class="stars" data-k="clockin"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Sim</em>
     </a>
-    <a class="tile" id="g-dogeyard" data-cat="Action" data-k="dogeyard" href="doge-yard/">
+<a class="tile" id="g-dogeyard" data-cat="Action" data-k="dogeyard" href="doge-yard/">
       <span class="th"><img src="arcade/promo/doge-yard.jpg" alt="Domino, Pickle, and Bear on the night lawn by the unmarked dome" width="320" height="180"><i>NEW</i></span>
       <span class="body"><b>DOGE YARD</b><small>Night Watch, the 20-panel strip, and more on the way.</small><span class="foot"><span class="stars" data-k="dogeyard"></span><span class="play">ENTER</span></span></span>
       <em class="cat">Action</em>
     </a>
-    <a class="tile" id="g-droprun" data-cat="Action" data-k="droprun" href="drop-run/">
+<a class="tile" id="g-droprun" data-cat="Action" data-k="droprun" href="drop-run/">
       <span class="th"><img src="arcade/promo/drop-run.jpg" alt="Pete hooking a night drop onto a rowhouse, Bear safe in the van" width="320" height="180"><i>NEW</i></span>
       <span class="body"><b>DROP RUN</b><small>Hook the house drop. Ladders never go on the pole.</small><span class="foot"><span class="stars" data-k="droprun"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Action</em>
     </a>
-    <a class="tile" id="g-booth" data-cat="Puzzle" data-k="booth" href="last-booth/">
+<a class="tile" id="g-booth" data-cat="Puzzle" data-k="booth" href="last-booth/">
       <span class="th"><img src="arcade/promo/last-booth.jpg" alt="Gus and Pixel in the last toll booth while Doug the Goose blocks the lane" width="320" height="180"><i>NEW</i></span>
       <span class="body"><b>LAST BOOTH</b><small>Make exact change. Shoo Doug. Pixel prints the receipt.</small><span class="foot"><span class="stars" data-k="booth"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Puzzle</em>
     </a>
-    <a class="tile" data-cat="Sim Strategy" data-k="ceres" href="ceres/">
+<a class="tile" data-cat="Sim Strategy" data-k="ceres" href="ceres/">
       <span class="th"><img src="arcade/promo/ceres.jpg" alt="Cutaway of Ceres Station on the night shift" width="320" height="180" loading="lazy"></span>
       <span class="body"><b>GRAVEYARD SHIFT: CERES</b><small>Dig the night shift on haunted Ceres Station.</small><span class="foot"><span class="stars" data-k="ceres"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Sim</em>
     </a>
-    <a class="tile" data-cat="Strategy" data-k="lanes" href="lanes/">
+<a class="tile" data-cat="Strategy" data-k="lanes" href="lanes/">
       <span class="th"><img src="arcade/promo/lanes.jpg" alt="Five-lane midnight defense across three worlds" width="320" height="180" loading="lazy"></span>
       <span class="body"><b>MIDNIGHT LANES</b><small>Hold five lanes across three night worlds.</small><span class="foot"><span class="stars" data-k="lanes"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Strategy</em>
     </a>
-    <a class="tile" data-cat="Strategy" data-k="td" href="td/">
+<a class="tile" data-cat="Strategy" data-k="td" href="td/">
       <span class="th"><img src="arcade/promo/td.jpg" alt="The X-COMIX cast holding a road from town onto red dust" width="320" height="180" loading="lazy"></span>
       <span class="body"><b>12:49 DEFENSE</b><small>Hold the line from Bristol to the Red Horizon.</small><span class="foot"><span class="stars" data-k="td"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Strategy</em>
     </a>
-    <a class="tile" data-cat="Sim" data-k="tycoon" href="tycoon/">
+<a class="tile" data-cat="Sim" data-k="tycoon" href="tycoon/">
       <span class="th"><img src="arcade/promo/tycoon.jpg" alt="A theme park built on Mars" width="320" height="180" loading="lazy"></span>
       <span class="body"><b>RED HORIZON TYCOON</b><small>Build a theme park on Mars.</small><span class="foot"><span class="stars" data-k="tycoon"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Sim</em>
     </a>
-    <a class="tile" data-cat="Action" data-k="fetch" href="fetch/">
+<a class="tile" data-cat="Action" data-k="fetch" href="fetch/">
       <span class="th"><img src="arcade/promo/fetch.jpg" alt="Bear running Mill Street past Bucky the Goose" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>BEAR FETCH</b><small>Jump for hoagies. Bucky just honks.</small><span class="foot"><span class="stars" data-k="fetch"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>BEAR FETCH</b><small>Jump for hoagies. Bucky just honks.</small><span class="easy">★ Easy first play</span><span class="foot"><span class="stars" data-k="fetch"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Action</em>
     </a>
-    <a class="tile" data-cat="Action" data-k="bricks" href="bricks/">
+<a class="tile" data-cat="Action" data-k="bricks" href="bricks/">
       <span class="th"><img src="arcade/promo/bricks.jpg" alt="Brick breaker on Mill Street" width="320" height="180" loading="lazy"></span>
       <span class="body"><b>BRICK BREAKER</b><small>Smash Mill Street, then the Krampus wall.</small><span class="foot"><span class="stars" data-k="bricks"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Action</em>
     </a>
-    <a class="tile" data-cat="Action" data-k="moose" href="moose/">
+<a class="tile" data-cat="Action" data-k="moose" href="moose/">
       <span class="th"><img src="arcade/promo/moose.jpg" alt="Suspicious moose in a Mill Street window" width="320" height="180" loading="lazy"></span>
       <span class="body"><b>SUSPICIOUS MOOSE</b><small>Tap the moose in the windows.</small><span class="foot"><span class="stars" data-k="moose"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Action</em>
     </a>
-    <a class="tile" data-cat="Sports" data-k="slalom" href="slalom/">
+<a class="tile" data-cat="Sports" data-k="slalom" href="slalom/">
       <span class="th"><img src="arcade/promo/slalom.jpg" alt="Downhill slalom with gates, trees, and a goose" width="320" height="180" loading="lazy"></span>
       <span class="body"><b>DOWNHILL SLALOM</b><small>Ski 25 gates and dodge Bucky.</small><span class="foot"><span class="stars" data-k="slalom"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Sports</em>
     </a>
-    <a class="tile" data-cat="Sim" data-k="hoagie" href="hoagie/">
+<a class="tile" data-cat="Sim" data-k="hoagie" href="hoagie/">
       <span class="th"><img src="arcade/promo/hoagie.jpg" alt="Domino and Pickle at the hoagie counter" width="320" height="180" loading="lazy"></span>
       <span class="body"><b>HOAGIE STAND</b><small>Run the counter with Domino and Pickle.</small><span class="foot"><span class="stars" data-k="hoagie"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Sim</em>
     </a>
-    <a class="tile" data-cat="Word" data-k="hangman" href="hangman/">
+<a class="tile" data-cat="Word Daily" data-k="hangman" href="hangman/">
       <span class="th"><img src="arcade/promo/hangman.jpg" alt="Hangman, with Bucky eyeing a hoagie" width="320" height="180" loading="lazy"><i class="daily">DAILY</i></span>
-      <span class="body"><b>HANGMAN</b><small>Save Sal's hoagie from Bucky the Goose.</small><span class="foot"><span class="stars" data-k="hangman"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>HANGMAN</b><small>Save Sal's hoagie from Bucky the Goose.</small><span class="easy">★ Easy first play</span><span class="foot"><span class="stars" data-k="hangman"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Word</em>
     </a>
-    <a class="tile" data-cat="Word" data-k="said" href="said/">
+<a class="tile" data-cat="Word Daily" data-k="said" href="said/">
       <span class="th"><img src="arcade/promo/said.jpg" alt="Who Said It quote cards" width="320" height="180" loading="lazy"><i class="daily">DAILY</i></span>
       <span class="body"><b>WHO SAID IT?</b><small>Match the line to who said it.</small><span class="foot"><span class="stars" data-k="said"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Word</em>
     </a>
-    <a class="tile" data-cat="Puzzle" data-k="memory" href="memory/">
+<a class="tile" data-cat="Puzzle Daily" data-k="memory" href="memory/">
       <span class="th"><img src="shots/promo.png" alt="Memory match cards of the X-COMIX crew" width="320" height="180" loading="lazy"><i class="daily">DAILY</i></span>
-      <span class="body"><b>MEMORY MATCH</b><small>Flip the cards and match the crew.</small><span class="foot"><span class="stars" data-k="memory"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>MEMORY MATCH</b><small>Flip the cards and match the crew.</small><span class="easy">★ Easy first play</span><span class="foot"><span class="stars" data-k="memory"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Puzzle</em>
     </a>
-    <a class="tile" data-cat="Puzzle" data-k="panels" href="panels/">
+<a class="tile" data-cat="Puzzle Daily" data-k="panels" href="panels/">
       <span class="th"><img src="arcade/promo/panels.jpg" alt="A scrambled comic page" width="320" height="180" loading="lazy"><i class="daily">DAILY</i></span>
       <span class="body"><b>PANEL PANIC</b><small>Unscramble a real comic page.</small><span class="foot"><span class="stars" data-k="panels"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Puzzle</em>
     </a>
-    <a class="tile" data-cat="Puzzle" data-k="says" href="says/">
+<a class="tile" data-cat="Puzzle" data-k="says" href="says/">
       <span class="th"><img src="arcade/promo/says.jpg" alt="Overmind the toaster flashing a sequence" width="320" height="180" loading="lazy"></span>
       <span class="body"><b>OVERMIND SAYS</b><small>Repeat the sequence the toaster flashes.</small><span class="foot"><span class="stars" data-k="says"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Puzzle</em>
     </a>
-    <a class="tile" data-cat="Strategy Dkorn" data-k="dkorn-spool" href="dkorn-spool/">
+<a class="tile" data-cat="Strategy Dkorn" data-k="dkorn-spool" href="dkorn-spool/">
       <span class="th"><img src="arcade/promo/dkorn-spool.jpg" alt="Cable spools stacked at Sub-Station 13" width="320" height="180" loading="lazy"></span>
       <span class="body"><b>SPOOL TOSS TD</b><small>Stack cable spools and keep Baby Kilo asleep.</small><span class="foot"><span class="stars" data-k="dkorn-spool"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Strategy</em>
     </a>
-    <a class="tile" data-cat="Action Dkorn" data-k="dkorn-dash" href="dkorn-dash/">
+<a class="tile" data-cat="Action Dkorn" data-k="dkorn-dash" href="dkorn-dash/">
       <span class="th"><img src="arcade/promo/dkorn-dash.jpg" alt="Dkorn swinging on drop lines between poles" width="320" height="180" loading="lazy"></span>
       <span class="body"><b>3 AM DROP-LINE DASH</b><small>Swing the cyan lines over the 3 AM roofs.</small><span class="foot"><span class="stars" data-k="dkorn-dash"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Action</em>
     </a>
-    <a class="tile" data-cat="Puzzle Dkorn" data-k="dkorn-quiet" href="dkorn-quiet/">
+<a class="tile" data-cat="Puzzle Dkorn" data-k="dkorn-quiet" href="dkorn-quiet/">
       <span class="th"><img src="arcade/promo/dkorn-quiet.jpg" alt="A hush game around a sleeping baby" width="320" height="180" loading="lazy"></span>
       <span class="body"><b>DON'T WAKE BABY KILO!</b><small>Shh the drones and keep the baby asleep.</small><span class="foot"><span class="stars" data-k="dkorn-quiet"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Puzzle</em>
     </a>
-    <a class="tile" data-cat="Action Dkorn" data-k="dkorn-rescue" href="dkorn-rescue/">
+<a class="tile" data-cat="Action Dkorn" data-k="dkorn-rescue" href="dkorn-rescue/">
       <span class="th"><img src="arcade/promo/dkorn-rescue.jpg" alt="A storm tower rescue" width="320" height="180" loading="lazy"></span>
       <span class="body"><b>CO-OP GRID RESCUE</b><small>Climb the tower and clear the Phantom Outage.</small><span class="foot"><span class="stars" data-k="dkorn-rescue"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Action</em>
     </a>
-    <a class="tile" data-cat="Sim Dkorn" data-k="rug-loom" href="rug-loom/">
+<a class="tile" data-cat="Sim Dkorn" data-k="rug-loom" href="rug-loom/">
       <span class="th"><img src="arcade/promo/rug-loom.jpg" alt="Overmind's rug loom and a glass pig full of lint" width="320" height="180" loading="lazy"></span>
       <span class="body"><b>OVERMIND'S RUG LOOM</b><small>Spin fake lint and weave ridiculous rugs.</small><span class="foot"><span class="stars" data-k="rug-loom"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Sim</em>
     </a>
-    <a class="tile" data-cat="Collectibles" data-k="shop" href="shop/">
-      <span class="th"><img src="arcade/promo/shop.jpg" alt="The X-COMIX card and merch shop shelf" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>CARD &amp; MERCH SHOP</b><small>Flip the living holo cards, relics, and motion cards.</small><span class="foot"><span class="stars" data-k="shop"></span><span class="play">ENTER</span></span></span>
-      <em class="cat">Collectibles</em>
-    </a>
-    <a class="tile" data-cat="Collectibles" data-k="onchain-cards" href="cards/">
-      <span class="th"><img src="arcade/promo/onchain-cards.jpg" alt="A spread of minted X-Comix cards from Solana, Base, and Doge" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>ON-CHAIN CARDS</b><small>Every minted card on Solana, Base, and Doge, each linked to its on-chain page. No prices.</small><span class="foot"><span class="stars" data-k="onchain-cards"></span><span class="play">LOOK</span></span></span>
-      <em class="cat">Collectibles</em>
-    </a>
-    <a class="tile" data-cat="Collectibles Dkorn" data-k="binder" href="binder/">
+<a class="tile" data-cat="Collectibles Dkorn" data-k="binder" href="binder/">
       <span class="th"><img src="arcade/promo/binder.jpg" alt="A nine-pocket binder of holo cards" width="320" height="180" loading="lazy"></span>
       <span class="body"><b>CARD BINDER</b><small>155 holo cards and a free pack every day.</small><span class="foot"><span class="stars" data-k="binder"></span><span class="play">OPEN</span></span></span>
       <em class="cat">Collectibles</em>
     </a>
-    <a class="tile" data-cat="Collectibles Dkorn" data-k="vault-clock" href="vault-clock/">
+<a class="tile" data-cat="Collectibles Dkorn" data-k="vault-clock" href="vault-clock/">
       <span class="th"><img src="arcade/promo/vault-clock.jpg" alt="A retro cabinet clock counting toward 2126" width="320" height="180" loading="lazy"></span>
       <span class="body"><b>2126 CENTURY CLOCK</b><small>A cabinet countdown to November 5, 2126.</small><span class="foot"><span class="stars" data-k="vault-clock"></span><span class="play">LOOK</span></span></span>
       <em class="cat">Collectibles</em>
@@ -247,123 +250,8 @@
   </div>
   <p class="empty" id="empty" hidden>Nothing on the board matches that. Try another word, or tap All.</p>
   <p class="note">Stars are your own rating. Your progress saves by itself on this device. Every game is free.</p>
-  </div>
-  <section class="dkorn-official" id="dkorn-address" aria-labelledby="dkorn-address-h">
-    <h2 id="dkorn-address-h">Official $DKORN address</h2>
-    <div class="dk-row">
-      <div class="dk-main">
-        <code class="dk-addr" id="dkorn-addr-text">A1gR<wbr>Aica<wbr>LnYR<wbr>mKQw<wbr>RbQC<wbr>aEEp<wbr>6iYf<wbr>u5q5<wbr>X5gT<wbr>FAPB<wbr>eVk</code>
-        <p class="dk-groups" aria-label="Same address, in groups of four">In groups of four: <span>A1gR Aica LnYR mKQw RbQC aEEp 6iYf u5q5 X5gT FAPB eVk</span></p>
-        <button type="button" class="dk-copy" data-dkorn-copy>Copy address</button>
-        <span class="dk-status" role="status" aria-live="polite"></span>
-      </div>
-      <figure class="dk-qr">
-        <img src="arcade/dkorn-official-qr.png" width="180" height="180" alt="QR code that contains only the official $DKORN address A1gRAicaLnYRmKQwRbQCaEEp6iYfu5q5X5gTFAPBeVk">
-        <figcaption>Scan: address only</figcaption>
-      </figure>
-    </div>
-    <p class="dk-anti">Fakes can copy the name and logo, never the address.</p>
-    <p class="dk-ends">Starts A1gR, ends BeVk.</p>
-    <ul class="dk-facts">
-      <li>Check it yourself on <a href="https://solscan.io/token/A1gRAicaLnYRmKQwRbQCaEEp6iYfu5q5X5gTFAPBeVk" target="_blank" rel="noopener">Solscan</a> (Solana, Token-2022 program)</li>
-      <li>Mint authority: none (no new DKORN can be minted)</li>
-      <li>Freeze authority: none</li>
-      <li>Metadata update authority: none (name, symbol, and metadata link can’t be changed)</li>
-      <li>No transfer fee, permanent delegate, or transfer hook</li>
-    </ul>
-    <p class="dk-verify">Verify: pinned at <a href="https://x.com/Xcomixworld" target="_blank" rel="noopener">x.com/Xcomixworld</a> · We never DM first.</p>
-  </section>
-  <footer class="site">X-COMIX MULTIVERSE by <a href="https://x.com/PeteCastic" target="_blank" rel="noopener">@PeteCastic</a> · #XCOMIX · “X-COMIX, we never close.”<span class="legal">Dkorn™ · © 2026 Petecastic Productions LLC · Fiction. Not financial advice.</span></footer>
+  <footer class="site">X-COMIX MULTIVERSE by <a href="https://x.com/PeteCastic" target="_blank" rel="noopener">@PeteCastic</a> · #XCOMIX · “X-COMIX, we never close.”<span class="legal">Dkorn™ · © 2026 Petecastic Productions LLC · Fiction.</span></footer>
 </div>
-<script>
-(function(){
-  var tiles=[].slice.call(document.querySelectorAll('.tile'));
-  var q=document.getElementById('q');
-  var empty=document.getElementById('empty');
-  var showing=document.getElementById('showing');
-  var cat='All';
-  function apply(){
-    var n=0, term=(q.value||'').trim().toLowerCase();
-    tiles.forEach(function(t){
-      var blob=(t.querySelector('b').textContent+' '+t.querySelector('small').textContent+' '+t.dataset.cat).toLowerCase();
-      var okCat=cat==='All'||t.dataset.cat.split(' ').indexOf(cat)>=0;
-      var ok=okCat&&(!term||blob.indexOf(term)>=0);
-      t.hidden=!ok;
-      if(ok)n++;
-    });
-    empty.hidden=n>0;
-    showing.textContent=n+' on the board';
-  }
-  document.getElementById('cats').addEventListener('click',function(e){
-    var b=e.target.closest('button');
-    if(!b)return;
-    cat=b.dataset.c;
-    [].slice.call(document.querySelectorAll('#cats button')).forEach(function(x){
-      var on=x===b;
-      x.classList.toggle('on',on);
-      x.setAttribute('aria-selected',on?'true':'false');
-    });
-    apply();
-  });
-  q.addEventListener('input',apply);
-  document.addEventListener('keydown',function(e){
-    if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();}
-  });
-  var d=new Date();
-  var pick=tiles[(d.getFullYear()*400+d.getMonth()*31+d.getDate())%tiles.length];
-  var box=document.getElementById('pick');
-  box.href=pick.getAttribute('href');
-  box.innerHTML='<img src="'+pick.querySelector('img').src+'" alt=""><div><h3>TODAY\'S PICK</h3><b>'+pick.querySelector('b').textContent+'</b><small>'+pick.querySelector('small').textContent+'</small><span class="play">PLAY</span></div>';
-  function rate(k){return +(localStorage.getItem('xca-rate-'+k)||0)}
-  [].slice.call(document.querySelectorAll('.stars')).forEach(function(s){
-    var k=s.dataset.k;
-    function draw(){
-      s.innerHTML=[1,2,3,4,5].map(function(i){
-        return '<s data-i="'+i+'" class="'+(i<=rate(k)?'on':'')+'" role="button" tabindex="0" aria-label="'+i+' star'+(i>1?'s':'')+'">★</s>';
-      }).join('');
-    }
-    function set(i,ev){
-      if(!i)return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      localStorage.setItem('xca-rate-'+k,i);
-      draw();
-    }
-    draw();
-    s.addEventListener('click',function(ev){set(ev.target.dataset.i,ev)});
-    s.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'||ev.key===' ')set(ev.target.dataset.i,ev);
-    });
-  });
-  apply();
-})();
-</script>
-<script src="arcade/tokens-config.js"></script><script src="arcade/kit.js"></script><script>addEventListener("load",function(){window.Kit&&Kit.remeasure&&Kit.remeasure()})</script>
-<script>
-(function(){
-  /* "Saved" badges: every game saves to xca-save-<id> on this device. */
-  var MAP={pinball:'pinball',droprun:'droprun',booth:'booth',dogeyard:'nightwatch',crewpets:'crew-pets'};
-  [].slice.call(document.querySelectorAll('.tile[data-k]')).forEach(function(t){
-    var k=t.dataset.k,id=MAP[k]||k,s=null;
-    try{s=JSON.parse(localStorage.getItem('xca-save-'+id))}catch(e){}
-    if(!s)return;
-    var th=t.querySelector('.th');if(!th)return;
-    var b=document.createElement('i');b.className='saved';
-    b.textContent=(s.level!=null&&!(s.chrome&&s.total==null))?'Saved · Lv '+((s.level|0)+1):'Saved ✓';
-    th.appendChild(b);
-  });
-  var tb=document.getElementById('tmHub');if(tb)tb.onclick=function(){if(window.Kit)Kit.dispenser()};
-})();
-</script>
-<script src="arcade/dkorn-vip.js"></script>
-<script>
-if(window.DKVIP){
-  DKVIP.badge(document.getElementById('lockHub'));
-  document.getElementById('vipHub').onclick=function(){DKVIP.open()};
-}
-</script>
-<script src="arcade/counter.js"></script>
-<script src="arcade/site-nav.js"></script>
-<script src="arcade/dkorn-official.js"></script>
+<script src="arcade/portal.js"></script>
 </body>
 </html>
