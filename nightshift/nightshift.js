@@ -1,0 +1,775 @@
+/* Lines Down: Night Shift v1 — X-COMIX Arcade. Vanilla JS, no dependencies.
+   Layers: storm map (outer) -> pole climb (middle) -> splice box (inner). See DEVLOG.md. */
+(() => {
+'use strict';
+const CFG = window.NS_CONFIG;
+const $ = s => document.querySelector(s);
+const SITE = 'https://petecastic.github.io/xcomix-memory/nightshift/';
+const W = 7, H = 7, T = 48, MS = 2;
+const STORE = 'nightshift.v1';
+const MAX_TURNS = 14;
+const STORM_LIMIT = Math.ceil(W * H * 0.55);
+
+/* ---------- date + seed ---------- */
+const pad = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const realToday = iso(new Date());
+const qs = new URLSearchParams(location.search);
+let night = realToday, practice = false;
+const qd = qs.get('date');
+if (qd && /^\d{4}-\d{2}-\d{2}$/.test(qd) && qd !== realToday) { night = qd; practice = true; }
+const pretty = d => { const [y, m, dd] = d.split('-').map(Number); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m - 1] + ' ' + dd + ', ' + y; };
+
+function seedFrom(str) { let h = 2166136261 >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rngFor(str) { let a = seedFrom(str); return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const pick = (r, a) => a[Math.floor(r() * a.length)];
+function shuffle(r, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------- twists ---------- */
+function activeTwists(date) {
+  const list = CFG.twists.slice().sort((a, b) => a.date < b.date ? -1 : 1);
+  const flags = {}; let tonight = list[0], isNew = list[0] && list[0].date === date;
+  for (const t of list) {
+    if (t.date > date) break;
+    if (t.persist !== false || t.date === date) Object.assign(flags, t.flags || {});
+    if (t.persist !== false || t.date === date) { tonight = t; isNew = t.date === date; }
+  }
+  return { flags, tonight, isNew };
+}
+const clueFor = d => CFG.clues.find(c => c.date === d);
+
+/* ---------- storage ---------- */
+function load() { try { return Object.assign({ best: {}, clues: {}, plays: 0 }, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) { return { best: {}, clues: {}, plays: 0 }; } }
+let store = load();
+function save() { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) {} }
+
+/* ---------- sound (muted by default) ---------- */
+let muted = true; try { muted = localStorage.getItem('nightshift.sound') !== 'on'; } catch (e) {}
+let actx = null;
+function beep(f = 440, d = 0.08, type = 'square', v = 0.04) {
+  if (muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = v;
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + d + 0.02);
+  } catch (e) {}
+}
+function setMute(m) {
+  muted = m; try { localStorage.setItem('nightshift.sound', m ? 'off' : 'on'); } catch (e) {}
+  const b = $('#muteBtn'); b.textContent = m ? '🔇 Sound off' : '🔊 Sound on'; b.setAttribute('aria-pressed', String(!m));
+  if (!m) beep(660, .1);
+}
+
+/* ---------- sprites (drawn in SVG, no image files) ---------- */
+const DKORN = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+  // palmate antlers
+  '<path d="M21 17 L15 15 L9 6 L12 12 L6 8 L9 14 L3 13 L8 18 L4 20 L13 21 L21 21Z" fill="#dcbb7c" stroke="#5c3f17" stroke-width="1"/>' +
+  '<path d="M43 17 L49 15 L55 6 L52 12 L58 8 L55 14 L61 13 L56 18 L60 20 L51 21 L43 21Z" fill="#dcbb7c" stroke="#5c3f17" stroke-width="1"/>' +
+  // ears
+  '<path d="M22 23 L15 22 L21 28Z" fill="#7a5230" stroke="#3d2814" stroke-width=".8"/><path d="M42 23 L49 22 L43 28Z" fill="#7a5230" stroke="#3d2814" stroke-width=".8"/>' +
+  // moose head with long drooping muzzle
+  '<path d="M22 21 H42 V29 Q42 32 40 33 L41 39 Q41 44 35 44 H29 Q23 44 23 39 L24 33 Q22 32 22 29Z" fill="#7a5230" stroke="#3d2814"/>' +
+  '<path d="M25 34 Q32 30 39 34 Q41 42 32 43 Q23 42 25 34Z" fill="#a0724a" stroke="#3d2814" stroke-width=".6"/>' +
+  '<ellipse cx="29" cy="38" rx="1.4" ry="1" fill="#1a0f06"/><ellipse cx="35" cy="38" rx="1.4" ry="1" fill="#1a0f06"/>' +
+  '<rect x="26" y="25" width="4" height="3" fill="#fff"/><rect x="28" y="25.5" width="2" height="2" fill="#111"/><rect x="34" y="25" width="4" height="3" fill="#fff"/><rect x="34" y="25.5" width="2" height="2" fill="#111"/>' +
+  // yellow hard hat with antlers coming through
+  '<path d="M21 20 Q32 7 43 20Z" fill="#ffd60a" stroke="#7a5f00"/><rect x="18" y="19" width="28" height="3" rx="1" fill="#ffd60a" stroke="#7a5f00" stroke-width=".8"/><rect x="30" y="11" width="4" height="8" fill="#ffe760"/>' +
+  // shaggy ape body + long arms
+  '<path d="M16 46 L19 43 L23 45 L27 43 L32 45 L37 43 L41 45 L45 43 L48 46 L50 59 L46 63 L18 63 L14 59Z" fill="#6b4423" stroke="#3d2814"/>' +
+  '<path d="M17 47 L9 53 L7 61 L12 62 L14 55 L20 51Z" fill="#6b4423" stroke="#3d2814"/><path d="M47 47 L55 53 L57 61 L52 62 L50 55 L44 51Z" fill="#6b4423" stroke="#3d2814"/>' +
+  '<path d="M9 55 l-2 2 M11 58 l-2 1 M55 55 l2 2 M53 58 l2 1" stroke="#3d2814" stroke-width=".8"/>' +
+  // hi-vis vest with reflective stripes
+  '<path d="M21 46 H29 V63 H19Z" fill="#c8ff1a" stroke="#5f7d00"/><path d="M35 46 H43 L45 63 H35Z" fill="#c8ff1a" stroke="#5f7d00"/>' +
+  '<rect x="19.5" y="55" width="9.5" height="2.2" fill="#eceff3"/><rect x="35" y="55" width="10" height="2.2" fill="#eceff3"/><rect x="21" y="49" width="8" height="1.5" fill="#ff8a00"/><rect x="35" y="49" width="8" height="1.5" fill="#ff8a00"/>' +
+  // collar + chain
+  '<rect x="24" y="43" width="16" height="3.4" rx="1" fill="#2b2b2b" stroke="#000" stroke-width=".5"/><circle cx="32" cy="44.7" r="1" fill="#c9ccd2"/>' +
+  '<g fill="none" stroke="#c9ccd2" stroke-width="1.2"><ellipse cx="32" cy="48" rx="1.6" ry="1.1"/><ellipse cx="32" cy="50.6" rx="1.1" ry="1.6"/><ellipse cx="32" cy="53.4" rx="1.6" ry="1.1"/><ellipse cx="32" cy="56" rx="1.1" ry="1.6"/></g>' +
+  // sparking cable in left hand
+  '<path d="M9 61 Q3 55 5 47 Q6 43 3 39" fill="none" stroke="#111" stroke-width="2.2"/><path d="M3 39 l-2 -3.5 l3.5 1.2 l.5 -4.5 l2 4.2 l3.6 -1.2 l-2.4 3.4 l3.2 2.2 l-4.2 .2 l-.3 3.4 l-2 -3 l-3.4 1.1z" fill="#fff36b" stroke="#ff9d00" stroke-width=".6"/>' +
+  // Philly pretzel in right hand
+  '<path d="M50 59 C49 54 54 53 55 57 C56 61 61 61 61 57 C61 53 56 53 55 57 C54 61 50 62 50 59Z" fill="none" stroke="#b8742a" stroke-width="2.4"/><g fill="#fff"><rect x="51" y="56" width="1" height="1"/><rect x="58" y="55" width="1" height="1"/><rect x="59" y="59" width="1" height="1"/></g>' +
+  '</svg>';
+function lineman(coverall, hat, x = 0, s = 1) {
+  return '<g transform="translate(' + x + ' 0) scale(' + s + ')">' +
+    '<path d="M22 20 Q32 9 42 20Z" fill="' + hat + '" stroke="#000"/><rect x="19" y="19" width="26" height="3" fill="' + hat + '" stroke="#000" stroke-width=".7"/><circle cx="32" cy="16" r="2" fill="#fff8a0"/>' +
+    '<rect x="25" y="22" width="14" height="13" rx="3" fill="#c48d63" stroke="#000"/><rect x="28" y="26" width="2" height="2" fill="#111"/><rect x="34" y="26" width="2" height="2" fill="#111"/><rect x="29" y="31" width="6" height="1.5" fill="#6b3b22"/>' +
+    '<path d="M20 36 H44 L46 58 H18Z" fill="' + coverall + '" stroke="#000"/><rect x="18" y="47" width="28" height="3" fill="#3a2a12"/><rect x="29" y="46" width="6" height="5" fill="#c9ccd2"/>' +
+    '<rect x="19" y="40" width="26" height="2" fill="#eceff3" opacity=".8"/>' +
+    '<rect x="13" y="37" width="7" height="16" rx="2" fill="' + coverall + '" stroke="#000"/><rect x="44" y="37" width="7" height="16" rx="2" fill="' + coverall + '" stroke="#000"/>' +
+    '<rect x="13" y="52" width="7" height="5" fill="#f2c200" stroke="#000"/><rect x="44" y="52" width="7" height="5" fill="#f2c200" stroke="#000"/>' +
+    '<rect x="21" y="58" width="9" height="5" fill="#2a2a2a"/><rect x="34" y="58" width="9" height="5" fill="#2a2a2a"/></g>';
+}
+const SVG = {
+  dkorn: DKORN,
+  tony: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="30" width="34" height="16" fill="#f28c28" stroke="#4a2600"/><rect x="38" y="33" width="20" height="13" fill="#f28c28" stroke="#4a2600"/><rect x="44" y="35" width="10" height="6" fill="#9fd8ff" stroke="#000" stroke-width=".6"/><rect x="4" y="38" width="54" height="2" fill="#fff" opacity=".7"/><circle cx="15" cy="48" r="5" fill="#1a1a1a" stroke="#999"/><circle cx="48" cy="48" r="5" fill="#1a1a1a" stroke="#999"/><path d="M12 30 L26 14 L33 14" stroke="#ddd" stroke-width="3" fill="none"/><rect x="31" y="8" width="11" height="8" fill="#ffd60a" stroke="#6a5200"/><circle cx="54" cy="16" r="8" fill="#ffd60a" stroke="#000" stroke-width="1.5"/><path d="M50.5 13 Q54 9 57 12.5 Q58 15 51 21 H58" fill="none" stroke="#000" stroke-width="2.2"/></svg>',
+  ovn: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + lineman('#2f7bff', '#ffd60a', -8, 0.75) + lineman('#2fbf6a', '#ffffff', 24, 0.75) + '<path d="M16 9 L4 2 M40 9 L52 2" stroke="#fff8a0" stroke-width="2" opacity=".7"/></svg>',
+  tonyClimb: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + lineman('#f28c28', '#ffd60a') + '</svg>',
+  ovnClimb: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + lineman('#2f7bff', '#ffd60a') + '</svg>'
+};
+const IMG = {};
+for (const k in SVG) { const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVG[k]); IMG[k] = i; }
+
+/* ---------- screens ---------- */
+let cur = 'title';
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 'scr-' + id));
+  cur = id; window.scrollTo(0, 0);
+  if (id === 'log') renderLog();
+}
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { beep(520, .05); show(g.dataset.go); } });
+
+/* ---------- map generation ---------- */
+const CREW_DEF = [
+  { id: 'tony', name: 'Tony Two Trucks', short: 'TONY', move: 2, clears: ['debris'], ability: 'Moves 2 · tows debris', climb: 'tonyClimb' },
+  { id: 'ovn', name: 'The Overnight Guys', short: 'OVERNIGHT', move: 1, clears: [], pair: true, ability: 'Pair · fixes 2 nearby', climb: 'ovnClimb' },
+  { id: 'dkorn', name: 'Dkorn', short: 'DKORN', move: 1, clears: ['debris', 'tree', 'transformer'], ability: 'Clears trees + transformers', climb: 'dkorn' }
+];
+const START = [[0, 6], [1, 6], [0, 5]];
+const STORM_START = [[6, 0], [5, 0], [6, 1]];
+const N8 = (x, y) => { const o = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < W && b < H) o.push([a, b]); } return o; };
+const N4 = (x, y) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < W && b < H);
+const man = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+
+function genMap(r, flags) {
+  const grid = [];
+  for (let y = 0; y < H; y++) { const row = []; for (let x = 0; x < W; x++) row.push({ x, y, road: false, house: -1, job: -1, haz: null, storm: false }); grid.push(row); }
+  const rr = 2 + Math.floor(r() * 3), rc = 2 + Math.floor(r() * 3);
+  for (let x = 0; x < W; x++) grid[rr][x].road = true;
+  for (let y = 0; y < H; y++) grid[y][rc].road = true;
+  const res = new Set(START.concat([[1, 5], [2, 6]], STORM_START).map(p => p.join(',')));
+  const jobs = [], nJobs = flags.jobs || 5;
+  for (let g = 0; jobs.length < nJobs && g < 600; g++) {
+    const x = Math.floor(r() * W), y = Math.floor(r() * H);
+    if (res.has(x + ',' + y) || grid[y][x].job >= 0) continue;
+    if (jobs.some(j => Math.abs(j.x - x) + Math.abs(j.y - y) < 2)) continue;
+    jobs.push({ x, y, id: jobs.length, fixed: false, blown: false, houses: [], sparking: false, grade: null });
+    grid[y][x].job = jobs.length - 1;
+  }
+  if (jobs.length < nJobs) return null;
+  const houses = [];
+  jobs.forEach((j, ji) => {
+    const nb = shuffle(r, N8(j.x, j.y)).filter(([x, y]) => { const c = grid[y][x]; return !c.road && c.job < 0 && c.house < 0 && !res.has(x + ',' + y); });
+    const n = 2 + (r() < 0.4 ? 1 : 0);
+    for (const [x, y] of nb.slice(0, n)) { houses.push({ x, y, job: ji, lit: false }); grid[y][x].house = houses.length - 1; j.houses.push(houses.length - 1); }
+  });
+  if (jobs.some(j => j.houses.length < 1)) return null;
+  jobs[1 + Math.floor(r() * (nJobs - 1))].blown = true;
+  const place = (kind, n) => { for (let k = 0, g = 0; k < n && g < 400; g++) { const x = Math.floor(r() * W), y = Math.floor(r() * H), c = grid[y][x]; if (res.has(x + ',' + y) || c.job >= 0 || c.house >= 0 || c.haz) continue; c.haz = kind; k++; } };
+  place('tree', 3); place('debris', 3);
+  STORM_START.forEach(([x, y]) => grid[y][x].storm = true);
+  return { grid, jobs, houses, rr, rc };
+}
+
+/* ---------- night state ---------- */
+let S = null;
+function newNight() {
+  const tw = activeTwists(night);
+  const r = rngFor('ns|' + night);
+  let g = null; for (let i = 0; i < 60 && !g; i++) g = genMap(r, tw.flags);
+  S = Object.assign(g, {
+    flags: tw.flags, tonight: tw.tonight, turns: MAX_TURNS, turnNo: 1, shield: false, hot: tw.flags.hotStick || 0,
+    stormRng: rngFor('storm|' + night), rows: [], sel: 0, over: false, climbN: 0, busy: false,
+    stats: { cleanClimb: 0, cleanSplice: 0, falls: 0, cleared: 0 },
+    crew: CREW_DEF.map((d, i) => Object.assign({}, d, { x: START[i][0], y: START[i][1], steps: d.move, acted: false }))
+  });
+  hud(); renderCrew(); msg('Tonight: <b>' + S.jobs.length + ' lines down</b>. Tap a crew member to start.');
+  $('#mapTwist').textContent = '⚡ ' + S.tonight.title;
+}
+const cell = (x, y) => S.grid[y][x];
+const crewAt = (x, y) => S.crew.find(c => c.x === x && c.y === y);
+const stormCount = () => S.grid.flat().filter(c => c.storm).length;
+const litCount = () => S.houses.filter(h => h.lit).length;
+const isProtected = (x, y) => S.jobs.some(j => j.fixed && Math.max(Math.abs(j.x - x), Math.abs(j.y - y)) <= 1);
+
+function reach(c) {
+  const out = new Map(); if (c.acted || c.steps <= 0) return out;
+  const q = [[c.x, c.y, 0]], seen = new Set([c.x + ',' + c.y]);
+  while (q.length) {
+    const [x, y, d] = q.shift();
+    if (d >= c.steps) continue;
+    for (const [a, b] of N4(x, y)) {
+      const k = a + ',' + b; if (seen.has(k)) continue; seen.add(k);
+      const t = cell(a, b); if (t.haz) continue;
+      const o = crewAt(a, b); if (!o) out.set(k, d + 1);
+      q.push([a, b, d + 1]);
+    }
+  }
+  return out;
+}
+function fixTargets(c) { if (c.acted) return []; return S.jobs.filter(j => !j.fixed && !j.blown && man(c, j) <= 1); }
+function clearTargets(c) {
+  if (c.acted) return [];
+  const out = [];
+  for (const [x, y] of [[c.x, c.y]].concat(N4(c.x, c.y))) {
+    const t = cell(x, y);
+    if (t.haz && c.clears.includes(t.haz)) out.push({ x, y, kind: t.haz });
+    if (t.job >= 0 && S.jobs[t.job].blown && c.clears.includes('transformer')) out.push({ x, y, kind: 'transformer' });
+  }
+  return out;
+}
+
+/* ---------- HUD / crew bar ---------- */
+function hud() {
+  $('#hTurns').textContent = S.turns;
+  $('#hLights').textContent = litCount() + '/' + S.houses.length;
+  $('#hStorm').style.width = Math.min(100, stormCount() / STORM_LIMIT * 100) + '%';
+  const c = S.crew[S.sel];
+  $('#fixBtn').disabled = S.over || !c || !fixTargets(c).length;
+  $('#clearBtn').disabled = S.over || !c || !clearTargets(c).length;
+}
+function renderCrew() {
+  $('#crewBar').innerHTML = S.crew.map((c, i) =>
+    '<button class="cb' + (i === S.sel ? ' sel' : '') + (c.acted ? ' done' : '') + '" data-crew="' + i + '"><span class="ci">' + SVG[c.id] + '</span>' + (i + 1) + ' ' + c.short +
+    '<em>' + (c.acted ? 'done' : c.ability) + '</em></button>').join('');
+  hud();
+}
+$('#crewBar').addEventListener('click', e => { const b = e.target.closest('[data-crew]'); if (b) selectCrew(+b.dataset.crew); });
+let msgT = 0;
+function msg(h) { $('#mapMsg').innerHTML = h; }
+function selectCrew(i) {
+  if (S.over || S.busy) return;
+  S.sel = i; beep(440 + i * 80, .05); const c = S.crew[i];
+  const bits = [];
+  if (c.acted) bits.push(c.name + ' is done this turn.');
+  else {
+    if (c.steps > 0) bits.push('Move up to <b>' + c.steps + '</b>.');
+    if (fixTargets(c).length) bits.push('<b>FIX</b> the pole next to you.');
+    if (clearTargets(c).length) bits.push('<b>CLEAR</b> the ' + clearTargets(c)[0].kind + '.');
+    if (bits.length === 0) bits.push('Nothing to do here. End the turn.');
+  }
+  msg('<b>' + c.name + '</b>: ' + bits.join(' '));
+  renderCrew();
+}
+
+/* ---------- map input ---------- */
+const mcv = $('#mapCv'), mctx = mcv.getContext('2d');
+mcv.addEventListener('pointerdown', e => {
+  if (cur !== 'map' || S.over || S.busy) return;
+  const r = mcv.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left) / r.width * W), y = Math.floor((e.clientY - r.top) / r.height * H);
+  if (x < 0 || y < 0 || x >= W || y >= H) return;
+  tapTile(x, y);
+});
+function tapTile(x, y) {
+  const c = S.crew[S.sel];
+  const o = crewAt(x, y);
+  if (o && o !== c) { selectCrew(S.crew.indexOf(o)); return; }
+  const rch = reach(c), k = x + ',' + y;
+  if (rch.has(k)) { moveCrew(c, x, y, rch.get(k)); return; }
+  const ct = clearTargets(c).find(t => t.x === x && t.y === y);
+  if (ct) { doClear(c, ct); return; }
+  const ft = fixTargets(c).find(j => j.x === x && j.y === y);
+  if (ft) { doFix(c, ft); return; }
+  const t = cell(x, y);
+  if (t.job >= 0 && !S.jobs[t.job].fixed) msg(S.jobs[t.job].blown ? 'That transformer is blown. Only <b>Dkorn</b> can clear it.' : 'Get next to that pole, then tap it to fix.');
+  else if (t.haz === 'tree') msg('A fallen tree. Only <b>Dkorn</b> can move it.');
+  else if (t.haz === 'debris') msg('Debris. <b>Tony</b> or <b>Dkorn</b> can clear it.');
+  else beep(160, .05);
+}
+function moveCrew(c, x, y, d) {
+  c.x = x; c.y = y; c.steps -= d; beep(330, .05, 'triangle');
+  selectCrew(S.sel);
+}
+function doClear(c, t) {
+  if (t.kind === 'transformer') S.jobs[cell(t.x, t.y).job].blown = false; else cell(t.x, t.y).haz = null;
+  S.stats.cleared++; beep(200, .12, 'sawtooth'); actDone(c);
+  msg('<b>' + c.name + '</b> cleared the ' + t.kind + '.');
+}
+function actDone(c) {
+  c.acted = true; c.steps = 0; renderCrew();
+  if (checkEnd()) return;
+  if (S.crew.every(k => k.acted)) setTimeout(() => { if (!S.over) endTurn(); }, 450);
+  else { const n = S.crew.findIndex(k => !k.acted); if (n >= 0) S.sel = n; renderCrew(); }
+}
+function endTurn() {
+  if (S.over || S.busy) return;
+  spreadStorm();
+  S.turns--; S.turnNo++;
+  S.crew.forEach(c => { c.acted = false; c.steps = c.move; });
+  S.sel = 0; beep(90, .25, 'sawtooth');
+  renderCrew();
+  if (!checkEnd()) msg('Turn ' + S.turnNo + '. The storm spreads. <b>' + S.turns + '</b> turns left.');
+}
+function spreadStorm() {
+  const ice = S.flags.stormType === 'ice';
+  const n = ice ? 1 : 2;
+  for (let k = 0; k < n; k++) {
+    const cand = S.grid.flat().filter(c => !c.storm && !isProtected(c.x, c.y) && N4(c.x, c.y).some(([a, b]) => cell(a, b).storm));
+    if (!cand.length) break;
+    const c = pick(S.stormRng, cand); c.storm = true;
+    if (c.job >= 0 && !S.jobs[c.job].fixed) S.jobs[c.job].sparking = true;
+    if (ice && !c.haz && c.job < 0 && c.house < 0 && !crewAt(c.x, c.y) && S.stormRng() < 0.5) c.haz = 'debris';
+  }
+}
+function checkEnd() {
+  if (S.over) return true;
+  if (S.jobs.every(j => j.fixed)) { endNight(true, 'Every light in the valley is back on.'); return true; }
+  if (stormCount() >= STORM_LIMIT) { endNight(false, 'The storm swallowed the valley.'); return true; }
+  if (S.turns <= 0) { endNight(false, 'Out of turns. The clock still says 12:49.'); return true; }
+  hud(); return false;
+}
+
+/* ---------- keyboard ---------- */
+window.addEventListener('keydown', e => {
+  if (cur === 'map' && S && !S.over && !S.busy) {
+    const c = S.crew[S.sel];
+    if (e.key >= '1' && e.key <= '3') selectCrew(+e.key - 1);
+    else if (/^Arrow/.test(e.key)) {
+      e.preventDefault();
+      const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+      const x = c.x + d[0], y = c.y + d[1];
+      if (x >= 0 && y >= 0 && x < W && y < H) tapTile(x, y);
+    }
+    else if (e.key === 'f' || e.key === 'F') $('#fixBtn').click();
+    else if (e.key === 'c' || e.key === 'C') $('#clearBtn').click();
+    else if (e.key === 'e' || e.key === 'E' || e.key === 'Enter') endTurn();
+  }
+});
+$('#fixBtn').onclick = () => { const c = S.crew[S.sel], t = fixTargets(c)[0]; if (t) doFix(c, t); };
+$('#clearBtn').onclick = () => { const c = S.crew[S.sel], t = clearTargets(c)[0]; if (t) doClear(c, t); };
+$('#endBtn').onclick = () => endTurn();
+
+/* ---------- map drawing ---------- */
+function drawMap(now) {
+  const ctx = mctx; ctx.setTransform(MS, 0, 0, MS, 0, 0); ctx.imageSmoothingEnabled = false;
+  const t = now / 1000, c = S.crew[S.sel];
+  const rch = S.over ? new Map() : reach(c);
+  const tgt = S.over ? [] : fixTargets(c).map(j => j.x + ',' + j.y).concat(clearTargets(c).map(k => k.x + ',' + k.y));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const g = cell(x, y), px = x * T, py = y * T;
+    ctx.fillStyle = g.road ? '#1d1b26' : '#0d1a13'; ctx.fillRect(px, py, T, T);
+    if (g.road) {
+      ctx.fillStyle = '#6b5a1a';
+      if (y === S.rr) for (let i = 4; i < T; i += 14) ctx.fillRect(px + i, py + 23, 7, 2);
+      if (x === S.rc) for (let i = 4; i < T; i += 14) ctx.fillRect(px + 23, py + i, 2, 7);
+    } else { ctx.fillStyle = '#16301f'; for (let i = 0; i < 5; i++) ctx.fillRect(px + ((x * 13 + y * 7 + i * 11) % 44), py + ((x * 5 + y * 17 + i * 19) % 44), 2, 2); }
+    if (isProtected(x, y)) { ctx.fillStyle = 'rgba(255,214,10,.08)'; ctx.fillRect(px, py, T, T); }
+    if (g.house >= 0) drawHouse(ctx, px, py, S.houses[g.house].lit, t);
+    if (g.job >= 0) drawPole(ctx, px, py, S.jobs[g.job], t);
+    if (g.haz === 'tree') drawTree(ctx, px, py);
+    if (g.haz === 'debris') drawDebris(ctx, px, py);
+    if (g.storm) {
+      ctx.fillStyle = 'rgba(96,36,190,' + (0.42 + 0.08 * Math.sin(t * 3 + x + y)) + ')'; ctx.fillRect(px, py, T, T);
+      ctx.strokeStyle = 'rgba(170,190,255,.35)'; ctx.lineWidth = 1;
+      for (let i = 0; i < 4; i++) { const rx = px + ((i * 13 + Math.floor(t * 40)) % 44), ry = py + ((i * 23 + Math.floor(t * 90)) % 40); ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 3, ry + 8); ctx.stroke(); }
+      if (((x * 7 + y * 3 + Math.floor(t * 2)) % 11) === 0) { ctx.fillStyle = '#fff36b'; ctx.beginPath(); ctx.moveTo(px + 28, py + 6); ctx.lineTo(px + 18, py + 26); ctx.lineTo(px + 25, py + 26); ctx.lineTo(px + 19, py + 42); ctx.lineTo(px + 32, py + 20); ctx.lineTo(px + 25, py + 20); ctx.closePath(); ctx.fill(); }
+    }
+    const k = x + ',' + y;
+    if (rch.has(k)) { ctx.strokeStyle = 'rgba(62,240,255,' + (0.55 + 0.3 * Math.sin(t * 6)) + ')'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.strokeRect(px + 3, py + 3, T - 6, T - 6); ctx.setLineDash([]); }
+    if (tgt.includes(k)) { ctx.strokeStyle = '#ff3ea5'; ctx.lineWidth = 3; ctx.strokeRect(px + 2, py + 2, T - 4, T - 4); }
+    ctx.strokeStyle = 'rgba(255,255,255,.04)'; ctx.lineWidth = 1; ctx.strokeRect(px + .5, py + .5, T - 1, T - 1);
+  }
+  S.crew.forEach((k, i) => {
+    const px = k.x * T, py = k.y * T;
+    ctx.globalAlpha = k.acted ? 0.55 : 1;
+    if (IMG[k.id].complete) ctx.drawImage(IMG[k.id], px + 3, py + 3, 42, 42);
+    ctx.globalAlpha = 1;
+    if (i === S.sel && !S.over) { ctx.strokeStyle = '#ffd60a'; ctx.lineWidth = 2; ctx.strokeRect(px + 1, py + 1, T - 2, T - 2); }
+  });
+}
+function drawHouse(ctx, px, py, lit, t) {
+  if (lit) { const g = ctx.createRadialGradient(px + 24, py + 30, 2, px + 24, py + 30, 26); g.addColorStop(0, 'rgba(255,214,10,.35)'); g.addColorStop(1, 'rgba(255,214,10,0)'); ctx.fillStyle = g; ctx.fillRect(px, py, T, T); }
+  ctx.fillStyle = '#2a2438'; ctx.fillRect(px + 10, py + 22, 28, 18);
+  ctx.fillStyle = '#4a3a5a'; ctx.beginPath(); ctx.moveTo(px + 7, py + 23); ctx.lineTo(px + 24, py + 9); ctx.lineTo(px + 41, py + 23); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = lit ? '#ffd60a' : '#07070c'; ctx.fillRect(px + 14, py + 26, 7, 6); ctx.fillRect(px + 27, py + 26, 7, 6);
+  ctx.fillStyle = '#1a1424'; ctx.fillRect(px + 21, py + 32, 6, 8);
+}
+function drawPole(ctx, px, py, j, t) {
+  ctx.fillStyle = '#8a5a32'; ctx.fillRect(px + 22, py + 6, 4, 38); ctx.fillRect(px + 11, py + 10, 26, 4);
+  ctx.fillStyle = '#cfd6e0'; ctx.fillRect(px + 12, py + 7, 3, 3); ctx.fillRect(px + 33, py + 7, 3, 3);
+  if (j.fixed) {
+    ctx.strokeStyle = '#7cff6b'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px, py + 10); ctx.lineTo(px + 13, py + 9); ctx.moveTo(px + 35, py + 9); ctx.lineTo(px + 48, py + 10); ctx.stroke();
+    ctx.fillStyle = '#7cff6b'; ctx.fillRect(px + 34, py + 34, 10, 10); ctx.fillStyle = '#000'; ctx.font = 'bold 10px monospace'; ctx.fillText('✓', px + 35, py + 43);
+  } else {
+    ctx.strokeStyle = '#ff4b3e'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px + 35, py + 10); ctx.lineTo(px + 40, py + 22); ctx.lineTo(px + 36, py + 30); ctx.lineTo(px + 42, py + 40); ctx.stroke();
+    if (Math.sin(t * 9 + px) > 0) { ctx.fillStyle = '#fff36b'; ctx.fillRect(px + 40, py + 38, 4, 4); ctx.fillRect(px + 44, py + 36, 2, 2); ctx.fillRect(px + 38, py + 43, 2, 2); }
+    if (j.sparking) { ctx.fillStyle = 'rgba(255,75,62,.35)'; ctx.fillRect(px + 2, py + 2, 8, 8); }
+  }
+  if (j.blown) {
+    ctx.fillStyle = '#6d7480'; ctx.fillRect(px + 8, py + 16, 11, 14); ctx.fillStyle = '#3a3f48'; ctx.fillRect(px + 8, py + 16, 11, 3);
+    const f = Math.sin(t * 12) > 0; ctx.fillStyle = f ? '#ff8a00' : '#ffd60a';
+    ctx.beginPath(); ctx.moveTo(px + 10, py + 16); ctx.lineTo(px + 13, py + 7); ctx.lineTo(px + 17, py + 16); ctx.fill();
+    ctx.fillStyle = '#000'; ctx.font = 'bold 9px monospace'; ctx.fillText('!', px + 12, py + 28);
+  }
+}
+function drawTree(ctx, px, py) {
+  ctx.save(); ctx.translate(px + 24, py + 26); ctx.rotate(-0.5);
+  ctx.fillStyle = '#5a3a1e'; ctx.fillRect(-18, -3, 34, 7);
+  ctx.fillStyle = '#1f6b34'; [[14, -6, 9], [18, 4, 8], [8, 2, 7]].forEach(([a, b, r]) => { ctx.beginPath(); ctx.arc(a, b, r, 0, 7); ctx.fill(); });
+  ctx.restore();
+}
+function drawDebris(ctx, px, py) {
+  ctx.fillStyle = '#6d6a75'; ctx.fillRect(px + 10, py + 28, 12, 8); ctx.fillRect(px + 20, py + 24, 10, 12); ctx.fillStyle = '#8f8b99'; ctx.fillRect(px + 28, py + 30, 9, 6);
+  ctx.fillStyle = '#ff8a00'; ctx.beginPath(); ctx.moveTo(px + 34, py + 14); ctx.lineTo(px + 39, py + 28); ctx.lineTo(px + 29, py + 28); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillRect(px + 32, py + 20, 5, 2);
+}
+function mapLoop(now) { if (cur === 'map' && S) drawMap(now); requestAnimationFrame(mapLoop); }
+requestAnimationFrame(mapLoop);
+
+/* ---------- the fix: map -> climb -> splice -> map ---------- */
+function doFix(c, job) {
+  if (S.busy) return;
+  S.busy = true; beep(523, .08); beep(784, .1);
+  startClimb({ who: c.name, sprite: c.climb, sparking: job.sparking, ice: S.flags.stormType === 'ice', shield: S.shield }, cl => {
+    S.shield = cl.shieldLeft;
+    if (cl.fell) {
+      S.turns -= 1; S.stats.falls++;
+      S.rows.push({ c: '⬛', s: '⬛' });
+      S.busy = false; show('map'); actDone(c);
+      if (!S.over) msg('<b>' + c.name + '</b> slid off the pole. Lost a turn. Try again next turn.');
+      return;
+    }
+    const cg = cl.hits === 0 ? 'clean' : cl.hits === 1 ? 'ok' : 'rough';
+    startSplice({ wires: S.flags.wires || 4, tag: !!S.flags.tagMode, sparking: job.sparking, job: c.short }, sp => {
+      const sg = sp.timedOut ? 'patch' : sp.mistakes === 0 ? 'clean' : 'ok';
+      const bits = [];
+      if (cg === 'clean') { S.turns += 1; S.stats.cleanClimb++; bits.push('Clean climb: <b>+1 turn</b>.'); }
+      if (cg === 'rough') { S.turns -= 1; bits.push('Rough climb: -1 turn.'); }
+      fixJob(job, sg);
+      if (sg === 'clean') { S.shield = true; S.stats.cleanSplice++; bits.push('Clean splice: storm pushed back + shield for the next climb.'); }
+      if (sg === 'patch') bits.push('Timer ran out. Temporary patch.');
+      if (c.pair) {
+        const p = S.jobs.filter(j => !j.fixed && !j.blown && man(j, job) <= 3).sort((a, b) => man(a, job) - man(b, job))[0];
+        if (p) { fixJob(p, sg === 'clean' ? 'ok' : sg); bits.push('The other guy fixed a second pole too!'); S.rows.push({ c: '🟦', s: '🟦' }); }
+      }
+      S.rows.push({ c: { clean: '🟩', ok: '🟨', rough: '🟥' }[cg], s: { clean: '🟩', ok: '🟨', patch: '🟥' }[sg] });
+      S.busy = false; show('map'); actDone(c);
+      if (!S.over) msg('<b>Lights on!</b> ' + bits.join(' '));
+    });
+  });
+}
+function fixJob(j, grade) {
+  j.fixed = true; j.grade = grade; j.sparking = false;
+  j.houses.forEach(h => S.houses[h].lit = true);
+  cell(j.x, j.y).storm = false;
+  if (grade === 'clean') N8(j.x, j.y).forEach(([x, y]) => cell(x, y).storm = false);
+  beep(880, .12, 'triangle');
+}
+
+/* ---------- MIDDLE LAYER: pole climb ---------- */
+const CL = { st: null };
+const ccv = $('#climbCv'), cctx = ccv.getContext('2d');
+const CW = 360, CH = 540, LX = [116, 180, 244], PY = 420, PPM = 24;
+function startClimb(opts, done) {
+  show('climb');
+  const r = rngFor('climb|' + night + '|' + (S.climbN++));
+  const st = { h: 0, lane: 1, rx: LX[1], hearts: 3, shield: !!opts.shield, inv: 0, slow: 0, haz: [], t: 0, spawn: 1.1, boost: false, hits: 0, target: 46, over: false, flash: 0, shake: 0, opts, r, done };
+  CL.st = st;
+  $('#cWho').textContent = opts.who.replace('The ', '');
+  $('#cHot').hidden = !(S.hot > 0); $('#cHotN').textContent = S.hot;
+  let last = performance.now();
+  const frame = now => {
+    if (CL.st !== st) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!st.over) climbStep(st, dt);
+    climbDraw(st);
+    climbHud(st);
+    if (!st.over) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+function climbSpawn(st) {
+  const types = ['branch', 'spark', 'gust'], w = [3, 3, 2];
+  if (st.opts.ice) { types.push('ice'); w.push(3); }
+  let k = st.r() * w.reduce((a, b) => a + b), ty = types[0];
+  for (let i = 0; i < types.length; i++) { if ((k -= w[i]) < 0) { ty = types[i]; break; } }
+  if (st.h > st.target - 7) return;
+  if (ty === 'gust') st.haz.push({ ty, side: st.r() < .5 ? 'L' : 'R', warn: 1.0, live: true });
+  else st.haz.push({ ty, lane: Math.floor(st.r() * 3), h: st.h + 19, live: true, j: st.r() });
+}
+function climbHit(st) {
+  if (st.inv > 0 || st.over) return;
+  if (st.shield) { st.shield = false; st.inv = 0.8; st.flash = 0.3; beep(990, .1, 'triangle'); return; }
+  st.hearts--; st.hits++; st.h = Math.max(0, st.h - 4); st.inv = 1.2; st.shake = 0.3; beep(110, .2, 'sawtooth');
+  if (st.hearts <= 0) climbFinish(st, true);
+}
+function climbFinish(st, fell) {
+  if (st.over) return; st.over = true;
+  if (!fell) beep(1046, .15, 'triangle');
+  setTimeout(() => { if (CL.st === st) CL.st = null; st.done({ fell, hits: st.hits, time: st.t, shieldLeft: st.shield }); }, fell ? 900 : 450);
+}
+function climbStep(st, dt) {
+  st.t += dt; st.inv -= dt; st.slow -= dt; st.flash -= dt; st.shake -= dt;
+  st.rx += (LX[st.lane] - st.rx) * Math.min(1, dt * 18);
+  st.h += (st.boost ? 8 : 5) * (st.slow > 0 ? 0.45 : 1) * dt;
+  st.spawn -= dt;
+  if (st.spawn <= 0) { climbSpawn(st); st.spawn = (st.opts.sparking ? 0.55 : 0.78) + st.r() * 0.3; }
+  for (const o of st.haz) {
+    if (!o.live) { if (o.blow > 0) o.blow -= dt; continue; }
+    if (o.ty === 'gust') {
+      o.warn -= dt;
+      if (o.warn <= 0) { o.live = false; o.blow = 0.4; const nl = st.lane + (o.side === 'L' ? 1 : -1); if (nl < 0 || nl > 2) climbHit(st); else st.lane = nl; beep(240, .15, 'triangle'); }
+      continue;
+    }
+    if (o.ty === 'branch') o.h -= 6 * dt;
+    if (o.lane === st.lane && Math.abs(o.h - st.h) < 0.9) { o.live = false; if (o.ty === 'ice') { st.slow = 1.2; beep(300, .08, 'triangle'); } else climbHit(st); }
+    if (o.h < st.h - 7) o.live = false;
+  }
+  st.haz = st.haz.filter(o => o.live || o.blow > 0);
+  if (!st.over && st.h >= st.target) climbFinish(st, false);
+}
+function climbDraw(st) {
+  const ctx = cctx; ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.save(); if (st.shake > 0) ctx.translate((Math.random() - .5) * 8, 0);
+  const g = ctx.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#05030f'); g.addColorStop(1, '#1d0d33');
+  ctx.fillStyle = g; ctx.fillRect(-10, 0, CW + 20, CH);
+  ctx.fillStyle = '#fff'; for (let i = 0; i < 24; i++) ctx.fillRect((i * 67) % CW, (i * 41 + st.h * 2) % 260, 1, 1);
+  if (Math.floor(st.t * 10) % 53 === 0) { ctx.fillStyle = 'rgba(200,210,255,.12)'; ctx.fillRect(0, 0, CW, CH); }
+  const gy = PY + 34 + st.h * PPM;
+  if (gy < CH + 80) {
+    ctx.fillStyle = '#0b0716'; for (let i = 0; i < 6; i++) { const hx = i * 64 - 10, hh = 40 + (i * 23) % 30; ctx.fillRect(hx, gy - hh, 50, hh); ctx.fillStyle = i % 2 ? '#0b0716' : '#2a2210'; ctx.fillRect(hx + 10, gy - hh + 12, 8, 8); ctx.fillStyle = '#0b0716'; }
+    ctx.fillStyle = '#0d1a13'; ctx.fillRect(0, gy, CW, 200);
+  }
+  ctx.strokeStyle = 'rgba(150,170,255,.25)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 46; i++) { const x = (i * 53 + st.t * 60) % CW, y = (i * 97 + st.t * 640) % CH; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 14); ctx.stroke(); }
+  ctx.fillStyle = '#6b4a2e'; ctx.fillRect(165, 0, 30, CH);
+  const off = (st.h * PPM) % 48;
+  for (let y = -48; y < CH + 48; y += 48) {
+    ctx.fillStyle = '#56381d'; ctx.fillRect(171, y + off, 3, 20); ctx.fillRect(186, y + off + 18, 2, 16);
+    ctx.fillStyle = '#9aa0a8'; ctx.fillRect(150, y + off + 8, 15, 4); ctx.fillRect(195, y + off + 32, 15, 4);
+  }
+  const ty = PY - (st.target - st.h) * PPM - 18;
+  if (ty > -80) {
+    ctx.fillStyle = '#7a5532'; ctx.fillRect(84, ty, 192, 10);
+    ctx.fillStyle = '#cfd6e0'; [96, 140, 220, 262].forEach(x => ctx.fillRect(x, ty - 10, 6, 10));
+    ctx.fillStyle = '#5b616c'; ctx.fillRect(200, ty + 14, 46, 34); ctx.fillStyle = '#ffd60a'; ctx.fillRect(204, ty + 18, 38, 6);
+    ctx.fillStyle = '#000'; ctx.font = 'bold 8px monospace'; ctx.fillText('SPLICE', 207, ty + 24);
+    ctx.strokeStyle = '#ff4b3e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(99, ty - 6); ctx.lineTo(60, ty + 30); ctx.lineTo(70, ty + 50); ctx.stroke();
+  }
+  for (const o of st.haz) {
+    if (o.ty === 'gust') {
+      const L = o.side === 'L';
+      if (o.live) {
+        const a = 0.35 + 0.35 * Math.sin(st.t * 22);
+        ctx.fillStyle = 'rgba(62,240,255,' + a + ')'; ctx.font = 'bold 22px monospace';
+        ctx.fillText(L ? '≫ WIND ≫' : '≪ WIND ≪', L ? 8 : CW - 128, PY - 46);
+      } else {
+        ctx.strokeStyle = 'rgba(220,240,255,.6)'; ctx.lineWidth = 2;
+        for (let i = 0; i < 6; i++) { const y = PY - 40 + i * 14, x0 = L ? (1 - o.blow / .4) * CW - 80 : o.blow / .4 * CW; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + 70, y); ctx.stroke(); }
+      }
+      continue;
+    }
+    const y = PY - (o.h - st.h) * PPM, x = LX[o.lane];
+    if (y < -40 || y > CH + 40) continue;
+    if (o.ty === 'spark') {
+      ctx.fillStyle = 'rgba(255,230,80,.25)'; ctx.beginPath(); ctx.arc(x, y, 20, 0, 7); ctx.fill();
+      ctx.fillStyle = Math.sin(st.t * 30 + o.j * 9) > 0 ? '#fff36b' : '#ffffff';
+      ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + st.t * 4, rr = i % 2 ? 6 : 15 + Math.random() * 3; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill();
+    } else if (o.ty === 'branch') {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(0.4 + o.j);
+      ctx.fillStyle = '#5a3a1e'; ctx.fillRect(-24, -3, 48, 6); ctx.fillStyle = '#2b8a46';
+      [[-16, -6], [0, 6], [16, -5]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(a, b, 7, 0, 7); ctx.fill(); });
+      ctx.restore();
+    } else if (o.ty === 'ice') {
+      ctx.fillStyle = 'rgba(170,230,255,.85)'; ctx.fillRect(x - 22, y - 5, 44, 10); ctx.fillStyle = '#fff'; ctx.fillRect(x - 16, y - 3, 10, 2);
+    }
+  }
+  ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(st.rx, PY - 2); ctx.quadraticCurveTo((st.rx + 180) / 2, PY + 14, st.rx < 180 ? 166 : 194, PY - 6); ctx.stroke();
+  if (st.shield) { ctx.strokeStyle = 'rgba(62,240,255,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(st.rx, PY - 4, 32, 0, 7); ctx.stroke(); }
+  if (!(st.inv > 0 && Math.floor(st.t * 16) % 2)) { const im = IMG[st.opts.sprite]; if (im.complete) ctx.drawImage(im, st.rx - 28, PY - 34, 56, 56); }
+  if (st.slow > 0) { ctx.fillStyle = '#aee6ff'; ctx.font = 'bold 12px monospace'; ctx.fillText('ICY!', st.rx - 14, PY + 36); }
+  if (st.flash > 0) { ctx.fillStyle = 'rgba(62,240,255,.25)'; ctx.fillRect(0, 0, CW, CH); }
+  if (st.t < 1.6) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(40, 200, 280, 70); ctx.fillStyle = '#ffd60a'; ctx.font = 'bold 16px monospace'; ctx.fillText('CLIMB TO THE SPLICE BOX', 60, 230); ctx.fillStyle = '#fff'; ctx.font = '12px monospace'; ctx.fillText('◀ ▶ dodge · hold ▲ to climb faster', 62, 252); }
+  if (st.over && st.hearts <= 0) { ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0, 220, CW, 60); ctx.fillStyle = '#ff4b3e'; ctx.font = 'bold 22px monospace'; ctx.fillText('SLID OFF THE POLE', 70, 258); }
+  ctx.restore();
+}
+function climbHud(st) {
+  $('#cHearts').textContent = '♥'.repeat(Math.max(0, st.hearts)) + '♡'.repeat(3 - Math.max(0, st.hearts));
+  $('#cHeight').textContent = Math.min(100, Math.floor(st.h / st.target * 100)) + '%';
+  $('#cGear').textContent = (st.shield ? '🛡 ' : '') + (S.hot > 0 ? '⚡' + S.hot : '') || '—';
+  if (!st.shield && !(S.hot > 0)) $('#cGear').textContent = '—';
+}
+function laneMove(d) { const st = CL.st; if (!st || st.over) return; st.lane = Math.max(0, Math.min(2, st.lane + d)); beep(380, .03); }
+function hotStick() { const st = CL.st; if (!st || st.over || !(S.hot > 0)) return; S.hot--; st.haz = st.haz.filter(o => o.ty === 'gust' && o.live); st.flash = 0.35; beep(1400, .2, 'sawtooth'); $('#cHotN').textContent = S.hot; if (!S.hot) $('#cHot').hidden = true; }
+window.addEventListener('keydown', e => {
+  if (cur !== 'climb' || !CL.st) return;
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); if (!e.repeat) laneMove(-1); }
+  else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); if (!e.repeat) laneMove(1); }
+  else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') { e.preventDefault(); CL.st.boost = true; }
+  else if (e.key === 'h' || e.key === 'H') hotStick();
+});
+window.addEventListener('keyup', e => { if (CL.st && (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ')) CL.st.boost = false; });
+const hold = (el, on, off) => { el.addEventListener('pointerdown', e => { e.preventDefault(); on(); }); if (off) ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => el.addEventListener(t, off)); };
+hold($('#cLeft'), () => laneMove(-1));
+hold($('#cRight'), () => laneMove(1));
+hold($('#cBoost'), () => { if (CL.st) CL.st.boost = true; }, () => { if (CL.st) CL.st.boost = false; });
+$('#cHot').addEventListener('click', hotStick);
+ccv.addEventListener('pointerdown', e => { const r = ccv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; if (x < 0.4) laneMove(-1); else if (x > 0.6) laneMove(1); else if (CL.st) { CL.st.boost = true; } });
+ccv.addEventListener('pointerup', () => { if (CL.st) CL.st.boost = false; });
+
+/* ---------- INNER LAYER: splice box ---------- */
+const WIRES = [{ n: 'Black', c: '#1b1b1b', s: '●' }, { n: 'Red', c: '#e8342f', s: '▲' }, { n: 'Blue', c: '#2f7bff', s: '■' }, { n: 'White', c: '#f2f2f2', s: '◆' }, { n: 'Green', c: '#2fd05a', s: '★' }];
+const TAGS = ['A1', 'B2', 'C3', 'D4', 'E5'];
+const SP = { st: null };
+function startSplice(opts, done) {
+  show('splice');
+  const n = opts.wires, r = rngFor('splice|' + night + '|' + S.climbN);
+  const order = shuffle(r, [...Array(n).keys()]);
+  const tags = shuffle(r, TAGS.slice(0, n));
+  const limit = (n >= 5 ? 15 : 12) - (opts.sparking ? 2 : 0);
+  const st = { n, order, tags, linked: new Set(), sel: null, miss: 0, tl: limit, limit, over: false, done, tag: opts.tag };
+  SP.st = st;
+  $('#sJob').textContent = opts.job;
+  $('#sMiss').textContent = '0';
+  $('#sMsg').innerHTML = opts.tag ? 'The far ends are <b>tagged</b>. Match each color to its tag.' : 'Tap a wire on the left, then its match on the right.';
+  const lg = $('#sLegend'); lg.hidden = !opts.tag;
+  lg.innerHTML = opts.tag ? WIRES.slice(0, n).map((w, i) => '<span><i style="background:' + w.c + '"></i>' + w.n + ' = <b>' + tags[i] + '</b></span>').join('') : '';
+  $('#sLeft').innerHTML = WIRES.slice(0, n).map((w, i) => '<button class="wire" data-side="L" data-i="' + i + '" style="--wc:' + w.c + '" aria-label="' + w.n + ' wire, left ' + (i + 1) + '"><span class="stub"></span>' + (i + 1) + (opts.tag ? '' : ' ' + w.s) + '</button>').join('');
+  $('#sRight').innerHTML = order.map((wi, k) => { const w = WIRES[wi]; return '<button class="wire" data-side="R" data-i="' + wi + '" style="--wc:' + (opts.tag ? '#8a8f99' : w.c) + '" aria-label="' + (opts.tag ? 'tag ' + tags[wi] : w.n) + ' end, right ' + (k + 1) + '"><span class="stub"></span>' + (opts.tag ? tags[wi] : w.s + ' ' + (k + 1)) + '</button>'; }).join('');
+  $('#sLines').innerHTML = '';
+  let last = performance.now();
+  const tick = now => {
+    if (SP.st !== st || st.over) return;
+    st.tl -= Math.min(0.1, (now - last) / 1000); last = now;
+    $('#sTime').style.width = Math.max(0, st.tl / st.limit * 100) + '%';
+    if (st.tl <= 0) { spliceEnd(st, true); return; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function spliceTap(side, i, el) {
+  const st = SP.st; if (!st || st.over || st.linked.has(i)) return;
+  if (side === 'L') { st.sel = i; document.querySelectorAll('#sLeft .wire').forEach(b => b.classList.toggle('sel', +b.dataset.i === i)); beep(500, .04); return; }
+  if (st.sel === null) { $('#sMsg').innerHTML = 'Pick a wire on the <b>left</b> first.'; return; }
+  if (i === st.sel) {
+    st.linked.add(i); beep(700 + st.linked.size * 80, .07, 'triangle');
+    document.querySelectorAll('.wire[data-i="' + i + '"]').forEach(b => { b.classList.add('ok'); b.classList.remove('sel'); });
+    st.sel = null; drawSpliceLines(st);
+    if (st.linked.size === st.n) spliceEnd(st, false);
+  } else {
+    st.miss++; st.tl -= 1; $('#sMiss').textContent = st.miss; beep(130, .12, 'sawtooth');
+    el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad');
+    $('#sMsg').innerHTML = 'Wrong match. <b>-1 second</b>.';
+  }
+}
+function drawSpliceLines(st) {
+  const box = $('#sBox').getBoundingClientRect();
+  let h = '';
+  for (const i of st.linked) {
+    const a = document.querySelector('#sLeft .wire[data-i="' + i + '"]').getBoundingClientRect();
+    const b = document.querySelector('#sRight .wire[data-i="' + i + '"]').getBoundingClientRect();
+    const x1 = a.right - box.left, y1 = a.top + a.height / 2 - box.top, x2 = b.left - box.left, y2 = b.top + b.height / 2 - box.top, mx = (x1 + x2) / 2;
+    h += '<path d="M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + x2 + ' ' + y2 + '" stroke="#000" stroke-width="9" fill="none"/><path d="M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + x2 + ' ' + y2 + '" stroke="' + WIRES[i].c + '" stroke-width="5" fill="none"/>';
+  }
+  $('#sLines').innerHTML = h;
+}
+function spliceEnd(st, timedOut) {
+  if (st.over) return; st.over = true;
+  $('#sMsg').innerHTML = timedOut ? '<b>Time!</b> Taping up a temporary patch…' : st.miss === 0 ? '<b>CLEAN SPLICE!</b>' : 'Spliced. ' + st.miss + ' slip' + (st.miss > 1 ? 's' : '') + '.';
+  beep(timedOut ? 120 : 1200, .2, 'triangle');
+  setTimeout(() => { if (SP.st === st) SP.st = null; st.done({ mistakes: st.miss, timedOut, timeLeft: Math.max(0, st.tl) }); }, 700);
+}
+$('#sBox').addEventListener('click', e => { const b = e.target.closest('.wire'); if (b) spliceTap(b.dataset.side, +b.dataset.i, b); });
+window.addEventListener('resize', () => { if (SP.st) drawSpliceLines(SP.st); });
+window.addEventListener('keydown', e => {
+  const st = SP.st; if (cur !== 'splice' || !st || st.over) return;
+  const k = +e.key; if (!(k >= 1 && k <= st.n)) return;
+  if (st.sel === null) { const i = k - 1; if (!st.linked.has(i)) spliceTap('L', i, document.querySelector('#sLeft .wire[data-i="' + i + '"]')); }
+  else { const wi = st.order[k - 1]; spliceTap('R', wi, document.querySelector('#sRight .wire[data-i="' + wi + '"]')); }
+});
+
+/* ---------- end of night, score, share ---------- */
+function scoreNow(win) {
+  let s = litCount() * 100 + S.stats.cleanClimb * 50 + S.stats.cleanSplice * 50 + S.stats.cleared * 10 - stormCount() * 5;
+  if (win) s += 300 + Math.max(0, S.turns) * 40;
+  return Math.max(0, s);
+}
+function emojiMap() {
+  let out = '';
+  for (let y = 0; y < H; y++) { for (let x = 0; x < W; x++) { const c = cell(x, y); let e = '⬛'; if (c.house >= 0) e = S.houses[c.house].lit ? '🟨' : '🟫'; else if (c.job >= 0) e = S.jobs[c.job].fixed ? '🟩' : '🟥'; if (c.storm && !(c.house >= 0 && S.houses[c.house].lit)) e = '🟪'; out += e; } out += '\n'; }
+  return out;
+}
+let shareText = '';
+function endNight(win, line) {
+  S.over = true; S.win = win;
+  const score = scoreNow(win);
+  let newClue = null;
+  if (!practice) {
+    store.plays = (store.plays || 0) + 1;
+    if (!(store.best[night] >= score)) store.best[night] = score;
+    const cl = clueFor(night);
+    if (cl && !store.clues[night]) { store.clues[night] = true; newClue = cl; }
+    save();
+  }
+  $('#rTitle').textContent = win ? 'LIGHTS ON!' : 'LINES STILL DOWN';
+  $('#rLine').innerHTML = line + '<br>' + litCount() + '/' + S.houses.length + ' houses lit · ' + Math.max(0, S.turns) + ' turns left' + (practice ? '<br><b>Practice night</b> (' + pretty(night) + '). Scores and clues only count on tonight’s real date.' : '');
+  $('#rScore').textContent = score;
+  $('#rBest').textContent = practice ? '' : 'Best tonight: ' + store.best[night];
+  const climbs = S.rows.map(r => r.c).join(''), splices = S.rows.map(r => r.s).join('');
+  const grid = emojiMap();
+  shareText = '⚡ Lines Down: Night Shift · ' + pretty(night) + '\n' + (win ? '💡 Lights on ' : '⛈️ Storm won · ') + litCount() + '/' + S.houses.length + ' lit · ' + Math.max(0, S.turns) + ' turns left\n' + grid + '🧗 ' + (climbs || '—') + '\n🔌 ' + (splices || '—') + '\nScore ' + score + '\n' + SITE;
+  $('#rGrid').textContent = grid + '🧗 ' + (climbs || '—') + '\n🔌 ' + (splices || '—');
+  const rc = $('#rClue');
+  if (newClue) { rc.hidden = false; rc.innerHTML = '<span class="gl">' + newClue.glyph + '</span><b>NEW NIGHT LOG PIECE: ' + newClue.title + '</b><p>' + newClue.text + '</p>'; }
+  else if (!practice && store.clues[night]) { rc.hidden = false; rc.innerHTML = '<b>Tonight’s piece is already in your Night Log.</b>'; }
+  else rc.hidden = true;
+  $('#shareNote').textContent = '';
+  beep(win ? 784 : 150, .3, 'triangle');
+  setTimeout(() => show('result'), 700);
+}
+$('#shareBtn').onclick = async () => {
+  try { if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ text: shareText }); return; } } catch (e) {}
+  try { await navigator.clipboard.writeText(shareText); $('#shareNote').textContent = 'Copied! Paste it anywhere.'; }
+  catch (e) { $('#shareNote').textContent = 'Copy this:\n' + shareText; }
+};
+$('#againBtn').onclick = () => { newNight(); show('map'); };
+
+/* ---------- Night Log (the meta-puzzle) ---------- */
+function renderLog() {
+  const pieces = CFG.clues.filter(c => store.clues[c.date]);
+  const lcv = $('#logCv'), ctx = lcv.getContext('2d'); ctx.setTransform(2, 0, 0, 2, 0, 0);
+  const M = CFG.hiddenMap, cols = M[0].length, rows = M.length, ts = 24;
+  const open = new Set(); pieces.forEach(p => { for (let x = p.reveal[0]; x <= p.reveal[1]; x++) open.add(x); });
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const px = x * ts, py = y * ts;
+    if (!open.has(x)) { ctx.fillStyle = (x + y) % 2 ? '#141024' : '#181230'; ctx.fillRect(px, py, ts, ts); ctx.fillStyle = '#2c2448'; ctx.fillRect(px + 10, py + 10, 3, 3); continue; }
+    const ch = M[y][x];
+    ctx.fillStyle = '#d8c79a'; ctx.fillRect(px, py, ts, ts);
+    ctx.fillStyle = '#c9b683'; ctx.fillRect(px + (x * 7) % 20, py + (y * 5) % 20, 3, 3);
+    if (ch === '~') { ctx.fillStyle = '#4a7fb0'; ctx.fillRect(px, py, ts, ts); ctx.fillStyle = '#7fb3e0'; ctx.fillRect(px + 4, py + 8, 10, 2); }
+    if (ch === '=') { ctx.fillStyle = '#7a6544'; ctx.fillRect(px, py + 8, ts, 8); }
+    if (ch === 'T') { ctx.fillStyle = '#3f6b3a'; ctx.beginPath(); ctx.arc(px + 12, py + 12, 8, 0, 7); ctx.fill(); }
+    if (ch === 'h') { ctx.fillStyle = '#6b4a2e'; ctx.fillRect(px + 6, py + 10, 12, 10); ctx.beginPath(); ctx.moveTo(px + 4, py + 11); ctx.lineTo(px + 12, py + 4); ctx.lineTo(px + 20, py + 11); ctx.fill(); }
+    if (ch === '?') { ctx.fillStyle = '#2a1e12'; ctx.fillRect(px + 2, py + 2, 20, 20); ctx.fillStyle = '#ff3ea5'; ctx.font = 'bold 16px monospace'; ctx.fillText('?', px + 7, py + 18); }
+  }
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, cols * ts - 2, rows * ts - 2);
+  const total = Math.max(CFG.cluePieces || 0, CFG.clues.length);
+  $('#logCount').textContent = pieces.length + ' of ' + total + ' pieces found.' + (pieces.length ? ' The pieces lead somewhere.' : ' Finish a night to find the first one.');
+  let h = '';
+  for (let i = 0; i < total; i++) {
+    const c = CFG.clues[i];
+    if (c && store.clues[c.date]) h += '<div class="pc"><b>#' + (i + 1) + ' · ' + c.kind.toUpperCase() + '</b><span class="gl">' + c.glyph + '</span><b>' + c.title + '</b><p>' + c.text + '</p></div>';
+    else h += '<div class="pc lock"><b>#' + (i + 1) + '</b><span class="gl">?</span><p>Locked. A future night holds this one.</p></div>';
+  }
+  $('#logPieces').innerHTML = h;
+  const best = Object.entries(store.best).sort((a, b) => a[0] < b[0] ? 1 : -1).slice(0, 10);
+  $('#logBest').innerHTML = best.length ? best.map(([d, s]) => '<li><b>' + pretty(d) + '</b> · ' + s + '</li>').join('') : '<li>No nights finished yet.</li>';
+  $('#logChanges').innerHTML = CFG.changelog.filter(c => c.date <= (practice ? night : realToday)).slice().reverse().map(c => '<li><b>' + pretty(c.date) + '</b> · ' + c.text + '</li>').join('') || '<li>v' + CFG.version + '</li>';
+}
+
+/* ---------- title ---------- */
+function initTitle() {
+  const tw = activeTwists(night);
+  $('#heroArt').innerHTML = SVG.dkorn;
+  document.querySelectorAll('.ci[data-sprite]').forEach(e => e.innerHTML = SVG[e.dataset.sprite]);
+  $('#twistBanner').innerHTML = '<b>' + (tw.isNew ? '⚡ TONIGHT’S TWIST' : '⚡ LATEST TWIST') + ' · ' + tw.tonight.title.toUpperCase() + '</b><p>' + tw.tonight.blurb + '</p>';
+  const b = store.best[night];
+  $('#nightLine').textContent = (practice ? 'PRACTICE · ' : 'NIGHT OF ') + pretty(night) + (b != null && !practice ? ' · Your best: ' + b : '');
+}
+$('#startBtn').onclick = () => { beep(660, .1); newNight(); show('map'); };
+$('#helpBtn').onclick = () => show('help');
+$('#logBtn').onclick = () => show('log');
+$('#muteBtn').onclick = () => setMute(!muted);
+setMute(muted);
+initTitle();
+
+/* test hooks (harmless for players) */
+window.NS_DEBUG = {
+  get S() { return S; }, SVG, get climb() { return CL.st; }, get splice() { return SP.st; }, get screen() { return cur; },
+  night, practice, activeTwists, tapTile, endTurn, selectCrew, store: () => store,
+  solveSplice(miss = 0) { const st = SP.st; if (!st) return; st.miss = miss; for (let i = 0; i < st.n; i++) if (!st.linked.has(i)) { st.sel = i; spliceTap('R', i, document.querySelector('#sRight .wire[data-i="' + i + '"]')); } },
+  finishClimb(hits = 0) { const st = CL.st; if (!st) return; st.hits = hits; st.hearts = 3 - hits; st.haz = []; st.h = st.target; }
+};
+})();
