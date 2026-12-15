@@ -39,6 +39,7 @@ Open twists.js and add one entry to twists:
 | hotStick: N | climb | N charges a night; HOT STICK (or H) clears sparks + branches |
 | wires: 5 | splice | five conductors, 15 s timer |
 | tagMode: true | splice | far ends show tags (A1…E5) instead of colors, with a legend |
+| stormType: "fog" | map | only tiles within 2 of a crew member are visible; downed poles blink through (one night only) |
 | jobs: N | map | number of downed poles (default 5) |
 
 A new kind of twist (a new crew member, a new storm type) = one config entry + a small code addition: read the flag in newNight() (map), startClimb()/climbSpawn() (climb) or startSplice() (splice). New crew go in CREW_DEF with an SVG sprite in SVG.
@@ -55,6 +56,7 @@ Add a clue to clues in twists.js:
 
 - kind: fragment, symbol or coordinate.
 - reveal: [firstCol, lastCol] of hiddenMap uncovered by this piece (12 cols, 0–11). The four queued pieces uncover 0–2, 3–5, 6–8, 9–11.
+- trail: optional [[x,y], ...] tiles of hiddenMap marked with red dots once that piece is found (used once every column is already open).
 - cluePieces sets how many slots the log shows (locked ones show ???). Raise it as the trail grows.
 - hiddenMap legend: . field, ~ river, = road, T trees, h house, ? the destination.
 - **Rule:** the pieces point toward the destination, but the UI never names it. Don't put its name in any clue text, title or the changelog until we decide to reveal it.
@@ -65,6 +67,7 @@ Add a clue to clues in twists.js:
 
 ## Changelog
 - 2026-12-14 · v1.0 · first release: three layers, daily seed, 4 queued twists (Dec 14–17), 4 queued clues, share grid, Night Log.
+- 2026-12-18 · Fog storm type (map layer) + clue #5 with the new trail marks on the Night Log map.
 
 ## Known gaps (v1)
 - A night in progress isn't saved; refreshing starts the night over.

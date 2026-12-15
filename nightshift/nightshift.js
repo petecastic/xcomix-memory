@@ -174,7 +174,7 @@ function newNight() {
     stats: { cleanClimb: 0, cleanSplice: 0, falls: 0, cleared: 0 },
     crew: CREW_DEF.map((d, i) => Object.assign({}, d, { x: START[i][0], y: START[i][1], steps: d.move, acted: false }))
   });
-  hud(); renderCrew(); msg('Tonight: <b>' + S.jobs.length + ' lines down</b>. Tap a crew member to start.');
+  hud(); renderCrew(); msg('Tonight: <b>' + S.jobs.length + ' lines down</b>. ' + (tw.flags.stormType === 'fog' ? 'Fog is in: you only see 2 tiles around your crew, but downed poles blink through. ' : '') + 'Tap a crew member to start.');
   $('#mapTwist').textContent = '⚡ ' + S.tonight.title;
 }
 const cell = (x, y) => S.grid[y][x];
@@ -355,6 +355,10 @@ function drawMap(now) {
       ctx.strokeStyle = 'rgba(170,190,255,.35)'; ctx.lineWidth = 1;
       for (let i = 0; i < 4; i++) { const rx = px + ((i * 13 + Math.floor(t * 40)) % 44), ry = py + ((i * 23 + Math.floor(t * 90)) % 40); ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 3, ry + 8); ctx.stroke(); }
       if (((x * 7 + y * 3 + Math.floor(t * 2)) % 11) === 0) { ctx.fillStyle = '#fff36b'; ctx.beginPath(); ctx.moveTo(px + 28, py + 6); ctx.lineTo(px + 18, py + 26); ctx.lineTo(px + 25, py + 26); ctx.lineTo(px + 19, py + 42); ctx.lineTo(px + 32, py + 20); ctx.lineTo(px + 25, py + 20); ctx.closePath(); ctx.fill(); }
+    }
+    if (S.flags.stormType === 'fog' && !S.over && !S.crew.some(m => Math.max(Math.abs(m.x - x), Math.abs(m.y - y)) <= 2)) {
+      ctx.fillStyle = 'rgba(146,156,172,' + (0.91 + 0.03 * Math.sin(t * 1.5 + x * 0.7 + y)) + ')'; ctx.fillRect(px, py, T, T);
+      if (g.job >= 0 && !S.jobs[g.job].fixed && Math.floor(t * 2 + x + y) % 2 === 0) { ctx.fillStyle = '#ff3ea5'; ctx.beginPath(); ctx.arc(px + 24, py + 12, 3, 0, 7); ctx.fill(); }
     }
     const k = x + ',' + y;
     if (rch.has(k)) { ctx.strokeStyle = 'rgba(62,240,255,' + (0.55 + 0.3 * Math.sin(t * 6)) + ')'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.strokeRect(px + 3, py + 3, T - 6, T - 6); ctx.setLineDash([]); }
@@ -734,6 +738,7 @@ function renderLog() {
     if (ch === 'h') { ctx.fillStyle = '#6b4a2e'; ctx.fillRect(px + 6, py + 10, 12, 10); ctx.beginPath(); ctx.moveTo(px + 4, py + 11); ctx.lineTo(px + 12, py + 4); ctx.lineTo(px + 20, py + 11); ctx.fill(); }
     if (ch === '?') { ctx.fillStyle = '#2a1e12'; ctx.fillRect(px + 2, py + 2, 20, 20); ctx.fillStyle = '#ff3ea5'; ctx.font = 'bold 16px monospace'; ctx.fillText('?', px + 7, py + 18); }
   }
+  pieces.forEach(p => (p.trail || []).forEach(([x, y]) => { if (!open.has(x)) return; ctx.fillStyle = '#c0242f'; ctx.beginPath(); ctx.arc(x * ts + 12, y * ts + 12, 3, 0, 7); ctx.fill(); }));
   ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, cols * ts - 2, rows * ts - 2);
   const total = Math.max(CFG.cluePieces || 0, CFG.clues.length);
   $('#logCount').textContent = pieces.length + ' of ' + total + ' pieces found.' + (pieces.length ? ' The pieces lead somewhere.' : ' Finish a night to find the first one.');

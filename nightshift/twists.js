@@ -20,7 +20,10 @@ window.NS_CONFIG = {
       flags: { hotStick: 2 } },
     { date: "2026-12-17", id: "five-wire", layer: "splice", title: "Splice pattern: Five-Wire Box",
       blurb: "A fifth conductor, and the far ends are tagged, not colored. Read the legend before the clock runs out.",
-      flags: { wires: 5, tagMode: true } }
+      flags: { wires: 5, tagMode: true } },
+    { date: "2026-12-18", id: "night-fog", layer: "map", title: "Storm type: Fog",
+      blurb: "Fog rolls up off the river. You only see two tiles around your crew, but downed poles still blink through the gray.",
+      flags: { stormType: "fog" }, persist: false }
   ],
 
   /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
@@ -34,7 +37,10 @@ window.NS_CONFIG = {
     { date: "2026-12-16", kind: "coordinate", glyph: "✛",  title: "Glove note",
       text: "Scrawled on the inside of a lineman's glove: GRID K-7. Walk east from the bridge.", reveal: [6, 8] },
     { date: "2026-12-17", kind: "fragment",   glyph: "◔",  title: "Hands that never move",
-      text: "Ask anyone in the valley what time it is. They all give the same answer.", reveal: [9, 11] }
+      text: "Ask anyone in the valley what time it is. They all give the same answer.", reveal: [9, 11] },
+    { date: "2026-12-18", kind: "fragment",   glyph: "▤",  title: "Soaked time card",
+      text: "A crew time card found in the fog. Every shift is punched in at 12:49, none punched out. Boot prints leave the road just past the bridge.",
+      reveal: [9, 11], trail: [[6, 2], [7, 3], [8, 3], [8, 4]] }
   ],
   cluePieces: 8,  /* total slots shown in the Night Log (locked slots show as ???) */
 
@@ -53,6 +59,7 @@ window.NS_CONFIG = {
     { date: "2026-12-14", text: "v1.0 — Night Shift opens. Storm map, pole climb, splice box, Night Log, daily seed, share grid." },
     { date: "2026-12-15", text: "Ice Storm night: slower storm, falling debris, icy poles." },
     { date: "2026-12-16", text: "Hot Stick added to the crew truck." },
-    { date: "2026-12-17", text: "Five-Wire Box with tagged ends." }
+    { date: "2026-12-17", text: "Five-Wire Box with tagged ends." },
+    { date: "2026-12-18", text: "Fog night: you only see two tiles around your crew." }
   ]
 };
