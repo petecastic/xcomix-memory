@@ -1,0 +1,77 @@
+# Lines Down: Night Shift — DEVLOG
+
+A game in a game in a game, made for the X-COMIX Arcade. Vanilla HTML/CSS/JS, no dependencies, all art drawn in code/SVG.
+
+| File | What it is |
+|---|---|
+| index.html | Page, screens, share tags (twitter:site @XComixArcade, twitter:creator @XComixWorld) |
+| nightshift.css | Retro CRT look |
+| nightshift.js | The game: storm map, pole climb, splice box, Night Log |
+| twists.js | **The daily config.** Twists, clues, hidden map, changelog |
+| share.png | 1200×630 share card |
+
+## The three layers
+1. **Storm map (outer).** 7×7 grid seeded from the local date (same map for everyone that day). 5 downed poles, 1 blown transformer, trees and debris. Storm starts in the NE corner and spreads 2 tiles a turn (it can't enter tiles next to a fixed pole). 14 turns. Lose if the storm covers 55% of the map or turns run out.
+   - Tony Two Trucks: moves 2, clears debris. Overnight Guys: a pair, one fix also fixes the closest downed pole within 3 tiles. Dkorn: clears debris, trees and blown transformers.
+2. **Pole climb (middle).** 3 lanes, auto climb, hold ▲ to go faster. Sparks, falling branches, wind gusts (warned, then push you one lane). 3 hits and you slide off (pole not fixed, -1 turn).
+3. **Splice box (inner).** Match 4 colored conductors (5 with the Five-Wire twist) under a 12 s timer. Wrong match = -1 s.
+
+**Feeding outward:** clean climb (0 hits) = +1 turn; 2 hits = -1 turn. Clean splice (0 mistakes) = storm cleared around that pole + a shield for the next climb. Timer out = temporary patch (pole fixed, no bonus).
+
+## Add a daily twist (the usual daily upgrade)
+Open twists.js and add one entry to twists:
+
+```js
+{ date: "2026-12-18", id: "night-fog", layer: "map", title: "Storm type: Fog",
+  blurb: "One line for the title-screen banner.",
+  flags: { stormType: "fog" }, persist: false }
+```
+
+- date is the player's local date. The newest twist on or before tonight is the "Tonight's twist" banner.
+- persist: false means only that night. Otherwise it stays on from then on (tools, crew, splice patterns).
+- Add a matching line to changelog. Entries only appear once their date arrives.
+
+**Flags the code understands today:**
+
+| flag | layer | effect |
+|---|---|---|
+| stormType: "ice" | map + climb | storm spreads 1/turn, drops debris, ice patches on the climb slow you |
+| hotStick: N | climb | N charges a night; HOT STICK (or H) clears sparks + branches |
+| wires: 5 | splice | five conductors, 15 s timer |
+| tagMode: true | splice | far ends show tags (A1…E5) instead of colors, with a legend |
+| stormType: "fog" | map | only tiles within 2 of a crew member are visible; downed poles blink through (one night only) |
+| gallop: true | climb | galloping-line hazard spans two lanes (lane and lane+1); dodge to the free lane, Hot Stick clears it (one night only) |
+| jobs: N | map | number of downed poles (default 5) |
+
+A new kind of twist (a new crew member, a new storm type) = one config entry + a small code addition: read the flag in newNight() (map), startClimb()/climbSpawn() (climb) or startSplice() (splice). New crew go in CREW_DEF with an SVG sprite in SVG.
+
+## The clue system (Night Log meta-puzzle)
+Every finished night (win or lose, on the real date) awards that date's piece once. Pieces live in localStorage key nightshift.v1 (clues: {date: true}). The Night Log shows a hidden map and the pieces found.
+
+Add a clue to clues in twists.js:
+
+```js
+{ date: "2026-12-18", kind: "symbol", glyph: "☼", title: "Short title",
+  text: "One or two lines the player reads.", reveal: [0, 2] }
+```
+
+- kind: fragment, symbol or coordinate.
+- reveal: [firstCol, lastCol] of hiddenMap uncovered by this piece (12 cols, 0–11). The four queued pieces uncover 0–2, 3–5, 6–8, 9–11.
+- trail: optional [[x,y], ...] tiles of hiddenMap marked with red dots once that piece is found (used once every column is already open).
+- cluePieces sets how many slots the log shows (locked ones show ???). Raise it as the trail grows.
+- hiddenMap legend: . field, ~ river, = road, T trees, h house, ? the destination.
+- **Rule:** the pieces point toward the destination, but the UI never names it. Don't put its name in any clue text, title or the changelog until we decide to reveal it.
+
+## Testing
+- ?date=YYYY-MM-DD plays any night as **practice** (no scores or clues saved). Use it to preview tomorrow's twist.
+- window.NS_DEBUG has test hooks (state, finishClimb, solveSplice). The headless Chrome harness lives outside the repo at /workspace/arcade_audit/nightshift/test.mjs.
+
+## Changelog
+- 2026-12-14 · v1.0 · first release: three layers, daily seed, 4 queued twists (Dec 14–17), 4 queued clues, share grid, Night Log.
+- 2026-12-18 · Fog storm type (map layer) + clue #5 with the new trail marks on the Night Log map.
+- 2026-12-19 · Galloping Line hazard (climb layer) + clue #6 (Wet paddle) extending the trail.
+
+## Known gaps (v1)
+- A night in progress isn't saved; refreshing starts the night over.
+- The date is the player's local date, so players in other time zones roll over at their own midnight.
+- Sound is simple beeps (off by default).

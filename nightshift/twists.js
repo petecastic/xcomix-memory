@@ -1,0 +1,72 @@
+/* Lines Down: Night Shift — daily config.
+   Add a twist or a clue by adding ONE entry below. See DEVLOG.md.
+   Dates are the player's local date, YYYY-MM-DD. */
+window.NS_CONFIG = {
+  version: "1.0.0",
+
+  /* TWISTS — each date can switch something on in any layer.
+     layer: "map" | "climb" | "splice" | "crew"
+     flags: merged into the night's rules (see DEVLOG.md for every flag).
+     persist:false = only on that one date. Otherwise it stays on from that date forward. */
+  twists: [
+    { date: "2026-12-14", id: "first-shift", layer: "map", title: "First Shift",
+      blurb: "Opening night. Five lines down, one blown transformer, and the storm is rolling in from the northeast.",
+      flags: {} },
+    { date: "2026-12-15", id: "ice-storm", layer: "map", title: "Storm type: Ice Storm",
+      blurb: "The storm moves slower tonight, but it drops debris as it goes and glazes the poles. Ice patches slow your climb.",
+      flags: { stormType: "ice" }, persist: false },
+    { date: "2026-12-16", id: "hot-stick", layer: "climb", title: "New tool: Hot Stick",
+      blurb: "Two charges a night. Tap HOT STICK on the climb to knock every spark and branch off the pole.",
+      flags: { hotStick: 2 } },
+    { date: "2026-12-17", id: "five-wire", layer: "splice", title: "Splice pattern: Five-Wire Box",
+      blurb: "A fifth conductor, and the far ends are tagged, not colored. Read the legend before the clock runs out.",
+      flags: { wires: 5, tagMode: true } },
+    { date: "2026-12-18", id: "night-fog", layer: "map", title: "Storm type: Fog",
+      blurb: "Fog rolls up off the river. You only see two tiles around your crew, but downed poles still blink through the gray.",
+      flags: { stormType: "fog" }, persist: false },
+    { date: "2026-12-19", id: "galloping-line", layer: "climb", title: "Hazard: Galloping Line",
+      blurb: "High wind sets a loose line jumping. It swings across two lanes at once, so find the one lane it can't reach. A Hot Stick knocks it clear.",
+      flags: { gallop: true }, persist: false }
+  ],
+
+  /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
+     kind: "fragment" | "symbol" | "coordinate"
+     reveal: [firstCol, lastCol] of hiddenMap that this piece uncovers. */
+  clues: [
+    { date: "2026-12-14", kind: "fragment",   glyph: "≈",  title: "Map scrap",
+      text: "A soaked scrap of road map. The river road bends north, past the last lit porch.", reveal: [0, 2] },
+    { date: "2026-12-15", kind: "symbol",     glyph: "⚙",  title: "Stamped gear",
+      text: "A gear stamped into a burnt fuse. Somebody built something big out here once.", reveal: [3, 5] },
+    { date: "2026-12-16", kind: "coordinate", glyph: "✛",  title: "Glove note",
+      text: "Scrawled on the inside of a lineman's glove: GRID K-7. Walk east from the bridge.", reveal: [6, 8] },
+    { date: "2026-12-17", kind: "fragment",   glyph: "◔",  title: "Hands that never move",
+      text: "Ask anyone in the valley what time it is. They all give the same answer.", reveal: [9, 11] },
+    { date: "2026-12-18", kind: "fragment",   glyph: "▤",  title: "Soaked time card",
+      text: "A crew time card found in the fog. Every shift is punched in at 12:49, none punched out. Boot prints leave the road just past the bridge.",
+      reveal: [9, 11], trail: [[6, 2], [7, 3], [8, 3], [8, 4]] },
+    { date: "2026-12-19", kind: "symbol",     glyph: "✺",  title: "Wet paddle",
+      text: "Snagged on the galloping line: a splintered wooden paddle, still dripping. The boot prints stop where the old water channel runs under the road. Listen. Something there used to turn.",
+      reveal: [9, 11], trail: [[9, 3], [10, 3]] }
+  ],
+  cluePieces: 8,  /* total slots shown in the Night Log (locked slots show as ???) */
+
+  /* The map the clues build. 12 cols x 6 rows. Never shown whole until every piece is in.
+     . field  ~ river  = road  T trees  h house  ? the destination */
+  hiddenMap: [
+    "TT.h~~..TT..",
+    "T...~~......",
+    "==h.~~======",
+    "..==~~=..T..",
+    ".h..~~=..?..",
+    "TT..~~=====."
+  ],
+
+  changelog: [
+    { date: "2026-12-14", text: "v1.0 — Night Shift opens. Storm map, pole climb, splice box, Night Log, daily seed, share grid." },
+    { date: "2026-12-15", text: "Ice Storm night: slower storm, falling debris, icy poles." },
+    { date: "2026-12-16", text: "Hot Stick added to the crew truck." },
+    { date: "2026-12-17", text: "Five-Wire Box with tagged ends." },
+    { date: "2026-12-18", text: "Fog night: you only see two tiles around your crew." },
+    { date: "2026-12-19", text: "Galloping Line night: a live line swings across two climb lanes." }
+  ]
+};

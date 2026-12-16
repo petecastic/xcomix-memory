@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lines Down: Night Shift · X-COMIX Arcade</title>
+<meta name="theme-color" content="#0a0812">
+<meta name="description" content="Send the crew. Climb the pole. Splice the box. A new storm every night in the 3 AM Valley. Free, no login.">
+<link rel="canonical" href="https://petecastic.github.io/xcomix-memory/nightshift/">
+<meta property="og:site_name" content="X-COMIX Arcade">
+<meta property="og:title" content="Lines Down: Night Shift · X-COMIX Arcade">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://petecastic.github.io/xcomix-memory/nightshift/">
+<meta property="og:description" content="Send the crew. Climb the pole. Splice the box. A new storm every night in the 3 AM Valley. Free, no login.">
+<meta property="og:image" content="https://petecastic.github.io/xcomix-memory/nightshift/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lines Down: Night Shift. A storm map, a pole climb and a splice box, three games in one.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@XComixArcade">
+<meta name="twitter:creator" content="@XComixWorld">
+<meta name="twitter:title" content="Lines Down: Night Shift · X-COMIX Arcade">
+<meta name="twitter:description" content="Send the crew. Climb the pole. Splice the box. A new storm every night in the 3 AM Valley. Free, no login.">
+<meta name="twitter:image" content="https://petecastic.github.io/xcomix-memory/nightshift/share.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="nightshift.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="../">X-<span>COMIX</span></a>
+  <nav aria-label="Arcade"><a href="../">Arcade</a><a href="../#play">All games</a><a href="../about/">About</a></nav>
+  <button id="muteBtn" class="mini" aria-pressed="false" title="Sound">🔇 Sound off</button>
+</header>
+<main id="app">
+
+<section id="scr-title" class="screen on" aria-label="Title">
+  <p class="kicker">X-COMIX ARCADE · NEW GAME</p>
+  <h1>LINES DOWN<br><span>NIGHT SHIFT</span></h1>
+  <p class="tag">A game in a game in a game.</p>
+  <div class="hero">
+    <div class="clock" aria-label="Clock stuck at 12:49"><b>12:49</b><small>A.M.</small></div>
+    <div id="heroArt" class="heroArt" aria-hidden="true"></div>
+  </div>
+  <div class="twist" id="twistBanner"></div>
+  <p class="night" id="nightLine"></p>
+  <div class="row">
+    <button id="startBtn" class="btn big go">▶ START NIGHT</button>
+  </div>
+  <div class="row">
+    <button id="helpBtn" class="btn">How to play</button>
+    <button id="logBtn" class="btn">📓 Night Log</button>
+  </div>
+  <p class="fine">Free. No login. Saves on this device. Same storm for everyone tonight.</p>
+</section>
+
+<section id="scr-help" class="screen" aria-label="How to play">
+  <h2>HOW TO PLAY</h2>
+  <ol class="how">
+    <li><b>1 · STORM MAP.</b> Tap a crew member, tap a glowing tile to move, then tap a downed pole <i>(red)</i> to fix it or a blocker to clear it. Hit END TURN and the storm spreads. Light every house before the storm covers the valley or your turns run out.</li>
+    <li><b>2 · POLE CLIMB.</b> Fixing a pole drops you on the job. Switch sides with ◀ ▶ (or arrow keys / A D) to dodge sparks, branches and wind. Hold ▲ (or Up / Space) to climb faster. No hits = a turn saved.</li>
+    <li><b>3 · SPLICE BOX.</b> At the top, tap a wire on the left, then its match on the right (or press number keys). A clean splice pushes the storm back and gives your next climb a shield.</li>
+  </ol>
+  <h3>THE CREW</h3>
+  <ul class="crewlist">
+    <li><span class="ci" data-sprite="tony"></span><b>Tony Two Trucks</b> moves 2 tiles and tows debris.</li>
+    <li><span class="ci" data-sprite="ovn"></span><b>The Overnight Guys</b> are a pair: one fix also fixes a second downed pole nearby.</li>
+    <li><span class="ci" data-sprite="dkorn"></span><b>Dkorn</b> clears the big stuff: fallen trees and blown transformers.</li>
+  </ul>
+  <p class="fine">Each finished night adds a piece to your Night Log. The pieces lead somewhere.</p>
+  <button class="btn back" data-go="title">◀ Back</button>
+</section>
+
+<section id="scr-map" class="screen" aria-label="Storm map">
+  <div class="hud">
+    <div class="hclock"><b>12:49</b><small>CLOCK</small></div>
+    <div><small>TURNS LEFT</small><b id="hTurns">14</b></div>
+    <div><small>LIGHTS</small><b id="hLights">0/0</b></div>
+    <div class="stormbox"><small>STORM</small><div class="bar"><i id="hStorm"></i></div></div>
+  </div>
+  <div class="chip" id="mapTwist"></div>
+  <canvas id="mapCv" width="672" height="672" aria-label="Storm map grid"></canvas>
+  <p id="mapMsg" class="msg" role="status" aria-live="polite"></p>
+  <div class="crew" id="crewBar"></div>
+  <div class="row acts">
+    <button id="fixBtn" class="btn">🔧 FIX</button>
+    <button id="clearBtn" class="btn">🪓 CLEAR</button>
+    <button id="endBtn" class="btn go">END TURN ▶</button>
+  </div>
+  <p class="fine keys">Keys: 1 2 3 crew · arrows move · F fix · C clear · E end turn</p>
+</section>
+
+<section id="scr-climb" class="screen" aria-label="Pole climb">
+  <div class="hud slim">
+    <div><small>JOB</small><b id="cWho">—</b></div>
+    <div><small>HITS LEFT</small><b id="cHearts">♥♥♥</b></div>
+    <div><small>HEIGHT</small><b id="cHeight">0%</b></div>
+    <div><small>GEAR</small><b id="cGear">—</b></div>
+  </div>
+  <canvas id="climbCv" width="720" height="1080" aria-label="Pole climb"></canvas>
+  <div class="pad">
+    <button id="cLeft" class="btn padb" aria-label="Move left">◀</button>
+    <button id="cBoost" class="btn padb go" aria-label="Climb faster (hold)">▲ HOLD</button>
+    <button id="cRight" class="btn padb" aria-label="Move right">▶</button>
+  </div>
+  <button id="cHot" class="btn hot" hidden>⚡ HOT STICK ×<span id="cHotN">0</span></button>
+</section>
+
+<section id="scr-splice" class="screen" aria-label="Splice box">
+  <div class="hud slim">
+    <div><small>SPLICE BOX</small><b id="sJob">—</b></div>
+    <div><small>MISTAKES</small><b id="sMiss">0</b></div>
+  </div>
+  <div class="timer"><i id="sTime"></i></div>
+  <p class="msg" id="sMsg">Tap a wire on the left, then its match on the right.</p>
+  <div class="legend" id="sLegend" hidden></div>
+  <div class="sbox" id="sBox">
+    <svg id="sLines" aria-hidden="true"></svg>
+    <div class="scol" id="sLeft"></div>
+    <div class="scol" id="sRight"></div>
+  </div>
+</section>
+
+<section id="scr-result" class="screen" aria-label="Night over">
+  <h2 id="rTitle">NIGHT OVER</h2>
+  <p id="rLine" class="msg"></p>
+  <div class="score"><small>SCORE</small><b id="rScore">0</b><small id="rBest"></small></div>
+  <pre id="rGrid" class="grid"></pre>
+  <div id="rClue" class="cluecard" hidden></div>
+  <div class="row">
+    <button id="shareBtn" class="btn go">📋 SHARE RESULT</button>
+    <button id="againBtn" class="btn">↻ PLAY AGAIN</button>
+  </div>
+  <div class="row">
+    <button class="btn" data-go="log">📓 Night Log</button>
+    <button class="btn" data-go="title">◀ Title</button>
+  </div>
+  <p class="fine" id="shareNote"></p>
+</section>
+
+<section id="scr-log" class="screen" aria-label="Night Log">
+  <h2>📓 NIGHT LOG</h2>
+  <p class="fine">Every finished night leaves a piece behind. Put them together.</p>
+  <canvas id="logCv" width="576" height="288" aria-label="Hidden map pieces"></canvas>
+  <p class="fine" id="logCount"></p>
+  <div id="logPieces" class="pieces"></div>
+  <h3>BEST NIGHTS</h3>
+  <ul id="logBest" class="best"></ul>
+  <h3>CHANGELOG</h3>
+  <ul id="logChanges" class="changes"></ul>
+  <button class="btn back" data-go="title">◀ Back</button>
+</section>
+
+</main>
+<footer>X-COMIX Arcade · <a href="../">more free games</a> · <a href="DEVLOG.md">devlog</a></footer>
+<script src="twists.js"></script>
+<script src="nightshift.js"></script>
+</body>
+</html>
