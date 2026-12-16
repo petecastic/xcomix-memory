@@ -416,7 +416,7 @@ requestAnimationFrame(mapLoop);
 function doFix(c, job) {
   if (S.busy) return;
   S.busy = true; beep(523, .08); beep(784, .1);
-  startClimb({ who: c.name, sprite: c.climb, sparking: job.sparking, ice: S.flags.stormType === 'ice', shield: S.shield }, cl => {
+  startClimb({ who: c.name, sprite: c.climb, sparking: job.sparking, ice: S.flags.stormType === 'ice', gallop: !!S.flags.gallop, shield: S.shield }, cl => {
     S.shield = cl.shieldLeft;
     if (cl.fell) {
       S.turns -= 1; S.stats.falls++;
@@ -477,10 +477,12 @@ function startClimb(opts, done) {
 function climbSpawn(st) {
   const types = ['branch', 'spark', 'gust'], w = [3, 3, 2];
   if (st.opts.ice) { types.push('ice'); w.push(3); }
+  if (st.opts.gallop) { types.push('gallop'); w.push(2); }
   let k = st.r() * w.reduce((a, b) => a + b), ty = types[0];
   for (let i = 0; i < types.length; i++) { if ((k -= w[i]) < 0) { ty = types[i]; break; } }
   if (st.h > st.target - 7) return;
   if (ty === 'gust') st.haz.push({ ty, side: st.r() < .5 ? 'L' : 'R', warn: 1.0, live: true });
+  else if (ty === 'gallop') st.haz.push({ ty, lane: st.r() < .5 ? 0 : 1, h: st.h + 19, live: true, j: st.r() }); /* covers lane and lane+1 */
   else st.haz.push({ ty, lane: Math.floor(st.r() * 3), h: st.h + 19, live: true, j: st.r() });
 }
 function climbHit(st) {
@@ -508,7 +510,8 @@ function climbStep(st, dt) {
       continue;
     }
     if (o.ty === 'branch') o.h -= 6 * dt;
-    if (o.lane === st.lane && Math.abs(o.h - st.h) < 0.9) { o.live = false; if (o.ty === 'ice') { st.slow = 1.2; beep(300, .08, 'triangle'); } else climbHit(st); }
+    const inLane = o.ty === 'gallop' ? (st.lane === o.lane || st.lane === o.lane + 1) : o.lane === st.lane;
+    if (inLane && Math.abs(o.h - st.h) < 0.9) { o.live = false; if (o.ty === 'ice') { st.slow = 1.2; beep(300, .08, 'triangle'); } else climbHit(st); }
     if (o.h < st.h - 7) o.live = false;
   }
   st.haz = st.haz.filter(o => o.live || o.blow > 0);
@@ -557,6 +560,13 @@ function climbDraw(st) {
     }
     const y = PY - (o.h - st.h) * PPM, x = LX[o.lane];
     if (y < -40 || y > CH + 40) continue;
+    if (o.ty === 'gallop') {
+      const x0 = LX[o.lane] - 30, x1 = LX[o.lane + 1] + 30, sag = 14 * Math.sin(st.t * 9 + o.j * 6);
+      ctx.strokeStyle = 'rgba(255,120,40,.35)'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x0, y); ctx.quadraticCurveTo((x0 + x1) / 2, y + sag, x1, y); ctx.stroke();
+      ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0, y); ctx.quadraticCurveTo((x0 + x1) / 2, y + sag, x1, y); ctx.stroke();
+      ctx.fillStyle = '#fff36b'; [x0, x1].forEach(xx => { ctx.beginPath(); ctx.arc(xx, y, 4, 0, 7); ctx.fill(); });
+      continue;
+    }
     if (o.ty === 'spark') {
       ctx.fillStyle = 'rgba(255,230,80,.25)'; ctx.beginPath(); ctx.arc(x, y, 20, 0, 7); ctx.fill();
       ctx.fillStyle = Math.sin(st.t * 30 + o.j * 9) > 0 ? '#fff36b' : '#ffffff';

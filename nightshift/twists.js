@@ -23,7 +23,10 @@ window.NS_CONFIG = {
       flags: { wires: 5, tagMode: true } },
     { date: "2026-12-18", id: "night-fog", layer: "map", title: "Storm type: Fog",
       blurb: "Fog rolls up off the river. You only see two tiles around your crew, but downed poles still blink through the gray.",
-      flags: { stormType: "fog" }, persist: false }
+      flags: { stormType: "fog" }, persist: false },
+    { date: "2026-12-19", id: "galloping-line", layer: "climb", title: "Hazard: Galloping Line",
+      blurb: "High wind sets a loose line jumping. It swings across two lanes at once, so find the one lane it can't reach. A Hot Stick knocks it clear.",
+      flags: { gallop: true }, persist: false }
   ],
 
   /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
@@ -40,7 +43,10 @@ window.NS_CONFIG = {
       text: "Ask anyone in the valley what time it is. They all give the same answer.", reveal: [9, 11] },
     { date: "2026-12-18", kind: "fragment",   glyph: "▤",  title: "Soaked time card",
       text: "A crew time card found in the fog. Every shift is punched in at 12:49, none punched out. Boot prints leave the road just past the bridge.",
-      reveal: [9, 11], trail: [[6, 2], [7, 3], [8, 3], [8, 4]] }
+      reveal: [9, 11], trail: [[6, 2], [7, 3], [8, 3], [8, 4]] },
+    { date: "2026-12-19", kind: "symbol",     glyph: "✺",  title: "Wet paddle",
+      text: "Snagged on the galloping line: a splintered wooden paddle, still dripping. The boot prints stop where the old water channel runs under the road. Listen. Something there used to turn.",
+      reveal: [9, 11], trail: [[9, 3], [10, 3]] }
   ],
   cluePieces: 8,  /* total slots shown in the Night Log (locked slots show as ???) */
 
@@ -60,6 +66,7 @@ window.NS_CONFIG = {
     { date: "2026-12-15", text: "Ice Storm night: slower storm, falling debris, icy poles." },
     { date: "2026-12-16", text: "Hot Stick added to the crew truck." },
     { date: "2026-12-17", text: "Five-Wire Box with tagged ends." },
-    { date: "2026-12-18", text: "Fog night: you only see two tiles around your crew." }
+    { date: "2026-12-18", text: "Fog night: you only see two tiles around your crew." },
+    { date: "2026-12-19", text: "Galloping Line night: a live line swings across two climb lanes." }
   ]
 };
