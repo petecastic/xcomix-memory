@@ -174,7 +174,7 @@ function newNight() {
     stats: { cleanClimb: 0, cleanSplice: 0, falls: 0, cleared: 0 },
     crew: CREW_DEF.map((d, i) => Object.assign({}, d, { x: START[i][0], y: START[i][1], steps: d.move, acted: false }))
   });
-  hud(); renderCrew(); msg('Tonight: <b>' + S.jobs.length + ' lines down</b>. Tap a crew member to start.');
+  hud(); renderCrew(); msg('Tonight: <b>' + S.jobs.length + ' lines down</b>. ' + (tw.flags.stormType === 'fog' ? 'Fog is in: you only see 2 tiles around your crew, but downed poles blink through. ' : '') + 'Tap a crew member to start.');
   $('#mapTwist').textContent = '⚡ ' + S.tonight.title;
 }
 const cell = (x, y) => S.grid[y][x];
@@ -356,6 +356,10 @@ function drawMap(now) {
       for (let i = 0; i < 4; i++) { const rx = px + ((i * 13 + Math.floor(t * 40)) % 44), ry = py + ((i * 23 + Math.floor(t * 90)) % 40); ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 3, ry + 8); ctx.stroke(); }
       if (((x * 7 + y * 3 + Math.floor(t * 2)) % 11) === 0) { ctx.fillStyle = '#fff36b'; ctx.beginPath(); ctx.moveTo(px + 28, py + 6); ctx.lineTo(px + 18, py + 26); ctx.lineTo(px + 25, py + 26); ctx.lineTo(px + 19, py + 42); ctx.lineTo(px + 32, py + 20); ctx.lineTo(px + 25, py + 20); ctx.closePath(); ctx.fill(); }
     }
+    if (S.flags.stormType === 'fog' && !S.over && !S.crew.some(m => Math.max(Math.abs(m.x - x), Math.abs(m.y - y)) <= 2)) {
+      ctx.fillStyle = 'rgba(146,156,172,' + (0.91 + 0.03 * Math.sin(t * 1.5 + x * 0.7 + y)) + ')'; ctx.fillRect(px, py, T, T);
+      if (g.job >= 0 && !S.jobs[g.job].fixed && Math.floor(t * 2 + x + y) % 2 === 0) { ctx.fillStyle = '#ff3ea5'; ctx.beginPath(); ctx.arc(px + 24, py + 12, 3, 0, 7); ctx.fill(); }
+    }
     const k = x + ',' + y;
     if (rch.has(k)) { ctx.strokeStyle = 'rgba(62,240,255,' + (0.55 + 0.3 * Math.sin(t * 6)) + ')'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.strokeRect(px + 3, py + 3, T - 6, T - 6); ctx.setLineDash([]); }
     if (tgt.includes(k)) { ctx.strokeStyle = '#ff3ea5'; ctx.lineWidth = 3; ctx.strokeRect(px + 2, py + 2, T - 4, T - 4); }
@@ -412,7 +416,7 @@ requestAnimationFrame(mapLoop);
 function doFix(c, job) {
   if (S.busy) return;
   S.busy = true; beep(523, .08); beep(784, .1);
-  startClimb({ who: c.name, sprite: c.climb, sparking: job.sparking, ice: S.flags.stormType === 'ice', shield: S.shield }, cl => {
+  startClimb({ who: c.name, sprite: c.climb, sparking: job.sparking, ice: S.flags.stormType === 'ice', gallop: !!S.flags.gallop, shield: S.shield }, cl => {
     S.shield = cl.shieldLeft;
     if (cl.fell) {
       S.turns -= 1; S.stats.falls++;
@@ -473,10 +477,12 @@ function startClimb(opts, done) {
 function climbSpawn(st) {
   const types = ['branch', 'spark', 'gust'], w = [3, 3, 2];
   if (st.opts.ice) { types.push('ice'); w.push(3); }
+  if (st.opts.gallop) { types.push('gallop'); w.push(2); }
   let k = st.r() * w.reduce((a, b) => a + b), ty = types[0];
   for (let i = 0; i < types.length; i++) { if ((k -= w[i]) < 0) { ty = types[i]; break; } }
   if (st.h > st.target - 7) return;
   if (ty === 'gust') st.haz.push({ ty, side: st.r() < .5 ? 'L' : 'R', warn: 1.0, live: true });
+  else if (ty === 'gallop') st.haz.push({ ty, lane: st.r() < .5 ? 0 : 1, h: st.h + 19, live: true, j: st.r() }); /* covers lane and lane+1 */
   else st.haz.push({ ty, lane: Math.floor(st.r() * 3), h: st.h + 19, live: true, j: st.r() });
 }
 function climbHit(st) {
@@ -504,7 +510,8 @@ function climbStep(st, dt) {
       continue;
     }
     if (o.ty === 'branch') o.h -= 6 * dt;
-    if (o.lane === st.lane && Math.abs(o.h - st.h) < 0.9) { o.live = false; if (o.ty === 'ice') { st.slow = 1.2; beep(300, .08, 'triangle'); } else climbHit(st); }
+    const inLane = o.ty === 'gallop' ? (st.lane === o.lane || st.lane === o.lane + 1) : o.lane === st.lane;
+    if (inLane && Math.abs(o.h - st.h) < 0.9) { o.live = false; if (o.ty === 'ice') { st.slow = 1.2; beep(300, .08, 'triangle'); } else climbHit(st); }
     if (o.h < st.h - 7) o.live = false;
   }
   st.haz = st.haz.filter(o => o.live || o.blow > 0);
@@ -553,6 +560,13 @@ function climbDraw(st) {
     }
     const y = PY - (o.h - st.h) * PPM, x = LX[o.lane];
     if (y < -40 || y > CH + 40) continue;
+    if (o.ty === 'gallop') {
+      const x0 = LX[o.lane] - 30, x1 = LX[o.lane + 1] + 30, sag = 14 * Math.sin(st.t * 9 + o.j * 6);
+      ctx.strokeStyle = 'rgba(255,120,40,.35)'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x0, y); ctx.quadraticCurveTo((x0 + x1) / 2, y + sag, x1, y); ctx.stroke();
+      ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0, y); ctx.quadraticCurveTo((x0 + x1) / 2, y + sag, x1, y); ctx.stroke();
+      ctx.fillStyle = '#fff36b'; [x0, x1].forEach(xx => { ctx.beginPath(); ctx.arc(xx, y, 4, 0, 7); ctx.fill(); });
+      continue;
+    }
     if (o.ty === 'spark') {
       ctx.fillStyle = 'rgba(255,230,80,.25)'; ctx.beginPath(); ctx.arc(x, y, 20, 0, 7); ctx.fill();
       ctx.fillStyle = Math.sin(st.t * 30 + o.j * 9) > 0 ? '#fff36b' : '#ffffff';
@@ -734,6 +748,7 @@ function renderLog() {
     if (ch === 'h') { ctx.fillStyle = '#6b4a2e'; ctx.fillRect(px + 6, py + 10, 12, 10); ctx.beginPath(); ctx.moveTo(px + 4, py + 11); ctx.lineTo(px + 12, py + 4); ctx.lineTo(px + 20, py + 11); ctx.fill(); }
     if (ch === '?') { ctx.fillStyle = '#2a1e12'; ctx.fillRect(px + 2, py + 2, 20, 20); ctx.fillStyle = '#ff3ea5'; ctx.font = 'bold 16px monospace'; ctx.fillText('?', px + 7, py + 18); }
   }
+  pieces.forEach(p => (p.trail || []).forEach(([x, y]) => { if (!open.has(x)) return; ctx.fillStyle = '#c0242f'; ctx.beginPath(); ctx.arc(x * ts + 12, y * ts + 12, 3, 0, 7); ctx.fill(); }));
   ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, cols * ts - 2, rows * ts - 2);
   const total = Math.max(CFG.cluePieces || 0, CFG.clues.length);
   $('#logCount').textContent = pieces.length + ' of ' + total + ' pieces found.' + (pieces.length ? ' The pieces lead somewhere.' : ' Finish a night to find the first one.');
