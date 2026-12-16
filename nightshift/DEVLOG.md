@@ -40,6 +40,7 @@ Open twists.js and add one entry to twists:
 | wires: 5 | splice | five conductors, 15 s timer |
 | tagMode: true | splice | far ends show tags (A1…E5) instead of colors, with a legend |
 | stormType: "fog" | map | only tiles within 2 of a crew member are visible; downed poles blink through (one night only) |
+| gallop: true | climb | galloping-line hazard spans two lanes (lane and lane+1); dodge to the free lane, Hot Stick clears it (one night only) |
 | jobs: N | map | number of downed poles (default 5) |
 
 A new kind of twist (a new crew member, a new storm type) = one config entry + a small code addition: read the flag in newNight() (map), startClimb()/climbSpawn() (climb) or startSplice() (splice). New crew go in CREW_DEF with an SVG sprite in SVG.
@@ -68,6 +69,7 @@ Add a clue to clues in twists.js:
 ## Changelog
 - 2026-12-14 · v1.0 · first release: three layers, daily seed, 4 queued twists (Dec 14–17), 4 queued clues, share grid, Night Log.
 - 2026-12-18 · Fog storm type (map layer) + clue #5 with the new trail marks on the Night Log map.
+- 2026-12-19 · Galloping Line hazard (climb layer) + clue #6 (Wet paddle) extending the trail.
 
 ## Known gaps (v1)
 - A night in progress isn't saved; refreshing starts the night over.
