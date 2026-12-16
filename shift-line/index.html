@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Hub · The Shift Line · X-COMIX Arcade</title>
+<link rel="stylesheet" href="shiftline.css"></head><body>
+<header><a class="brand" href="index.html">THE SHIFT LINE</a><nav><a href="index.html">Hub</a><a href="scramble.html">Scramble</a><a href="caesar.html">Caesar</a><a href="memory.html">Memory</a><a href="https://petecastic.github.io/xcomix-memory/">Arcade</a></nav></header>
+<main>
+<h1>THE SHIFT LINE</h1>
+<p>A daily code-breaking thread on <a href="https://x.com/XComixArcade" style="color:var(--c)">@XComixArcade</a>. One new piece every day. Solve it, then check your answers here.</p>
+
+<div class="panel">
+<h2>CODE CHECK</h2>
+<p class="muted">Pick the day and the depth, type your answer, and check. Answers are checked as hashes in your browser; this page never stores the plain answers.</p>
+<div class="row">
+<label>Day <select id="day"></select></label>
+<label>Depth <select id="tier"><option value="1">Surface</option><option value="2">Digger</option><option value="3">Hardcore</option></select></label>
+<input id="ans" maxlength="40" placeholder="Your answer" autocomplete="off">
+<button id="check">Check</button>
+</div>
+<p id="result" role="status"></p>
+</div>
+
+<div class="panel">
+<h2>ROUTE BOARD · LAYER 2</h2>
+<p class="muted">Every Surface answer you check fills one slot of the route.</p>
+<div class="route" id="route"></div>
+</div>
+
+<div class="panel">
+<h2>DEEP TRAIL · LAYER 3</h2>
+<p id="deep" class="muted">Digger and Hardcore finds: <span id="deepcount">0</span>. Keep digging.</p>
+<p id="deepunlock" hidden class="ok">The deep trail opens. Every piece points the same way: past the bridge, where the hands never move.</p>
+</div>
+
+<div class="panel">
+<h2>PRACTICE</h2>
+<p><a href="scramble.html" style="color:var(--c)">Word scramble</a> · <a href="caesar.html" style="color:var(--c)">Caesar wheel</a> · <a href="memory.html" style="color:var(--c)">Crew tag memory match</a></p>
+<p><button class="alt" id="reset">Reset my progress</button></p>
+</div>
+</main>
+<script>
+const ENTRIES = [{"day": 1, "t1": "ed32cafa5a3043e80c767ed5cd2519f88970120befe35e84d91e42ee85cd773d", "t2": "209c7c1f22086c0fa4e72e803d68a373fbc110a0c6ac3a6beb83338b2f116144", "t3": "a9302abfe4cf31fb8acf95bcc87d369565c44dbb4a5ad8579bfb987f90cd170b", "alt1": [], "alt3": [], "alt2": []}, {"day": 2, "t1": "31a4f8a854cf44357e1e59327d7855dd66411d442c2e0e6fe30d794cb7e8b7d1", "t2": "dffb1513d12b88017f3380ee98acf390a20ed8df40c48a161a13bec1486c6ad9", "t3": "05abfb12d83e0e16faed35666da7da23ec60c4e7a3d4b9e78893733c849d5c80", "alt1": [], "alt3": ["a36ea8c4cbc218c407bca348918dc52b413cf1bf2c2517d78cde15cbecc17f74"], "alt2": []}, {"day": 3, "t1": "76775d4e52d96a4d8dacc7dae5192826ee8e39d559d3bce51e9d9c548c6959b4", "t2": "b38f2fe9dd516c88baac1e24b347f83b418bb9051172a724e496374227a36a3f", "t3": "f799c7026c5d4a450931698b85a70c6c25f8278f5c8f493f239e63977ad17996", "alt1": [], "alt3": [], "alt2": []}, {"day": 4, "t1": "8fdbc3f67405d353bbbb5ebefea2f3c2c3b6c68ad7d3991c00ee33318db05560", "t2": "2fecb6ec68d7019f6c201f426a062a2cb0028c77ed84efb847b1580a459da81a", "t3": "da1bb4584c2dbe433a0b4b38f51073684af5bf9c025bc2a574fe25acd6ba58db", "alt1": [], "alt3": [], "alt2": []}, {"day": 5, "t1": "75fd0c0f139451759c75d37d46b4585296882a5d5094a4e31a0cb478ba1587ca", "t2": "79d5ba186ead24129b6c67ef646fa6f21bd0a1c64cad1790f6be53d6a561f1bc", "t3": "e4a347ce3cb412acfa128da5a8a6f810b018d0d933e132548146bdee6898b70c", "alt1": [], "alt3": [], "alt2": []}, {"day": 6, "t1": "ade4a9060aa69e38d6be159e03b5534cf4d7251208164b8c0bf5ca4d2494e3f8", "t2": "62691b5b13a10b2329feacd66a6ce6b27a3a0da414ec53c7a5b3a760d5854fd9", "t3": "a2a7718c5aaa0c7358a36537060bf68f960619ba5f5bbe64031b5db4e3a799ba", "alt1": [], "alt3": [], "alt2": []}, {"day": 7, "t1": "7b23e34bd6784aefe9cfe7387f7f3a107d6418dbfdeb2c744c6053348d3c5b7c", "t2": "79b0f8f2bf8f2833a3a29da67ea3bad4781e01de7de4737b018e3fe0a4abc9a6", "t3": "d5c40e251b26d3c9389c21dad3043db792f32905ee2874558ca0a86444b04526", "alt1": [], "alt3": ["d5c40e251b26d3c9389c21dad3043db792f32905ee2874558ca0a86444b04526"], "alt2": []}, {"day": 8, "t1": "b0126e0299d440f94da606a6cccde3c14e203b538ebc3571cbc3dbdc41acd12e", "t2": "9467960793cf6f6995860f6c36eb50c94c00cef2182c6698de3ac8654a4f9ebc", "t3": "3db386d7e93dc437a9279f7b3b5a5a75b9ce1829395fcff6eaebb3f3d5744056", "alt1": [], "alt3": [], "alt2": []}, {"day": 9, "t1": "417428a2a9632b0dcb14f32a4f8ab3b76120ee479acf2cbc69b8d66d0c186f02", "t2": "3fc5f62f84ce18bd0c06cdef345a54a606cc642c416a634554482e6823c3384e", "t3": "f2f0e3c767058e576bc19799229f7737514ea816f5d488fbb0f25121b9b00c0b", "alt1": [], "alt3": [], "alt2": []}, {"day": 10, "t1": "91e46cfd49479f17c03e1cafcb5f59154cfdb9be0353d968dcf43f1565701d34", "t2": "ad340c41e0f9c8685dc17625cebcab29349c6c5304b8ae2b2f1cd7e80fc02f4c", "t3": "f11c04dcaa0749bd3da4a5faf5fab661493b549b82c78615842e4714e01f2b63", "alt1": [], "alt3": [], "alt2": []}, {"day": 11, "t1": "8b9e8130a0fba3d5dbc8e32562e4bb4ed4a88cf8d0b0ae572cde51fe5c3b06cf", "t2": "984de13b2e5b71e0ac3f7db1b9e275ea99db24dcd35e463e266f332a96021d56", "t3": "1a5b1bb804df043472871fa7a9c27f2d5f43b0f069e6e6e5712d71f55726082f", "alt1": [], "alt3": ["1a5b1bb804df043472871fa7a9c27f2d5f43b0f069e6e6e5712d71f55726082f"], "alt2": ["984de13b2e5b71e0ac3f7db1b9e275ea99db24dcd35e463e266f332a96021d56"]}, {"day": 12, "t1": "bebfbe6d73f0c4d34f77af076a6ae261df8f1d2f96e1f32cf1b57c9739a42de6", "t2": "14306e9d5ee51d330cb849d986f08adcd9d761fd17c7fbee9cefe16ce463eec2", "t3": "152dfecef5d2312c62125c705bdc109dc849d7767963f72c51840d4a5b25e50f", "alt1": ["bebfbe6d73f0c4d34f77af076a6ae261df8f1d2f96e1f32cf1b57c9739a42de6"], "alt3": [], "alt2": []}, {"day": 13, "t1": "157c3e360db854295b47941ff8d2d79d5ce5a234275557e331b6151e061bee9f", "t2": "0e8b7fcef4e2e09cc35265d443d91f670e601766caf7952de7ddfe219d8d2028", "t3": "32f2030fa0c70215e93b19f195e21a8a9ffc10884602aff7915ec76521043dac", "alt1": [], "alt3": [], "alt2": []}, {"day": 14, "t1": "9ea67303dae068ffea93da51d458933ea8c9d80ac60cfcbb0f1e1fc594bf47c4", "t2": "bcea29b1991b9b8a92fd5707dd0e143a2d56ca0baf3ad3d928385a6ffb04cd24", "t3": "f402c65bd841581fb952b97ed270423e2976cfa2fe736c8a20a59ef42b37e1d5", "alt1": [], "alt3": ["f402c65bd841581fb952b97ed270423e2976cfa2fe736c8a20a59ef42b37e1d5"], "alt2": ["bcea29b1991b9b8a92fd5707dd0e143a2d56ca0baf3ad3d928385a6ffb04cd24"]}];
+const KEY = 'shiftline.v1';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
+function norm(s){ return s.toUpperCase().replace(/K-7/g,'K7').replace(/[^A-Z0-9]/g,''); }
+async function sha(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+const daySel = document.getElementById('day');
+for (let d=1; d<=30; d++){ const o=document.createElement('option'); o.value=d; o.textContent=d; if(!ENTRIES.find(e=>e.day===d)) o.textContent = d + ' (soon)'; daySel.appendChild(o); }
+function render(){
+  const s = load(); const r = document.getElementById('route'); r.innerHTML='';
+  for (let d=1; d<=30; d++){ const sp=document.createElement('span'); const hit = s['d'+d+'t1']; sp.textContent = hit ? ('Day '+d+' ✓') : ('Day '+d); if (hit) sp.className='found'; r.appendChild(sp); }
+  let deep=0; for (let d=1; d<=30; d++){ if (s['d'+d+'t2']) deep++; if (s['d'+d+'t3']) deep++; }
+  document.getElementById('deepcount').textContent = deep;
+  document.getElementById('deepunlock').hidden = deep < 12;
+}
+async function check(){
+  const d = +daySel.value, t = +document.getElementById('tier').value, a = norm(document.getElementById('ans').value);
+  const res = document.getElementById('result'); const e = ENTRIES.find(x=>x.day===d);
+  if (!e){ res.textContent = 'That day is not out yet.'; res.className='muted'; return; }
+  if (!a){ res.textContent = 'Type an answer first.'; res.className='muted'; return; }
+  const hh = await sha('SHIFTLINE|'+d+'|'+t+'|'+a);
+  const good = [e['t'+t]].concat(e['alt'+t] || []).includes(hh);
+  if (good){ const s=load(); s['d'+d+'t'+t]=true; save(s); res.textContent = 'Correct! Day '+d+' '+['','Surface','Digger','Hardcore'][t]+' found.'; res.className='ok'; render(); }
+  else { res.textContent = 'Not yet. Keep looking.'; res.className='bad'; }
+}
+document.getElementById('check').addEventListener('click', check);
+document.getElementById('ans').addEventListener('keydown', ev => { if (ev.key==='Enter') check(); });
+document.getElementById('reset').addEventListener('click', () => { save({}); render(); });
+render();
+</script>
+<footer>X-COMIX Arcade · @XComixArcade · Free, no login. </footer>
+</body></html>

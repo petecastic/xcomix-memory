@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Crew tag memory match · The Shift Line · X-COMIX Arcade</title>
+<link rel="stylesheet" href="shiftline.css"></head><body>
+<header><a class="brand" href="index.html">THE SHIFT LINE</a><nav><a href="index.html">Hub</a><a href="scramble.html">Scramble</a><a href="caesar.html">Caesar</a><a href="memory.html">Memory</a><a href="https://petecastic.github.io/xcomix-memory/">Arcade</a></nav></header>
+<main>
+<h1>CREW TAG MEMORY</h1>
+<p class="muted">Practice board. Flip two tags at a time and find the pairs. In the thread, crew tags carry letters from earlier days.</p>
+<div class="panel">
+<div class="tiles" id="board"></div>
+<p style="text-align:center">Moves: <span id="moves">0</span> · Pairs: <span id="pairs">0</span>/6</p>
+<p id="win" role="status" style="text-align:center" class="ok"></p>
+<p style="text-align:center"><button id="new" class="alt">New board</button></p>
+</div>
+</main>
+<script>
+const SYMS=['⚡','⚙','💧','★','☾','✚'];
+let cards=[], open=[], moves=0, pairs=0, lock=false;
+function shuffle(a){ for(let j=a.length-1;j>0;j--){ const r=Math.floor(Math.random()*(j+1)); [a[j],a[r]]=[a[r],a[j]]; } return a; }
+function newBoard(){ cards=shuffle(SYMS.concat(SYMS).map((s,i)=>({s, id:i, done:false}))); open=[]; moves=0; pairs=0; lock=false;
+  document.getElementById('moves').textContent=0; document.getElementById('pairs').textContent=0; document.getElementById('win').textContent='';
+  const b=document.getElementById('board'); b.innerHTML='';
+  cards.forEach((c,i)=>{ const d=document.createElement('button'); d.className='tile down'; d.dataset.i=i; d.textContent=c.s; d.setAttribute('aria-label','Crew tag '+(i+1)); d.addEventListener('click',()=>flip(i,d)); b.appendChild(d); }); }
+function flip(i,el){ if(lock||cards[i].done||open.includes(i)) return; el.classList.remove('down'); open.push(i);
+  if(open.length===2){ moves++; document.getElementById('moves').textContent=moves; const [a,b]=open;
+    if(cards[a].s===cards[b].s){ cards[a].done=cards[b].done=true; pairs++; document.getElementById('pairs').textContent=pairs;
+      document.querySelectorAll('.tile').forEach(t=>{ const k=+t.dataset.i; if(cards[k].done) t.classList.add('matched'); }); open=[];
+      if(pairs===SYMS.length) document.getElementById('win').textContent='All pairs found in '+moves+' moves!'; }
+    else { lock=true; setTimeout(()=>{ document.querySelectorAll('.tile').forEach(t=>{ const k=+t.dataset.i; if(k===a||k===b) t.classList.add('down'); }); open=[]; lock=false; },800); } } }
+document.getElementById('new').addEventListener('click',newBoard);
+newBoard();
+</script>
+<footer>X-COMIX Arcade · @XComixArcade · Free, no login. </footer>
+</body></html>
