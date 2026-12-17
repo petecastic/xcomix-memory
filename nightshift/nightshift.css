@@ -73,3 +73,8 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-acti
 .best,.changes{list-style:none;padding:0;margin:0;font-size:12px}.best li,.changes li{border-bottom:1px dashed var(--line);padding:4px 0}.best b,.changes b{color:var(--y)}
 footer{text-align:center;color:var(--dim);font-size:11px;margin:18px 0 6px}
 @media (max-width:380px){h1{font-size:34px}.wire{width:100px;font-size:13px}.wire .stub{width:30px}.hud b{font-size:14px}}
+
+/* Rattling Box twist (Dec 20): far ends shake when they slide around */
+@keyframes ns-rattle { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-4px) rotate(-1deg); } 40% { transform: translateX(4px) rotate(1deg); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+#sRight.rattle { animation: ns-rattle .35s ease-out; }
+@media (prefers-reduced-motion: reduce) { #sRight.rattle { animation: none; } }

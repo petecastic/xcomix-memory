@@ -26,7 +26,10 @@ window.NS_CONFIG = {
       flags: { stormType: "fog" }, persist: false },
     { date: "2026-12-19", id: "galloping-line", layer: "climb", title: "Hazard: Galloping Line",
       blurb: "High wind sets a loose line jumping. It swings across two lanes at once, so find the one lane it can't reach. A Hot Stick knocks it clear.",
-      flags: { gallop: true }, persist: false }
+      flags: { gallop: true }, persist: false },
+    { date: "2026-12-20", id: "rattling-box", layer: "splice", title: "Splice pattern: Rattling Box",
+      blurb: "Wind is shaking the splice box loose. Every time you land a good splice, the far ends slide to new spots. You get 3 extra seconds, so look before you tap.",
+      flags: { rattle: true }, persist: false }
   ],
 
   /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
@@ -46,7 +49,10 @@ window.NS_CONFIG = {
       reveal: [9, 11], trail: [[6, 2], [7, 3], [8, 3], [8, 4]] },
     { date: "2026-12-19", kind: "symbol",     glyph: "✺",  title: "Wet paddle",
       text: "Snagged on the galloping line: a splintered wooden paddle, still dripping. The boot prints stop where the old water channel runs under the road. Listen. Something there used to turn.",
-      reveal: [9, 11], trail: [[9, 3], [10, 3]] }
+      reveal: [9, 11], trail: [[9, 3], [10, 3]] },
+    { date: "2026-12-20", kind: "coordinate", glyph: "◎",  title: "Brass tag",
+      text: "Shaken loose from the rattling box: a worn brass tag stamped K-7, ROW 5, dusted fine and white like flour. From the water channel, one field south. The big wheel stopped the same minute the clocks did.",
+      reveal: [9, 11], trail: [[10, 4]] }
   ],
   cluePieces: 8,  /* total slots shown in the Night Log (locked slots show as ???) */
 
@@ -67,6 +73,7 @@ window.NS_CONFIG = {
     { date: "2026-12-16", text: "Hot Stick added to the crew truck." },
     { date: "2026-12-17", text: "Five-Wire Box with tagged ends." },
     { date: "2026-12-18", text: "Fog night: you only see two tiles around your crew." },
-    { date: "2026-12-19", text: "Galloping Line night: a live line swings across two climb lanes." }
+    { date: "2026-12-19", text: "Galloping Line night: a live line swings across two climb lanes." },
+    { date: "2026-12-20", text: "Rattling Box night: the far ends of the splice slide around after every good splice." }
   ]
 };
