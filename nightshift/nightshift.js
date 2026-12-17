@@ -426,7 +426,7 @@ function doFix(c, job) {
       return;
     }
     const cg = cl.hits === 0 ? 'clean' : cl.hits === 1 ? 'ok' : 'rough';
-    startSplice({ wires: S.flags.wires || 4, tag: !!S.flags.tagMode, sparking: job.sparking, job: c.short }, sp => {
+    startSplice({ wires: S.flags.wires || 4, tag: !!S.flags.tagMode, rattle: !!S.flags.rattle, sparking: job.sparking, job: c.short }, sp => {
       const sg = sp.timedOut ? 'patch' : sp.mistakes === 0 ? 'clean' : 'ok';
       const bits = [];
       if (cg === 'clean') { S.turns += 1; S.stats.cleanClimb++; bits.push('Clean climb: <b>+1 turn</b>.'); }
@@ -622,16 +622,16 @@ function startSplice(opts, done) {
   const n = opts.wires, r = rngFor('splice|' + night + '|' + S.climbN);
   const order = shuffle(r, [...Array(n).keys()]);
   const tags = shuffle(r, TAGS.slice(0, n));
-  const limit = (n >= 5 ? 15 : 12) - (opts.sparking ? 2 : 0);
-  const st = { n, order, tags, linked: new Set(), sel: null, miss: 0, tl: limit, limit, over: false, done, tag: opts.tag };
+  const limit = (n >= 5 ? 15 : 12) - (opts.sparking ? 2 : 0) + (opts.rattle ? 3 : 0);
+  const st = { n, order, tags, linked: new Set(), sel: null, miss: 0, tl: limit, limit, over: false, done, tag: opts.tag, rattle: !!opts.rattle, r };
   SP.st = st;
   $('#sJob').textContent = opts.job;
   $('#sMiss').textContent = '0';
-  $('#sMsg').innerHTML = opts.tag ? 'The far ends are <b>tagged</b>. Match each color to its tag.' : 'Tap a wire on the left, then its match on the right.';
+  $('#sMsg').innerHTML = (opts.tag ? 'The far ends are <b>tagged</b>. Match each color to its tag.' : 'Tap a wire on the left, then its match on the right.') + (opts.rattle ? ' The box is <b>rattling</b>: the far ends slide around after every good splice (+3 s).' : '');
   const lg = $('#sLegend'); lg.hidden = !opts.tag;
   lg.innerHTML = opts.tag ? WIRES.slice(0, n).map((w, i) => '<span><i style="background:' + w.c + '"></i>' + w.n + ' = <b>' + tags[i] + '</b></span>').join('') : '';
   $('#sLeft').innerHTML = WIRES.slice(0, n).map((w, i) => '<button class="wire" data-side="L" data-i="' + i + '" style="--wc:' + w.c + '" aria-label="' + w.n + ' wire, left ' + (i + 1) + '"><span class="stub"></span>' + (i + 1) + (opts.tag ? '' : ' ' + w.s) + '</button>').join('');
-  $('#sRight').innerHTML = order.map((wi, k) => { const w = WIRES[wi]; return '<button class="wire" data-side="R" data-i="' + wi + '" style="--wc:' + (opts.tag ? '#8a8f99' : w.c) + '" aria-label="' + (opts.tag ? 'tag ' + tags[wi] : w.n) + ' end, right ' + (k + 1) + '"><span class="stub"></span>' + (opts.tag ? tags[wi] : w.s + ' ' + (k + 1)) + '</button>'; }).join('');
+  renderSpliceRight(st);
   $('#sLines').innerHTML = '';
   let last = performance.now();
   const tick = now => {
@@ -643,6 +643,23 @@ function startSplice(opts, done) {
   };
   requestAnimationFrame(tick);
 }
+function renderSpliceRight(st) {
+  const tag = st.tag, tags = st.tags;
+  $('#sRight').innerHTML = st.order.map((wi, k) => { const w = WIRES[wi]; return '<button class="wire" data-side="R" data-i="' + wi + '" style="--wc:' + (tag ? '#8a8f99' : w.c) + '" aria-label="' + (tag ? 'tag ' + tags[wi] : w.n) + ' end, right ' + (k + 1) + '"><span class="stub"></span>' + (tag ? tags[wi] : w.s + ' ' + (k + 1)) + '</button>'; }).join('');
+  for (const i of st.linked) document.querySelectorAll('#sRight .wire[data-i="' + i + '"]').forEach(b => b.classList.add('ok'));
+}
+/* Rattle twist: after a good link, the unlinked far ends trade places (linked ones stay put). */
+function rattleSplice(st) {
+  const free = st.order.map((wi, k) => st.linked.has(wi) ? -1 : k).filter(k => k >= 0);
+  if (free.length < 2) return;
+  const vals = free.map(k => st.order[k]);
+  let mixed = shuffle(st.r, vals.slice());
+  if (mixed.every((v, j) => v === vals[j])) mixed = vals.slice(1).concat(vals[0]);
+  free.forEach((k, j) => { st.order[k] = mixed[j]; });
+  renderSpliceRight(st);
+  const box = $('#sRight'); box.classList.remove('rattle'); void box.offsetWidth; box.classList.add('rattle');
+  $('#sMsg').innerHTML = 'Good splice. The box rattles and the far ends <b>slide around</b>!';
+}
 function spliceTap(side, i, el) {
   const st = SP.st; if (!st || st.over || st.linked.has(i)) return;
   if (side === 'L') { st.sel = i; document.querySelectorAll('#sLeft .wire').forEach(b => b.classList.toggle('sel', +b.dataset.i === i)); beep(500, .04); return; }
@@ -650,8 +667,9 @@ function spliceTap(side, i, el) {
   if (i === st.sel) {
     st.linked.add(i); beep(700 + st.linked.size * 80, .07, 'triangle');
     document.querySelectorAll('.wire[data-i="' + i + '"]').forEach(b => { b.classList.add('ok'); b.classList.remove('sel'); });
-    st.sel = null; drawSpliceLines(st);
-    if (st.linked.size === st.n) spliceEnd(st, false);
+    st.sel = null;
+    if (st.linked.size === st.n) { drawSpliceLines(st); spliceEnd(st, false); }
+    else { if (st.rattle) rattleSplice(st); drawSpliceLines(st); }
   } else {
     st.miss++; st.tl -= 1; $('#sMiss').textContent = st.miss; beep(130, .12, 'sawtooth');
     el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad');
