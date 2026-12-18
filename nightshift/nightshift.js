@@ -170,9 +170,10 @@ function newNight() {
   let g = null; for (let i = 0; i < 60 && !g; i++) g = genMap(r, tw.flags);
   S = Object.assign(g, {
     flags: tw.flags, tonight: tw.tonight, turns: MAX_TURNS, turnNo: 1, shield: false, hot: tw.flags.hotStick || 0,
+    overdrive: tw.flags.overdrive || 0, odFx: [],
     stormRng: rngFor('storm|' + night), rows: [], sel: 0, over: false, climbN: 0, busy: false,
     stats: { cleanClimb: 0, cleanSplice: 0, falls: 0, cleared: 0 },
-    crew: CREW_DEF.map((d, i) => Object.assign({}, d, { x: START[i][0], y: START[i][1], steps: d.move, acted: false }))
+    crew: CREW_DEF.map((d, i) => Object.assign({}, d, { x: START[i][0], y: START[i][1], steps: d.move, acted: false, odActive: false }))
   });
   hud(); renderCrew(); msg('Tonight: <b>' + S.jobs.length + ' lines down</b>. ' + (tw.flags.stormType === 'fog' ? 'Fog is in: you only see 2 tiles around your crew, but downed poles blink through. ' : '') + 'Tap a crew member to start.');
   $('#mapTwist').textContent = '⚡ ' + S.tonight.title;
@@ -198,6 +199,42 @@ function reach(c) {
   }
   return out;
 }
+/* Shortest walk the crew actually takes (same rules as reach: 4-way, hazards block). */
+function stepPath(x0, y0, x1, y1) {
+  const goal = x1 + ',' + y1, prev = new Map(), q = [[x0, y0]];
+  prev.set(x0 + ',' + y0, '');
+  while (q.length) {
+    const [x, y] = q.shift();
+    if (x === x1 && y === y1) break;
+    for (const [a, b] of N4(x, y)) {
+      const k = a + ',' + b;
+      if (prev.has(k) || cell(a, b).haz) continue;
+      prev.set(k, x + ',' + y);
+      q.push([a, b]);
+    }
+  }
+  if (!prev.has(goal)) return [[x0, y0], [x1, y1]];
+  const path = [];
+  let k = goal;
+  while (k) {
+    const [a, b] = k.split(',').map(Number);
+    path.push([a, b]);
+    k = prev.get(k);
+  }
+  path.reverse();
+  return path;
+}
+function sweepStorm(x0, y0, x1, y1) {
+  const path = stepPath(x0, y0, x1, y1);
+  const t0 = performance.now();
+  let n = 0;
+  for (const [a, b] of path) {
+    const tile = cell(a, b);
+    if (tile.storm) { tile.storm = false; n++; }
+    S.odFx.push({ x: a, y: b, t0 });
+  }
+  return n;
+}
 function fixTargets(c) { if (c.acted) return []; return S.jobs.filter(j => !j.fixed && !j.blown && man(c, j) <= 1); }
 function clearTargets(c) {
   if (c.acted) return [];
@@ -218,11 +255,19 @@ function hud() {
   const c = S.crew[S.sel];
   $('#fixBtn').disabled = S.over || !c || !fixTargets(c).length;
   $('#clearBtn').disabled = S.over || !c || !clearTargets(c).length;
+  const od = $('#odBtn');
+  if (od) {
+    const show = !!(c && S.overdrive > 0 && !c.acted && !c.odActive && !S.over && !S.busy);
+    od.hidden = !show;
+    $('#odN').textContent = S.overdrive;
+  }
+  const keys = $('#mapKeys');
+  if (keys) keys.textContent = 'Keys: 1 2 3 crew · arrows move · F fix · C clear' + (S.overdrive > 0 ? ' · O overdrive' : '') + ' · E end turn';
 }
 function renderCrew() {
   $('#crewBar').innerHTML = S.crew.map((c, i) =>
-    '<button class="cb' + (i === S.sel ? ' sel' : '') + (c.acted ? ' done' : '') + '" data-crew="' + i + '"><span class="ci">' + SVG[c.id] + '</span>' + (i + 1) + ' ' + c.short +
-    '<em>' + (c.acted ? 'done' : c.ability) + '</em></button>').join('');
+    '<button class="cb' + (i === S.sel ? ' sel' : '') + (c.acted ? ' done' : '') + (c.odActive ? ' od' : '') + '" data-crew="' + i + '"><span class="ci">' + SVG[c.id] + '</span>' + (i + 1) + ' ' + c.short +
+    '<em>' + (c.acted ? 'done' : (c.odActive ? 'Overdrive · +2 steps' : c.ability)) + '</em></button>').join('');
   hud();
 }
 $('#crewBar').addEventListener('click', e => { const b = e.target.closest('[data-crew]'); if (b) selectCrew(+b.dataset.crew); });
@@ -234,6 +279,7 @@ function selectCrew(i) {
   const bits = [];
   if (c.acted) bits.push(c.name + ' is done this turn.');
   else {
+    if (c.odActive) bits.push('Overdrive is on.');
     if (c.steps > 0) bits.push('Move up to <b>' + c.steps + '</b>.');
     if (fixTargets(c).length) bits.push('<b>FIX</b> the pole next to you.');
     if (clearTargets(c).length) bits.push('<b>CLEAR</b> the ' + clearTargets(c)[0].kind + '.');
@@ -269,8 +315,22 @@ function tapTile(x, y) {
   else beep(160, .05);
 }
 function moveCrew(c, x, y, d) {
+  let pushed = 0;
+  if (c.odActive) pushed = sweepStorm(c.x, c.y, x, y);
   c.x = x; c.y = y; c.steps -= d; beep(330, .05, 'triangle');
   selectCrew(S.sel);
+  if (pushed > 0) msg('<b>' + c.name + '</b> pushes the storm back off <b>' + pushed + '</b> tile' + (pushed === 1 ? '' : 's') + '.');
+}
+function overdrive() {
+  if (cur !== 'map' || !S || S.over || S.busy) return;
+  const c = S.crew[S.sel];
+  if (!c || c.acted || c.odActive || !(S.overdrive > 0)) return;
+  S.overdrive--;
+  c.odActive = true;
+  c.steps += 2;
+  beep(1180, .1, 'square');
+  renderCrew();
+  msg('<b>OVERDRIVE.</b> ' + c.name + ' gets <b>+2 steps</b> this turn and pushes the storm off tiles they cross. <b>' + S.overdrive + '</b> charge' + (S.overdrive === 1 ? '' : 's') + ' left.');
 }
 function doClear(c, t) {
   if (t.kind === 'transformer') S.jobs[cell(t.x, t.y).job].blown = false; else cell(t.x, t.y).haz = null;
@@ -278,7 +338,7 @@ function doClear(c, t) {
   msg('<b>' + c.name + '</b> cleared the ' + t.kind + '.');
 }
 function actDone(c) {
-  c.acted = true; c.steps = 0; renderCrew();
+  c.acted = true; c.steps = 0; c.odActive = false; renderCrew();
   if (checkEnd()) return;
   if (S.crew.every(k => k.acted)) setTimeout(() => { if (!S.over) endTurn(); }, 450);
   else { const n = S.crew.findIndex(k => !k.acted); if (n >= 0) S.sel = n; renderCrew(); }
@@ -287,7 +347,7 @@ function endTurn() {
   if (S.over || S.busy) return;
   spreadStorm();
   S.turns--; S.turnNo++;
-  S.crew.forEach(c => { c.acted = false; c.steps = c.move; });
+  S.crew.forEach(c => { c.acted = false; c.steps = c.move; c.odActive = false; });
   S.sel = 0; beep(90, .25, 'sawtooth');
   renderCrew();
   if (!checkEnd()) msg('Turn ' + S.turnNo + '. The storm spreads. <b>' + S.turns + '</b> turns left.');
@@ -324,17 +384,20 @@ window.addEventListener('keydown', e => {
     }
     else if (e.key === 'f' || e.key === 'F') $('#fixBtn').click();
     else if (e.key === 'c' || e.key === 'C') $('#clearBtn').click();
+    else if ((e.key === 'o' || e.key === 'O') && !e.repeat) overdrive();
     else if (e.key === 'e' || e.key === 'E' || e.key === 'Enter') endTurn();
   }
 });
 $('#fixBtn').onclick = () => { const c = S.crew[S.sel], t = fixTargets(c)[0]; if (t) doFix(c, t); };
 $('#clearBtn').onclick = () => { const c = S.crew[S.sel], t = clearTargets(c)[0]; if (t) doClear(c, t); };
+$('#odBtn').onclick = () => overdrive();
 $('#endBtn').onclick = () => endTurn();
 
 /* ---------- map drawing ---------- */
 function drawMap(now) {
   const ctx = mctx; ctx.setTransform(MS, 0, 0, MS, 0, 0); ctx.imageSmoothingEnabled = false;
   const t = now / 1000, c = S.crew[S.sel];
+  let reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   const rch = S.over ? new Map() : reach(c);
   const tgt = S.over ? [] : fixTargets(c).map(j => j.x + ',' + j.y).concat(clearTargets(c).map(k => k.x + ',' + k.y));
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -361,17 +424,43 @@ function drawMap(now) {
       if (g.job >= 0 && !S.jobs[g.job].fixed && Math.floor(t * 2 + x + y) % 2 === 0) { ctx.fillStyle = '#ff3ea5'; ctx.beginPath(); ctx.arc(px + 24, py + 12, 3, 0, 7); ctx.fill(); }
     }
     const k = x + ',' + y;
-    if (rch.has(k)) { ctx.strokeStyle = 'rgba(62,240,255,' + (0.55 + 0.3 * Math.sin(t * 6)) + ')'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.strokeRect(px + 3, py + 3, T - 6, T - 6); ctx.setLineDash([]); }
+    if (rch.has(k)) {
+      const odOn = c && c.odActive;
+      const alpha = odOn && reduce ? 0.9 : (odOn ? 0.65 + 0.3 * Math.sin(t * 8) : 0.55 + 0.3 * Math.sin(t * 6));
+      ctx.strokeStyle = odOn ? 'rgba(255,138,0,' + alpha + ')' : 'rgba(62,240,255,' + alpha + ')';
+      ctx.lineWidth = odOn ? 3 : 2; ctx.setLineDash([4, 3]); ctx.strokeRect(px + 3, py + 3, T - 6, T - 6); ctx.setLineDash([]);
+    }
     if (tgt.includes(k)) { ctx.strokeStyle = '#ff3ea5'; ctx.lineWidth = 3; ctx.strokeRect(px + 2, py + 2, T - 4, T - 4); }
     ctx.strokeStyle = 'rgba(255,255,255,.04)'; ctx.lineWidth = 1; ctx.strokeRect(px + .5, py + .5, T - 1, T - 1);
   }
+  drawOdFx(ctx, now);
   S.crew.forEach((k, i) => {
     const px = k.x * T, py = k.y * T;
     ctx.globalAlpha = k.acted ? 0.55 : 1;
     if (IMG[k.id].complete) ctx.drawImage(IMG[k.id], px + 3, py + 3, 42, 42);
     ctx.globalAlpha = 1;
+    if (k.odActive && !k.acted) { ctx.strokeStyle = '#ff8a00'; ctx.lineWidth = 2; ctx.strokeRect(px + 5, py + 5, T - 10, T - 10); }
     if (i === S.sel && !S.over) { ctx.strokeStyle = '#ffd60a'; ctx.lineWidth = 2; ctx.strokeRect(px + 1, py + 1, T - 2, T - 2); }
   });
+}
+function drawOdFx(ctx, now) {
+  if (!S.odFx || !S.odFx.length) return;
+  let reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  const life = reduce ? 420 : 700;
+  S.odFx = S.odFx.filter(fx => now - fx.t0 < life);
+  for (const fx of S.odFx) {
+    const px = fx.x * T, py = fx.y * T;
+    if (reduce) {
+      ctx.fillStyle = 'rgba(255,214,10,.34)'; ctx.fillRect(px + 2, py + 2, T - 4, T - 4);
+      ctx.strokeStyle = '#ff8a00'; ctx.lineWidth = 2; ctx.strokeRect(px + 4, py + 4, T - 8, T - 8);
+    } else {
+      const a = 1 - (now - fx.t0) / life;
+      ctx.fillStyle = 'rgba(255,214,10,' + (0.28 * a) + ')'; ctx.fillRect(px, py, T, T);
+      const inset = 3 + (1 - a) * 14;
+      ctx.strokeStyle = 'rgba(255,138,0,' + (0.95 * a) + ')'; ctx.lineWidth = 2;
+      ctx.strokeRect(px + inset, py + inset, T - inset * 2, T - inset * 2);
+    }
+  }
 }
 function drawHouse(ctx, px, py, lit, t) {
   if (lit) { const g = ctx.createRadialGradient(px + 24, py + 30, 2, px + 24, py + 30, 26); g.addColorStop(0, 'rgba(255,214,10,.35)'); g.addColorStop(1, 'rgba(255,214,10,0)'); ctx.fillStyle = g; ctx.fillRect(px, py, T, T); }
@@ -801,7 +890,7 @@ initTitle();
 /* test hooks (harmless for players) */
 window.NS_DEBUG = {
   get S() { return S; }, SVG, get climb() { return CL.st; }, get splice() { return SP.st; }, get screen() { return cur; },
-  night, practice, activeTwists, tapTile, endTurn, selectCrew, store: () => store,
+  night, practice, activeTwists, tapTile, endTurn, selectCrew, overdrive, reach, fixTargets, clearTargets, stepPath, store: () => store,
   solveSplice(miss = 0) { const st = SP.st; if (!st) return; st.miss = miss; for (let i = 0; i < st.n; i++) if (!st.linked.has(i)) { st.sel = i; spliceTap('R', i, document.querySelector('#sRight .wire[data-i="' + i + '"]')); } },
   finishClimb(hits = 0) { const st = CL.st; if (!st) return; st.hits = hits; st.hearts = 3 - hits; st.haz = []; st.h = st.target; }
 };

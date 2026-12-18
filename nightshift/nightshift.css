@@ -78,3 +78,14 @@ footer{text-align:center;color:var(--dim);font-size:11px;margin:18px 0 6px}
 @keyframes ns-rattle { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-4px) rotate(-1deg); } 40% { transform: translateX(4px) rotate(1deg); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
 #sRight.rattle { animation: ns-rattle .35s ease-out; }
 @media (prefers-reduced-motion: reduce) { #sRight.rattle { animation: none; } }
+
+/* Overdrive twist (Dec 21): a crew charge that stretches one turn and shoves storm back */
+.btn.od{background:#ff8a00;color:#1a0a00}
+#odBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;letter-spacing:0;line-height:1.05;font-size:11px;padding:6px 2px}
+#odBtn .odCnt{font-size:12px}
+.cb.od{border-color:#ff8a00}
+.cb.sel.od{box-shadow:0 0 0 2px #ffd60a, 0 0 0 4px #ff8a00}
+@media (max-width:420px){
+  .acts{flex-wrap:wrap}
+  #odBtn{flex:1 1 100%;flex-direction:row;gap:6px;font-size:13px;padding:10px 4px}
+}
