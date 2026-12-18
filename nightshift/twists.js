@@ -29,7 +29,10 @@ window.NS_CONFIG = {
       flags: { gallop: true }, persist: false },
     { date: "2026-12-20", id: "rattling-box", layer: "splice", title: "Splice pattern: Rattling Box",
       blurb: "Wind is shaking the splice box loose. Every time you land a good splice, the far ends slide to new spots. You get 3 extra seconds, so look before you tap.",
-      flags: { rattle: true }, persist: false }
+      flags: { rattle: true }, persist: false },
+    { date: "2026-12-21", id: "overdrive", layer: "crew", title: "Crew move: Overdrive",
+      blurb: "Two charges tonight. Tap OVERDRIVE (or O) on the map to give your selected crew +2 steps this turn and push back storm on the tiles they cross.",
+      flags: { overdrive: 2 }, persist: false }
   ],
 
   /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
@@ -52,9 +55,12 @@ window.NS_CONFIG = {
       reveal: [9, 11], trail: [[9, 3], [10, 3]] },
     { date: "2026-12-20", kind: "coordinate", glyph: "◎",  title: "Brass tag",
       text: "Shaken loose from the rattling box: a worn brass tag stamped K-7, ROW 5, dusted fine and white like flour. From the water channel, one field south. The big wheel stopped the same minute the clocks did.",
-      reveal: [9, 11], trail: [[10, 4]] }
+      reveal: [9, 11], trail: [[10, 4]] },
+    { date: "2026-12-21", kind: "fragment", glyph: "◷", title: "Chalk tally",
+      text: "Chalked inside a dry switchbox on the south road: forty-nine paces north from the guard rail, past the fallen gate. A tall timber gable still faces the water, dark since 12:49.",
+      reveal: [9, 11], trail: [[9, 5]] }
   ],
-  cluePieces: 8,  /* total slots shown in the Night Log (locked slots show as ???) */
+  cluePieces: 9,  /* total slots shown in the Night Log (locked slots show as ???) */
 
   /* The map the clues build. 12 cols x 6 rows. Never shown whole until every piece is in.
      . field  ~ river  = road  T trees  h house  ? the destination */
@@ -74,6 +80,7 @@ window.NS_CONFIG = {
     { date: "2026-12-17", text: "Five-Wire Box with tagged ends." },
     { date: "2026-12-18", text: "Fog night: you only see two tiles around your crew." },
     { date: "2026-12-19", text: "Galloping Line night: a live line swings across two climb lanes." },
-    { date: "2026-12-20", text: "Rattling Box night: the far ends of the splice slide around after every good splice." }
+    { date: "2026-12-20", text: "Rattling Box night: the far ends of the splice slide around after every good splice." },
+    { date: "2026-12-21", text: "Overdrive night: two charges give a crew +2 steps and push the storm off the tiles they cross." }
   ]
 };
