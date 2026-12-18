@@ -43,6 +43,7 @@ Open twists.js and add one entry to twists:
 | gallop: true | climb | galloping-line hazard spans two lanes (lane and lane+1); dodge to the free lane, Hot Stick clears it (one night only) |
 | rattle: true | splice | after each good link the unlinked far ends trade places (with a shake); +3 s on the timer (one night only) |
 | jobs: N | map | number of downed poles (default 5) |
+| overdrive: N | crew | N charges a night; OVERDRIVE (or O) gives the selected crew +2 steps and clears storm on the tiles they cross (one night only) |
 
 A new kind of twist (a new crew member, a new storm type) = one config entry + a small code addition: read the flag in newNight() (map), startClimb()/climbSpawn() (climb) or startSplice() (splice). New crew go in CREW_DEF with an SVG sprite in SVG.
 
@@ -72,6 +73,7 @@ Add a clue to clues in twists.js:
 - 2026-12-18 · Fog storm type (map layer) + clue #5 with the new trail marks on the Night Log map.
 - 2026-12-19 · Galloping Line hazard (climb layer) + clue #6 (Wet paddle) extending the trail.
 - 2026-12-20 · Rattling Box splice pattern (splice layer) + clue #7 (Brass tag), one more trail mark.
+- 2026-12-21 · Overdrive crew move (crew layer) + clue #8 (Chalk tally), one more trail mark.
 
 ## Known gaps (v1)
 - A night in progress isn't saved; refreshing starts the night over.
