@@ -32,7 +32,10 @@ window.NS_CONFIG = {
       flags: { rattle: true }, persist: false },
     { date: "2026-12-21", id: "overdrive", layer: "crew", title: "Crew move: Overdrive",
       blurb: "Two charges tonight. Tap OVERDRIVE (or O) on the map to give your selected crew +2 steps this turn and push back storm on the tiles they cross.",
-      flags: { overdrive: 2 }, persist: false }
+      flags: { overdrive: 2 }, persist: false },
+    { date: "2026-12-22", id: "dry-lightning", layer: "map", title: "Storm type: Dry Lightning",
+      blurb: "Dry lightning crackles ahead of the front. Warned tiles flash amber one turn before they strike, dropping debris or jolting any crew caught there, while the storm spreads slower at 1 tile a turn.",
+      flags: { stormType: "lightning" }, persist: false }
   ],
 
   /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
@@ -58,9 +61,12 @@ window.NS_CONFIG = {
       reveal: [9, 11], trail: [[10, 4]] },
     { date: "2026-12-21", kind: "fragment", glyph: "◷", title: "Chalk tally",
       text: "Chalked inside a dry switchbox on the south road: forty-nine paces north from the guard rail, past the fallen gate. A tall timber gable still faces the water, dark since 12:49.",
-      reveal: [9, 11], trail: [[9, 5]] }
+      reveal: [9, 11], trail: [[9, 5]] },
+    { date: "2026-12-22", kind: "symbol", glyph: "⏚", title: "Iron latch",
+      text: "A heavy iron chute latch dusted white with stone-ground grit, hanging off the timber door where the dry water race meets the wall. Inside the doorway a brass pendulum is frozen at 12:49.",
+      reveal: [9, 11], trail: [[8, 5]] }
   ],
-  cluePieces: 9,  /* total slots shown in the Night Log (locked slots show as ???) */
+  cluePieces: 10,  /* total slots shown in the Night Log (locked slots show as ???) */
 
   /* The map the clues build. 12 cols x 6 rows. Never shown whole until every piece is in.
      . field  ~ river  = road  T trees  h house  ? the destination */
@@ -81,6 +87,7 @@ window.NS_CONFIG = {
     { date: "2026-12-18", text: "Fog night: you only see two tiles around your crew." },
     { date: "2026-12-19", text: "Galloping Line night: a live line swings across two climb lanes." },
     { date: "2026-12-20", text: "Rattling Box night: the far ends of the splice slide around after every good splice." },
-    { date: "2026-12-21", text: "Overdrive night: two charges give a crew +2 steps and push the storm off the tiles they cross." }
+    { date: "2026-12-21", text: "Overdrive night: two charges give a crew +2 steps and push the storm off the tiles they cross." },
+    { date: "2026-12-22", text: "Dry Lightning night: amber tiles warn a turn ahead, then a strike drops debris or jolts crew. Storm spreads 1 tile a turn." }
   ]
 };
