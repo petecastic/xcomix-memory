@@ -89,3 +89,8 @@ footer{text-align:center;color:var(--dim);font-size:11px;margin:18px 0 6px}
   .acts{flex-wrap:wrap}
   #odBtn{flex:1 1 100%;flex-direction:row;gap:6px;font-size:13px;padding:10px 4px}
 }
+
+/* Dry Lightning twist (Dec 22): amber warnings on the storm map, slower spread */
+#mapCv.ltn{outline-color:#ffb347;box-shadow:0 0 0 1px rgba(255,179,71,.35)}
+.chip.ltn{color:#ffb347}
+.msg b.ltn,.chip.ltn + .msg b{color:#ffd60a}

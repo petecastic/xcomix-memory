@@ -171,11 +171,20 @@ function newNight() {
   S = Object.assign(g, {
     flags: tw.flags, tonight: tw.tonight, turns: MAX_TURNS, turnNo: 1, shield: false, hot: tw.flags.hotStick || 0,
     overdrive: tw.flags.overdrive || 0, odFx: [],
+    ltnWarn: [], ltnFx: [],
     stormRng: rngFor('storm|' + night), rows: [], sel: 0, over: false, climbN: 0, busy: false,
     stats: { cleanClimb: 0, cleanSplice: 0, falls: 0, cleared: 0 },
-    crew: CREW_DEF.map((d, i) => Object.assign({}, d, { x: START[i][0], y: START[i][1], steps: d.move, acted: false, odActive: false }))
+    crew: CREW_DEF.map((d, i) => Object.assign({}, d, { x: START[i][0], y: START[i][1], steps: d.move, acted: false, odActive: false, stunned: false }))
   });
-  hud(); renderCrew(); msg('Tonight: <b>' + S.jobs.length + ' lines down</b>. ' + (tw.flags.stormType === 'fog' ? 'Fog is in: you only see 2 tiles around your crew, but downed poles blink through. ' : '') + 'Tap a crew member to start.');
+  const ltn = tw.flags.stormType === 'lightning';
+  $('#mapCv').classList.toggle('ltn', ltn);
+  $('#mapTwist').classList.toggle('ltn', ltn);
+  if (ltn) pickLightningWarns();
+  hud(); renderCrew();
+  msg('Tonight: <b>' + S.jobs.length + ' lines down</b>. ' +
+    (tw.flags.stormType === 'fog' ? 'Fog is in: you only see 2 tiles around your crew, but downed poles blink through. ' : '') +
+    (ltn ? 'Dry lightning is up: amber tiles strike next turn. Move off them, or fix a warned pole to ground it. ' : '') +
+    'Tap a crew member to start.');
   $('#mapTwist').textContent = '⚡ ' + S.tonight.title;
 }
 const cell = (x, y) => S.grid[y][x];
@@ -312,6 +321,7 @@ function tapTile(x, y) {
   if (t.job >= 0 && !S.jobs[t.job].fixed) msg(S.jobs[t.job].blown ? 'That transformer is blown. Only <b>Dkorn</b> can clear it.' : 'Get next to that pole, then tap it to fix.');
   else if (t.haz === 'tree') msg('A fallen tree. Only <b>Dkorn</b> can move it.');
   else if (t.haz === 'debris') msg('Debris. <b>Tony</b> or <b>Dkorn</b> can clear it.');
+  else if (warnedAt(x, y)) msg('Amber warning: this tile will be struck next turn. Move off it, or fix a pole here to ground the strike.');
   else beep(160, .05);
 }
 function moveCrew(c, x, y, d) {
@@ -345,16 +355,28 @@ function actDone(c) {
 }
 function endTurn() {
   if (S.over || S.busy) return;
+  const strike = S.flags.stormType === 'lightning' ? strikeLightning() : null;
   spreadStorm();
   S.turns--; S.turnNo++;
-  S.crew.forEach(c => { c.acted = false; c.steps = c.move; c.odActive = false; });
-  S.sel = 0; beep(90, .25, 'sawtooth');
+  S.crew.forEach(c => {
+    const stunned = !!c.stunned;
+    c.acted = stunned; c.steps = stunned ? 0 : c.move; c.odActive = false; c.stunned = false;
+  });
+  if (S.flags.stormType === 'lightning') pickLightningWarns();
+  S.sel = S.crew.findIndex(k => !k.acted); if (S.sel < 0) S.sel = 0;
+  beep(90, .25, 'sawtooth');
   renderCrew();
-  if (!checkEnd()) msg('Turn ' + S.turnNo + '. The storm spreads. <b>' + S.turns + '</b> turns left.');
+  if (!checkEnd()) {
+    const bits = ['Turn ' + S.turnNo + '. The storm spreads. <b>' + S.turns + '</b> turns left.'];
+    if (strike && strike.hits.length) bits.unshift(strike.line);
+    if (S.flags.stormType === 'lightning' && S.ltnWarn.length) bits.push('Amber tiles will strike next turn.');
+    msg(bits.join(' '));
+  }
 }
 function spreadStorm() {
   const ice = S.flags.stormType === 'ice';
-  const n = ice ? 1 : 2;
+  const slow = ice || S.flags.stormType === 'lightning';
+  const n = slow ? 1 : 2;
   for (let k = 0; k < n; k++) {
     const cand = S.grid.flat().filter(c => !c.storm && !isProtected(c.x, c.y) && N4(c.x, c.y).some(([a, b]) => cell(a, b).storm));
     if (!cand.length) break;
@@ -362,6 +384,61 @@ function spreadStorm() {
     if (c.job >= 0 && !S.jobs[c.job].fixed) S.jobs[c.job].sparking = true;
     if (ice && !c.haz && c.job < 0 && c.house < 0 && !crewAt(c.x, c.y) && S.stormRng() < 0.5) c.haz = 'debris';
   }
+}
+function lightningOn() { return !!(S && S.flags && S.flags.stormType === 'lightning'); }
+function warnedAt(x, y) { return !!(S.ltnWarn && S.ltnWarn.some(w => w.x === x && w.y === y)); }
+function pickLightningWarns() {
+  if (!lightningOn()) { S.ltnWarn = []; return; }
+  const cand = S.grid.flat().filter(c => {
+    if (isProtected(c.x, c.y)) return false;
+    if (c.job >= 0 && S.jobs[c.job].fixed) return false;
+    if (c.storm) return false;
+    return true;
+  });
+  if (!cand.length) { S.ltnWarn = []; return; }
+  const open = cand.filter(c => c.job < 0);
+  const poles = cand.filter(c => c.job >= 0 && !S.jobs[c.job].fixed);
+  const pool = shuffle(S.stormRng, (open.length ? open : cand).concat(poles.length && S.stormRng() < 0.45 ? poles : []));
+  const n = Math.min(cand.length, 1 + (S.stormRng() < 0.55 ? 1 : 0));
+  const picked = [];
+  for (const c of pool) {
+    if (picked.length >= n) break;
+    if (picked.some(p => p.x === c.x && p.y === c.y)) continue;
+    picked.push({ x: c.x, y: c.y });
+  }
+  if (!picked.length) picked.push({ x: cand[0].x, y: cand[0].y });
+  S.ltnWarn = picked;
+}
+function groundLightning(x, y) {
+  if (!lightningOn() || !S.ltnWarn || !S.ltnWarn.length) return false;
+  const before = S.ltnWarn.length;
+  S.ltnWarn = S.ltnWarn.filter(w => !(w.x === x && w.y === y));
+  return S.ltnWarn.length < before;
+}
+function strikeLightning() {
+  const warns = (S.ltnWarn || []).slice();
+  const hits = [], jolted = [], debris = [];
+  const t0 = performance.now();
+  for (const w of warns) {
+    const tile = cell(w.x, w.y);
+    S.ltnFx.push({ x: w.x, y: w.y, t0 });
+    hits.push(w);
+    const crew = S.crew.filter(k => k.x === w.x && k.y === w.y);
+    if (crew.length) {
+      crew.forEach(k => { k.stunned = true; jolted.push(k.short); });
+      S.turns -= 1;
+    } else if (!tile.haz && tile.job < 0 && tile.house < 0) {
+      tile.haz = 'debris';
+      debris.push(w);
+    }
+  }
+  S.ltnWarn = [];
+  if (hits.length) beep(1400, .08, 'sawtooth');
+  let line = hits.length ? '<b>Lightning strike!</b>' : '';
+  if (debris.length) line += ' Debris drops on ' + debris.length + ' empty tile' + (debris.length === 1 ? '' : 's') + '.';
+  if (jolted.length) line += ' ' + jolted.join(' and ') + ' jolted: <b>-1 turn</b>, stunned next turn.';
+  if (hits.length && !debris.length && !jolted.length) line += ' The warned tile flashes, but nothing was standing there.';
+  return { hits, jolted, debris, line };
 }
 function checkEnd() {
   if (S.over) return true;
@@ -423,6 +500,7 @@ function drawMap(now) {
       ctx.fillStyle = 'rgba(146,156,172,' + (0.91 + 0.03 * Math.sin(t * 1.5 + x * 0.7 + y)) + ')'; ctx.fillRect(px, py, T, T);
       if (g.job >= 0 && !S.jobs[g.job].fixed && Math.floor(t * 2 + x + y) % 2 === 0) { ctx.fillStyle = '#ff3ea5'; ctx.beginPath(); ctx.arc(px + 24, py + 12, 3, 0, 7); ctx.fill(); }
     }
+    if (warnedAt(x, y) && !S.over) drawLightningWarn(ctx, px, py, t, reduce);
     const k = x + ',' + y;
     if (rch.has(k)) {
       const odOn = c && c.odActive;
@@ -434,14 +512,41 @@ function drawMap(now) {
     ctx.strokeStyle = 'rgba(255,255,255,.04)'; ctx.lineWidth = 1; ctx.strokeRect(px + .5, py + .5, T - 1, T - 1);
   }
   drawOdFx(ctx, now);
+  drawLtnFx(ctx, now);
   S.crew.forEach((k, i) => {
     const px = k.x * T, py = k.y * T;
     ctx.globalAlpha = k.acted ? 0.55 : 1;
     if (IMG[k.id].complete) ctx.drawImage(IMG[k.id], px + 3, py + 3, 42, 42);
     ctx.globalAlpha = 1;
     if (k.odActive && !k.acted) { ctx.strokeStyle = '#ff8a00'; ctx.lineWidth = 2; ctx.strokeRect(px + 5, py + 5, T - 10, T - 10); }
+    if (k.stunned) { ctx.fillStyle = 'rgba(255,214,10,.85)'; ctx.font = 'bold 11px monospace'; ctx.fillText('⚡', px + 16, py + 14); }
     if (i === S.sel && !S.over) { ctx.strokeStyle = '#ffd60a'; ctx.lineWidth = 2; ctx.strokeRect(px + 1, py + 1, T - 2, T - 2); }
   });
+  if (lightningOn() && !S.over) {
+    for (const w of S.ltnWarn || []) {
+      const px = w.x * T, py = w.y * T;
+      ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 3; ctx.strokeRect(px + 2, py + 2, T - 4, T - 4);
+    }
+  }
+}
+function drawLightningWarn(ctx, px, py, t, reduce) {
+  const pulse = reduce ? 0.42 : 0.28 + 0.22 * Math.sin(t * 10);
+  ctx.fillStyle = 'rgba(255,176,40,' + pulse + ')'; ctx.fillRect(px, py, T, T);
+  ctx.fillStyle = '#fff36b';
+  ctx.beginPath(); ctx.moveTo(px + 28, py + 8); ctx.lineTo(px + 18, py + 24); ctx.lineTo(px + 25, py + 24); ctx.lineTo(px + 19, py + 40); ctx.lineTo(px + 32, py + 20); ctx.lineTo(px + 25, py + 20); ctx.closePath(); ctx.fill();
+}
+function drawLtnFx(ctx, now) {
+  if (!S.ltnFx || !S.ltnFx.length) return;
+  let reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  const life = reduce ? 280 : 520;
+  S.ltnFx = S.ltnFx.filter(fx => now - fx.t0 < life);
+  for (const fx of S.ltnFx) {
+    const px = fx.x * T, py = fx.y * T;
+    const a = 1 - (now - fx.t0) / life;
+    ctx.fillStyle = 'rgba(255,255,220,' + (0.72 * a) + ')'; ctx.fillRect(px, py, T, T);
+    ctx.strokeStyle = 'rgba(255,214,10,' + (0.95 * a) + ')'; ctx.lineWidth = 3;
+    ctx.strokeRect(px + 3, py + 3, T - 6, T - 6);
+  }
 }
 function drawOdFx(ctx, now) {
   if (!S.odFx || !S.odFx.length) return;
@@ -520,12 +625,12 @@ function doFix(c, job) {
       const bits = [];
       if (cg === 'clean') { S.turns += 1; S.stats.cleanClimb++; bits.push('Clean climb: <b>+1 turn</b>.'); }
       if (cg === 'rough') { S.turns -= 1; bits.push('Rough climb: -1 turn.'); }
-      fixJob(job, sg);
+      if (fixJob(job, sg)) bits.push('The fixed pole grounded the lightning warning.');
       if (sg === 'clean') { S.shield = true; S.stats.cleanSplice++; bits.push('Clean splice: storm pushed back + shield for the next climb.'); }
       if (sg === 'patch') bits.push('Timer ran out. Temporary patch.');
       if (c.pair) {
         const p = S.jobs.filter(j => !j.fixed && !j.blown && man(j, job) <= 3).sort((a, b) => man(a, job) - man(b, job))[0];
-        if (p) { fixJob(p, sg === 'clean' ? 'ok' : sg); bits.push('The other guy fixed a second pole too!'); S.rows.push({ c: '🟦', s: '🟦' }); }
+        if (p) { if (fixJob(p, sg === 'clean' ? 'ok' : sg)) bits.push('The second pole grounded a warning too.'); bits.push('The other guy fixed a second pole too!'); S.rows.push({ c: '🟦', s: '🟦' }); }
       }
       S.rows.push({ c: { clean: '🟩', ok: '🟨', rough: '🟥' }[cg], s: { clean: '🟩', ok: '🟨', patch: '🟥' }[sg] });
       S.busy = false; show('map'); actDone(c);
@@ -538,7 +643,9 @@ function fixJob(j, grade) {
   j.houses.forEach(h => S.houses[h].lit = true);
   cell(j.x, j.y).storm = false;
   if (grade === 'clean') N8(j.x, j.y).forEach(([x, y]) => cell(x, y).storm = false);
+  const grounded = groundLightning(j.x, j.y);
   beep(880, .12, 'triangle');
+  return grounded;
 }
 
 /* ---------- MIDDLE LAYER: pole climb ---------- */
@@ -891,6 +998,7 @@ initTitle();
 window.NS_DEBUG = {
   get S() { return S; }, SVG, get climb() { return CL.st; }, get splice() { return SP.st; }, get screen() { return cur; },
   night, practice, activeTwists, tapTile, endTurn, selectCrew, overdrive, reach, fixTargets, clearTargets, stepPath, store: () => store,
+  pickLightningWarns, strikeLightning, groundLightning, warnedAt,
   solveSplice(miss = 0) { const st = SP.st; if (!st) return; st.miss = miss; for (let i = 0; i < st.n; i++) if (!st.linked.has(i)) { st.sel = i; spliceTap('R', i, document.querySelector('#sRight .wire[data-i="' + i + '"]')); } },
   finishClimb(hits = 0) { const st = CL.st; if (!st) return; st.hits = hits; st.hearts = 3 - hits; st.haz = []; st.h = st.target; }
 };
