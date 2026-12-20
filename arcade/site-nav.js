@@ -118,7 +118,7 @@
   bar.id='xcbar';
   bar.innerHTML='<a class="xc-logo" href="'+root+'">X-<span>COMIX</span> <small>ARCADE</small></a>'
     +'<nav aria-label="Arcade">'+html()+'</nav>'
-    +'<div class="xc-clk" title="The mill clock, stuck">12:49</div>';
+    +'<div class="xc-clk" title="The valley clock, stuck">12:49</div>';
   document.body.insertBefore(bar,document.body.firstChild);
   document.body.classList.add('xc-hasbar');
   var h=bar.offsetHeight||96;

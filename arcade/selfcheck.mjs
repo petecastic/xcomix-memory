@@ -24,6 +24,8 @@ assert(index.includes('id="surprise"'), 'surprise launcher present');
 assert(!/shop/i.test(index), 'hub has no shop links');
 assert(!index.includes('@PeteCastic'), 'hub drops old handle');
 assert(!index.includes('Kong'), 'hub has no banned word');
+assert(!/mill/i.test(index), 'hub does not name the mill');
+assert(index.includes("The valley clock's stuck at 12:49"), 'hub uses valley clock copy');
 
 const nav = fs.readFileSync(path.join(root, 'arcade/site-nav.js'), 'utf8');
 assert(!nav.includes("label:'Shop'"), 'site-nav has no shop item');
