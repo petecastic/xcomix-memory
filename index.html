@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>X-COMIX Arcade · 3 AM Valley</title>
 <meta name="theme-color" content="#0d0d14">
-<meta name="description" content="29 free X-COMIX games in the 3 AM Valley, including Doge Yard, Dkorn Pinball and Dkorn Clock-In. The mill clock's stuck at 12:49. No ads, no login. One tap and you're playing.">
+<meta name="description" content="32 free X-COMIX games in the 3 AM Valley, including Lines Down: Night Shift, Storm Highway, Circuit 13, and Wire Code. No ads, no login. One tap and you're playing.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@XComixArcade"><meta name="twitter:creator" content="@XComixWorld">
 <meta name="twitter:title" content="X-COMIX Arcade · 3 AM Valley">
-<meta name="twitter:description" content="29 free games in the 3 AM Valley. Pinball, the yard, the night shift and the classics. No ads, no login. Tap and play.">
+<meta name="twitter:description" content="32 free games in the 3 AM Valley. Night Shift, new cabinets, pinball, and the classics. No ads, no login. Tap and play.">
 <meta name="twitter:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/arcade.jpg">
 <meta property="og:title" content="X-COMIX Arcade · 3 AM Valley">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://petecastic.github.io/xcomix-memory/">
-<meta property="og:description" content="29 free X-COMIX games in the 3 AM Valley. The mill clock's stuck at 12:49. No ads, no login.">
+<meta property="og:description" content="32 free X-COMIX games in the 3 AM Valley. The mill clock's stuck at 12:49. No ads, no login.">
 <meta property="og:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/arcade.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="675">
@@ -24,6 +24,7 @@
 </head>
 <body class="portal">
 <a class="sr" href="#grid">Skip to the games</a>
+<div class="storm" aria-hidden="true"></div>
 <header class="top">
   <a class="logo" href="./">X-<span>COMIX</span> <small>ARCADE</small></a>
   <nav class="sitenav" aria-label="Arcade">
@@ -36,23 +37,63 @@
 </header>
 <div class="wrap">
   <div class="hero">
+    <p class="kicker">3 AM VALLEY · OPEN ALL NIGHT</p>
     <h1 class="free">FREE GAMES!</h1>
     <p class="tagline">X-COMIX, we never close.</p>
     <p class="story">The mill clock's stuck at 12:49 and Circuit 13 just blinked. Every world in the 3 AM Valley is one tap away.</p>
-    <p class="lead">Made in the 3 AM Valley by @PeteCastic. No ads, no login. One tap and you're playing.</p>
+    <p class="lead">Made in the 3 AM Valley by @XComixArcade and @XComixWorld. No ads, no login. One tap and you're playing.</p>
   </div>
+
+  <section class="player" id="player" aria-label="Your arcade card">
+    <div><small>STREAK</small><b id="st-streak">0</b><span>nights</span></div>
+    <div><small>PLAYS</small><b id="st-plays">0</b><span>on this device</span></div>
+    <div><small>FAVORITES</small><b id="st-favs">0</b><span>hearted</span></div>
+    <div><small>LAST CABINET</small><b id="st-last">—</b><span>recently played</span></div>
+  </section>
+
+  <section class="spotnight" id="spotnight" aria-labelledby="ns-h">
+    <a class="nscard" id="nscard" href="nightshift/">
+      <span class="nsth"><img src="arcade/promo/nightshift.jpg" alt="Lines Down: Night Shift, a lineman splicing a glowing box in a rainstorm" width="640" height="360"></span>
+      <span class="nsbody">
+        <small class="live">FEATURED TONIGHT</small>
+        <h2 id="ns-h">LINES DOWN: NIGHT SHIFT</h2>
+        <p class="nstwist" id="nstwist">A new storm every night. Send the crew. Climb the pole. Splice the box.</p>
+        <span class="play big">PLAY TONIGHT'S STORM</span>
+      </span>
+    </a>
+    <div class="quick" id="quick" aria-label="New cabinets">
+      <a href="storm-highway/"><img src="arcade/promo/storm-highway.jpg" alt="" width="160" height="90"><b>STORM HIGHWAY</b><small>Dodge the arcs</small></a>
+      <a href="circuit-13/"><img src="arcade/promo/circuit-13.jpg" alt="" width="160" height="90"><b>CIRCUIT 13</b><small>Chain the board</small></a>
+      <a href="wire-code/"><img src="arcade/promo/wire-code.jpg" alt="" width="160" height="90"><b>WIRE CODE</b><small>Unscramble dispatch</small></a>
+    </div>
+  </section>
+
+  <section class="shelf" id="recent-wrap" hidden>
+    <h2>RECENTLY PLAYED</h2>
+    <div class="shelfrow" id="recent"></div>
+  </section>
+  <section class="shelf" id="fav-wrap" hidden>
+    <h2>FAVORITES</h2>
+    <div class="shelfrow" id="favshelf"></div>
+  </section>
+
   <div class="tools">
     <label class="find">
       <span class="sr">Find a game</span>
       <input id="q" type="search" placeholder="Find a game…" autocomplete="off" enterkeyhint="search">
     </label>
-    <span class="showing" id="showing" aria-live="polite">29 on the board</span>
+    <button class="rand" id="surprise" type="button">SURPRISE ME</button>
+    <span class="showing" id="showing" aria-live="polite">32 on the board</span>
   </div>
   <div class="cats" id="cats" role="tablist" aria-label="Game types">
     <button class="on" type="button" data-c="All" role="tab" aria-selected="true">ALL</button>
-    <button type="button" data-c="Daily" role="tab" aria-selected="false">DAILY</button>
+    <button type="button" data-c="New" role="tab" aria-selected="false">NEW</button>
     <button type="button" data-c="Action" role="tab" aria-selected="false">ACTION</button>
     <button type="button" data-c="Puzzle" role="tab" aria-selected="false">PUZZLE</button>
+    <button type="button" data-c="Classic" role="tab" aria-selected="false">CLASSIC</button>
+    <button type="button" data-c="Quick" role="tab" aria-selected="false">QUICK PLAY</button>
+    <button type="button" data-c="Fav" role="tab" aria-selected="false">FAVORITES</button>
+    <button type="button" data-c="Daily" role="tab" aria-selected="false">DAILY</button>
     <button type="button" data-c="Sim" role="tab" aria-selected="false">SIM</button>
     <button type="button" data-c="Strategy" role="tab" aria-selected="false">STRATEGY</button>
     <button type="button" data-c="Sports" role="tab" aria-selected="false">SPORTS</button>
@@ -61,7 +102,6 @@
     <button type="button" data-c="Collectibles" role="tab" aria-selected="false">COLLECTIBLES</button>
   </div>
   <div id="spot">
-    <a class="pick" id="pick" href="#"></a>
     <section class="featured" aria-labelledby="feat-h">
       <h2 id="feat-h">FEATURED · THE ORIGINALS</h2>
       <p class="featnote">The first nine games from opening night in the 3 AM Valley. New here? Start with the ones marked START HERE.</p>
@@ -107,156 +147,173 @@
   </div>
   <h2 class="allhead" id="play">ALL THE GAMES</h2>
   <div class="grid" id="grid">
-<a class="tile" id="g-nightshift" data-cat="Action Daily" data-k="nightshift" href="nightshift/">
-      <span class="th"><img src="nightshift/share.png" alt="Lines Down: Night Shift, the crew working a storm map in the 3 AM Valley" width="320" height="180"><i>NEW</i></span>
-      <span class="body"><b>LINES DOWN: NIGHT SHIFT</b><small>Send the crew. Climb the pole. Splice the box. A new storm every night.</small><span class="foot"><span class="stars" data-k="nightshift"></span><span class="play">PLAY</span></span></span>
+<a class="tile" id="g-stormhighway" data-cat="Action New Quick" data-k="stormhighway" href="storm-highway/">
+      <span class="th"><img src="arcade/promo/storm-highway.jpg" alt="A yellow bucket truck racing a storm highway past cyan arcs" width="320" height="180"><i>NEW</i></span>
+      <span class="body"><b>STORM HIGHWAY</b><small>Raise the bucket, dodge live arcs, keep the truck rolling.</small><span class="meta" data-k="stormhighway"></span><span class="foot"><span class="stars" data-k="stormhighway"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Action</em>
     </a>
-<a class="tile" id="g-pinball" data-cat="Action Dkorn" data-k="pinball" href="dkorn-pinball/">
+<a class="tile" id="g-circuit13" data-cat="Puzzle New Quick" data-k="circuit13" href="circuit-13/">
+      <span class="th"><img src="arcade/promo/circuit-13.jpg" alt="A glowing Circuit 13 switchboard lighting valley houses" width="320" height="180"><i>NEW</i></span>
+      <span class="body"><b>CIRCUIT 13</b><small>Rotate the switches. Light the houses. Chain the board.</small><span class="meta" data-k="circuit13"></span><span class="foot"><span class="stars" data-k="circuit13"></span><span class="play">PLAY</span></span></span>
+      <em class="cat">Puzzle</em>
+    </a>
+<a class="tile" id="g-wirecode" data-cat="Puzzle New Daily Quick" data-k="wirecode" href="wire-code/">
+      <span class="th"><img src="arcade/promo/wire-code.jpg" alt="A night dispatch desk with scrambled letter tiles" width="320" height="180"><i>NEW</i></span>
+      <span class="body"><b>WIRE CODE</b><small>Unscramble tonight's dispatch. Daily board, then endless.</small><span class="meta" data-k="wirecode"></span><span class="foot"><span class="stars" data-k="wirecode"></span><span class="play">PLAY</span></span></span>
+      <em class="cat">Puzzle</em>
+    </a>
+<a class="tile" id="g-nightshift" data-cat="Action Daily New" data-k="nightshift" href="nightshift/">
+      <span class="th"><img src="arcade/promo/nightshift.jpg" alt="Lines Down: Night Shift, the crew working a storm map in the 3 AM Valley" width="320" height="180"><i>NEW</i></span>
+      <span class="body"><b>LINES DOWN: NIGHT SHIFT</b><small>Send the crew. Climb the pole. Splice the box. A new storm every night.</small><span class="meta" data-k="nightshift"></span><span class="foot"><span class="stars" data-k="nightshift"></span><span class="play">PLAY</span></span></span>
+      <em class="cat">Action</em>
+    </a>
+<a class="tile" id="g-pinball" data-cat="Action Dkorn New" data-k="pinball" href="dkorn-pinball/">
       <span class="th"><img src="arcade/promo/dkorn-pinball.jpg" alt="The Dkorn Pinball table with the Roundhouse ramp and Bear and Dkorn bumpers" width="320" height="180"><i>NEW</i></span>
-      <span class="body"><b>DKORN PINBALL</b><small>Ramp into the Roundhouse. Light Bear and Dkorn for multiball.</small><span class="foot"><span class="stars" data-k="pinball"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>DKORN PINBALL</b><small>Ramp into the Roundhouse. Light Bear and Dkorn for multiball.</small><span class="meta" data-k="pinball"></span><span class="foot"><span class="stars" data-k="pinball"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Action</em>
     </a>
-<a class="tile" id="g-coinjar" data-cat="Sim Dkorn" data-k="coinjar" href="coinjar/">
+<a class="tile" id="g-coinjar" data-cat="Sim Dkorn New" data-k="coinjar" href="coinjar/">
       <span class="th"><img src="arcade/promo/coinjar.jpg" alt="A glass jar with a yellow lid, filling with gold coins" width="320" height="180"><i>NEW</i></span>
-      <span class="body"><b>COIN JAR</b><small>A piggy bank. Drop in, keep a streak, watch your jar fill.</small><span class="foot"><span class="stars" data-k="coinjar"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>COIN JAR</b><small>A piggy bank. Drop in, keep a streak, watch your jar fill.</small><span class="meta" data-k="coinjar"></span><span class="foot"><span class="stars" data-k="coinjar"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Sim</em>
     </a>
-<a class="tile" id="g-crewpets" data-cat="Sim Dkorn" data-k="crewpets" href="crew-pets/">
+<a class="tile" id="g-crewpets" data-cat="Sim Dkorn New" data-k="crewpets" href="crew-pets/">
       <span class="th"><img src="arcade/promo/crew-pets.jpg" alt="Dkorn, the antlered moose-hybrid, ready to clock in" width="320" height="180"><i>NEW</i></span>
-      <span class="body"><b>CREW PETS</b><small>Adopt Dkorn. Feed, play, and nap. He never runs off.</small><span class="foot"><span class="stars" data-k="crewpets"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>CREW PETS</b><small>Adopt Dkorn. Feed, play, and nap. He never runs off.</small><span class="meta" data-k="crewpets"></span><span class="foot"><span class="stars" data-k="crewpets"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Sim</em>
     </a>
-<a class="tile" id="g-clockin" data-cat="Sim Dkorn" data-k="clockin" href="clockin/">
+<a class="tile" id="g-clockin" data-cat="Sim Dkorn New" data-k="clockin" href="clockin/">
       <span class="th"><img src="clockin/art/dkorn/dkorn_on_shift.png" alt="Dkorn, the antlered ape-moose in his yellow hard hat, on shift in a bucket truck" width="320" height="180" loading="lazy" style="object-fit:contain;background:#1b1430"><i>NEW</i></span>
-      <span class="body"><b>DKORN CLOCK-IN</b><small>Clock in with Dkorn every day and keep the lights on.</small><span class="foot"><span class="stars" data-k="clockin"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>DKORN CLOCK-IN</b><small>Clock in with Dkorn every day and keep the lights on.</small><span class="meta" data-k="clockin"></span><span class="foot"><span class="stars" data-k="clockin"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Sim</em>
     </a>
-<a class="tile" id="g-dogeyard" data-cat="Action" data-k="dogeyard" href="doge-yard/">
+<a class="tile" id="g-dogeyard" data-cat="Action New" data-k="dogeyard" href="doge-yard/">
       <span class="th"><img src="arcade/promo/doge-yard.jpg" alt="Domino, Pickle, and Bear on the night lawn by the unmarked dome" width="320" height="180"><i>NEW</i></span>
-      <span class="body"><b>DOGE YARD</b><small>Night Watch, the 20-panel strip, and more on the way.</small><span class="foot"><span class="stars" data-k="dogeyard"></span><span class="play">ENTER</span></span></span>
+      <span class="body"><b>DOGE YARD</b><small>Night Watch, the 20-panel strip, and more on the way.</small><span class="meta" data-k="dogeyard"></span><span class="foot"><span class="stars" data-k="dogeyard"></span><span class="play">ENTER</span></span></span>
       <em class="cat">Action</em>
     </a>
-<a class="tile" id="g-droprun" data-cat="Action" data-k="droprun" href="drop-run/">
+<a class="tile" id="g-droprun" data-cat="Action New Quick" data-k="droprun" href="drop-run/">
       <span class="th"><img src="arcade/promo/drop-run.jpg" alt="Pete hooking a night drop onto a rowhouse, Bear safe in the van" width="320" height="180"><i>NEW</i></span>
-      <span class="body"><b>DROP RUN</b><small>Hook the house drop. Ladders never go on the pole.</small><span class="foot"><span class="stars" data-k="droprun"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>DROP RUN</b><small>Hook the house drop. Ladders never go on the pole.</small><span class="meta" data-k="droprun"></span><span class="foot"><span class="stars" data-k="droprun"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Action</em>
     </a>
-<a class="tile" id="g-booth" data-cat="Puzzle" data-k="booth" href="last-booth/">
+<a class="tile" id="g-booth" data-cat="Puzzle New Quick" data-k="booth" href="last-booth/">
       <span class="th"><img src="arcade/promo/last-booth.jpg" alt="Gus and Pixel in the last toll booth while Doug the Goose blocks the lane" width="320" height="180"><i>NEW</i></span>
-      <span class="body"><b>LAST BOOTH</b><small>Make exact change. Shoo Doug. Pixel prints the receipt.</small><span class="foot"><span class="stars" data-k="booth"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>LAST BOOTH</b><small>Make exact change. Shoo Doug. Pixel prints the receipt.</small><span class="meta" data-k="booth"></span><span class="foot"><span class="stars" data-k="booth"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Puzzle</em>
     </a>
 <a class="tile" data-cat="Sim Strategy" data-k="ceres" href="ceres/">
       <span class="th"><img src="arcade/promo/ceres.jpg" alt="Cutaway of Ceres Station on the night shift" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>GRAVEYARD SHIFT: CERES</b><small>Dig the night shift on haunted Ceres Station.</small><span class="foot"><span class="stars" data-k="ceres"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>GRAVEYARD SHIFT: CERES</b><small>Dig the night shift on haunted Ceres Station.</small><span class="meta" data-k="ceres"></span><span class="foot"><span class="stars" data-k="ceres"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Sim</em>
     </a>
 <a class="tile" data-cat="Strategy" data-k="lanes" href="lanes/">
       <span class="th"><img src="arcade/promo/lanes.jpg" alt="Five-lane midnight defense across three worlds" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>MIDNIGHT LANES</b><small>Hold five lanes across three night worlds.</small><span class="foot"><span class="stars" data-k="lanes"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>MIDNIGHT LANES</b><small>Hold five lanes across three night worlds.</small><span class="meta" data-k="lanes"></span><span class="foot"><span class="stars" data-k="lanes"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Strategy</em>
     </a>
 <a class="tile" data-cat="Strategy" data-k="td" href="td/">
       <span class="th"><img src="arcade/promo/td.jpg" alt="The X-COMIX cast holding a road from town onto red dust" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>12:49 DEFENSE</b><small>Hold the line from Bristol to the Red Horizon.</small><span class="foot"><span class="stars" data-k="td"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>12:49 DEFENSE</b><small>Hold the line from Bristol to the Red Horizon.</small><span class="meta" data-k="td"></span><span class="foot"><span class="stars" data-k="td"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Strategy</em>
     </a>
 <a class="tile" data-cat="Sim" data-k="tycoon" href="tycoon/">
       <span class="th"><img src="arcade/promo/tycoon.jpg" alt="A theme park built on Mars" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>RED HORIZON TYCOON</b><small>Build a theme park on Mars.</small><span class="foot"><span class="stars" data-k="tycoon"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>RED HORIZON TYCOON</b><small>Build a theme park on Mars.</small><span class="meta" data-k="tycoon"></span><span class="foot"><span class="stars" data-k="tycoon"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Sim</em>
     </a>
-<a class="tile" data-cat="Action" data-k="fetch" href="fetch/">
+<a class="tile" data-cat="Action Classic Quick" data-k="fetch" href="fetch/">
       <span class="th"><img src="arcade/promo/fetch.jpg" alt="Bear running Mill Street past Bucky the Goose" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>BEAR FETCH</b><small>Jump for hoagies. Bucky just honks.</small><span class="easy">★ Easy first play</span><span class="foot"><span class="stars" data-k="fetch"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>BEAR FETCH</b><small>Jump for hoagies. Bucky just honks.</small><span class="easy">★ Easy first play</span><span class="meta" data-k="fetch"></span><span class="foot"><span class="stars" data-k="fetch"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Action</em>
     </a>
-<a class="tile" data-cat="Action" data-k="bricks" href="bricks/">
+<a class="tile" data-cat="Action Classic Quick" data-k="bricks" href="bricks/">
       <span class="th"><img src="arcade/promo/bricks.jpg" alt="Brick breaker on Mill Street" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>BRICK BREAKER</b><small>Smash Mill Street, then the Krampus wall.</small><span class="foot"><span class="stars" data-k="bricks"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>BRICK BREAKER</b><small>Smash Mill Street, then the Krampus wall.</small><span class="meta" data-k="bricks"></span><span class="foot"><span class="stars" data-k="bricks"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Action</em>
     </a>
-<a class="tile" data-cat="Action" data-k="moose" href="moose/">
+<a class="tile" data-cat="Action Classic Quick" data-k="moose" href="moose/">
       <span class="th"><img src="arcade/promo/moose.jpg" alt="Suspicious moose in a Mill Street window" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>SUSPICIOUS MOOSE</b><small>Tap the moose in the windows.</small><span class="foot"><span class="stars" data-k="moose"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>SUSPICIOUS MOOSE</b><small>Tap the moose in the windows.</small><span class="meta" data-k="moose"></span><span class="foot"><span class="stars" data-k="moose"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Action</em>
     </a>
-<a class="tile" data-cat="Sports" data-k="slalom" href="slalom/">
+<a class="tile" data-cat="Sports Classic" data-k="slalom" href="slalom/">
       <span class="th"><img src="arcade/promo/slalom.jpg" alt="Downhill slalom with gates, trees, and a goose" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>DOWNHILL SLALOM</b><small>Ski 25 gates and dodge Bucky.</small><span class="foot"><span class="stars" data-k="slalom"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>DOWNHILL SLALOM</b><small>Ski 25 gates and dodge Bucky.</small><span class="meta" data-k="slalom"></span><span class="foot"><span class="stars" data-k="slalom"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Sports</em>
     </a>
-<a class="tile" data-cat="Sim" data-k="hoagie" href="hoagie/">
+<a class="tile" data-cat="Sim Quick" data-k="hoagie" href="hoagie/">
       <span class="th"><img src="arcade/promo/hoagie.jpg" alt="Domino and Pickle at the hoagie counter" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>HOAGIE STAND</b><small>Run the counter with Domino and Pickle.</small><span class="foot"><span class="stars" data-k="hoagie"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>HOAGIE STAND</b><small>Run the counter with Domino and Pickle.</small><span class="meta" data-k="hoagie"></span><span class="foot"><span class="stars" data-k="hoagie"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Sim</em>
     </a>
-<a class="tile" data-cat="Word Daily" data-k="hangman" href="hangman/">
+<a class="tile" data-cat="Word Daily Classic Quick" data-k="hangman" href="hangman/">
       <span class="th"><img src="arcade/promo/hangman.jpg" alt="Hangman, with Bucky eyeing a hoagie" width="320" height="180" loading="lazy"><i class="daily">DAILY</i></span>
-      <span class="body"><b>HANGMAN</b><small>Save Sal's hoagie from Bucky the Goose.</small><span class="easy">★ Easy first play</span><span class="foot"><span class="stars" data-k="hangman"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>HANGMAN</b><small>Save Sal's hoagie from Bucky the Goose.</small><span class="easy">★ Easy first play</span><span class="meta" data-k="hangman"></span><span class="foot"><span class="stars" data-k="hangman"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Word</em>
     </a>
-<a class="tile" data-cat="Word Daily" data-k="said" href="said/">
+<a class="tile" data-cat="Word Daily Classic Quick" data-k="said" href="said/">
       <span class="th"><img src="arcade/promo/said.jpg" alt="Who Said It quote cards" width="320" height="180" loading="lazy"><i class="daily">DAILY</i></span>
-      <span class="body"><b>WHO SAID IT?</b><small>Match the line to who said it.</small><span class="foot"><span class="stars" data-k="said"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>WHO SAID IT?</b><small>Match the line to who said it.</small><span class="meta" data-k="said"></span><span class="foot"><span class="stars" data-k="said"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Word</em>
     </a>
-<a class="tile" data-cat="Puzzle Daily" data-k="memory" href="memory/">
+<a class="tile" data-cat="Puzzle Daily Classic Quick" data-k="memory" href="memory/">
       <span class="th"><img src="shots/promo.png" alt="Memory match cards of the X-COMIX crew" width="320" height="180" loading="lazy"><i class="daily">DAILY</i></span>
-      <span class="body"><b>MEMORY MATCH</b><small>Flip the cards and match the crew.</small><span class="easy">★ Easy first play</span><span class="foot"><span class="stars" data-k="memory"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>MEMORY MATCH</b><small>Flip the cards and match the crew.</small><span class="easy">★ Easy first play</span><span class="meta" data-k="memory"></span><span class="foot"><span class="stars" data-k="memory"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Puzzle</em>
     </a>
-<a class="tile" data-cat="Puzzle Daily" data-k="panels" href="panels/">
+<a class="tile" data-cat="Puzzle Daily Classic Quick" data-k="panels" href="panels/">
       <span class="th"><img src="arcade/promo/panels.jpg" alt="A scrambled comic page" width="320" height="180" loading="lazy"><i class="daily">DAILY</i></span>
-      <span class="body"><b>PANEL PANIC</b><small>Unscramble a real comic page.</small><span class="foot"><span class="stars" data-k="panels"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>PANEL PANIC</b><small>Unscramble a real comic page.</small><span class="meta" data-k="panels"></span><span class="foot"><span class="stars" data-k="panels"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Puzzle</em>
     </a>
-<a class="tile" data-cat="Puzzle" data-k="says" href="says/">
+<a class="tile" data-cat="Puzzle Classic Quick" data-k="says" href="says/">
       <span class="th"><img src="arcade/promo/says.jpg" alt="Overmind the toaster flashing a sequence" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>OVERMIND SAYS</b><small>Repeat the sequence the toaster flashes.</small><span class="foot"><span class="stars" data-k="says"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>OVERMIND SAYS</b><small>Repeat the sequence the toaster flashes.</small><span class="meta" data-k="says"></span><span class="foot"><span class="stars" data-k="says"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Puzzle</em>
     </a>
 <a class="tile" data-cat="Strategy Dkorn" data-k="dkorn-spool" href="dkorn-spool/">
       <span class="th"><img src="arcade/promo/dkorn-spool.jpg" alt="Cable spools stacked at Sub-Station 13" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>SPOOL TOSS TD</b><small>Stack cable spools and keep Baby Kilo asleep.</small><span class="foot"><span class="stars" data-k="dkorn-spool"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>SPOOL TOSS TD</b><small>Stack cable spools and keep Baby Kilo asleep.</small><span class="meta" data-k="dkorn-spool"></span><span class="foot"><span class="stars" data-k="dkorn-spool"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Strategy</em>
     </a>
 <a class="tile" data-cat="Action Dkorn" data-k="dkorn-dash" href="dkorn-dash/">
       <span class="th"><img src="arcade/promo/dkorn-dash.jpg" alt="Dkorn swinging on drop lines between poles" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>3 AM DROP-LINE DASH</b><small>Swing the cyan lines over the 3 AM roofs.</small><span class="foot"><span class="stars" data-k="dkorn-dash"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>3 AM DROP-LINE DASH</b><small>Swing the cyan lines over the 3 AM roofs.</small><span class="meta" data-k="dkorn-dash"></span><span class="foot"><span class="stars" data-k="dkorn-dash"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Action</em>
     </a>
 <a class="tile" data-cat="Puzzle Dkorn" data-k="dkorn-quiet" href="dkorn-quiet/">
       <span class="th"><img src="arcade/promo/dkorn-quiet.jpg" alt="A hush game around a sleeping baby" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>DON'T WAKE BABY KILO!</b><small>Shh the drones and keep the baby asleep.</small><span class="foot"><span class="stars" data-k="dkorn-quiet"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>DON'T WAKE BABY KILO!</b><small>Shh the drones and keep the baby asleep.</small><span class="meta" data-k="dkorn-quiet"></span><span class="foot"><span class="stars" data-k="dkorn-quiet"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Puzzle</em>
     </a>
 <a class="tile" data-cat="Action Dkorn" data-k="dkorn-rescue" href="dkorn-rescue/">
       <span class="th"><img src="arcade/promo/dkorn-rescue.jpg" alt="A storm tower rescue" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>CO-OP GRID RESCUE</b><small>Climb the tower and clear the Phantom Outage.</small><span class="foot"><span class="stars" data-k="dkorn-rescue"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>CO-OP GRID RESCUE</b><small>Climb the tower and clear the Phantom Outage.</small><span class="meta" data-k="dkorn-rescue"></span><span class="foot"><span class="stars" data-k="dkorn-rescue"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Action</em>
     </a>
 <a class="tile" data-cat="Sim Dkorn" data-k="rug-loom" href="rug-loom/">
       <span class="th"><img src="arcade/promo/rug-loom.jpg" alt="Overmind's rug loom and a glass pig full of lint" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>OVERMIND'S RUG LOOM</b><small>Spin fake lint and weave ridiculous rugs.</small><span class="foot"><span class="stars" data-k="rug-loom"></span><span class="play">PLAY</span></span></span>
+      <span class="body"><b>OVERMIND'S RUG LOOM</b><small>Spin fake lint and weave ridiculous rugs.</small><span class="meta" data-k="rug-loom"></span><span class="foot"><span class="stars" data-k="rug-loom"></span><span class="play">PLAY</span></span></span>
       <em class="cat">Sim</em>
     </a>
 <a class="tile" data-cat="Collectibles Dkorn" data-k="binder" href="binder/">
       <span class="th"><img src="arcade/promo/binder.jpg" alt="A nine-pocket binder of holo cards" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>CARD BINDER</b><small>155 holo cards and a free pack every day.</small><span class="foot"><span class="stars" data-k="binder"></span><span class="play">OPEN</span></span></span>
+      <span class="body"><b>CARD BINDER</b><small>155 holo cards and a free pack every day.</small><span class="meta" data-k="binder"></span><span class="foot"><span class="stars" data-k="binder"></span><span class="play">OPEN</span></span></span>
       <em class="cat">Collectibles</em>
     </a>
 <a class="tile" data-cat="Collectibles Dkorn" data-k="vault-clock" href="vault-clock/">
       <span class="th"><img src="arcade/promo/vault-clock.jpg" alt="A retro cabinet clock counting toward 2126" width="320" height="180" loading="lazy"></span>
-      <span class="body"><b>2126 CENTURY CLOCK</b><small>A cabinet countdown to November 5, 2126.</small><span class="foot"><span class="stars" data-k="vault-clock"></span><span class="play">LOOK</span></span></span>
+      <span class="body"><b>2126 CENTURY CLOCK</b><small>A cabinet countdown to November 5, 2126.</small><span class="meta" data-k="vault-clock"></span><span class="foot"><span class="stars" data-k="vault-clock"></span><span class="play">LOOK</span></span></span>
       <em class="cat">Collectibles</em>
     </a>
   </div>
   <p class="empty" id="empty" hidden>Nothing on the board matches that. Try another word, or tap All.</p>
-  <p class="note">Stars are your own rating. Your progress saves by itself on this device. Every game is free.</p>
+  <p class="note">Hearts, streaks, and high scores stay on this device. Stars are your own rating. Every game is free.</p>
   <footer class="site">X-COMIX MULTIVERSE · Follow on X: <a href="https://x.com/XComixArcade" target="_blank" rel="noopener">@XComixArcade</a> and <a href="https://x.com/XComixWorld" target="_blank" rel="noopener">@XComixWorld</a> · #XCOMIX · “X-COMIX, we never close.”<span class="legal">Dkorn™ · © 2026 Petecastic Productions LLC · Fiction.</span></footer>
 </div>
+<script src="nightshift/twists.js"></script>
+<script src="arcade/play-log.js"></script>
 <script src="arcade/portal.js"></script>
 </body>
 </html>

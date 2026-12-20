@@ -10,13 +10,19 @@
   if(/\/preview\//.test(location.pathname))return;
 
   var root=findRoot();
+  try{
+    if(!window.XCAPlay){
+      var ps=document.createElement('script');
+      ps.src=root+'arcade/play-log.js';
+      document.head.appendChild(ps);
+    }
+  }catch(e){}
   var rootPath=pathOf(root);
   var items=[
     {id:'home',label:'Home',href:root},
     {id:'play',label:'Play',href:root+'#play'},
     {id:'cards',label:'Cards',href:root+'cards/'},
     {id:'coinjar',label:'Coin Jar',href:root+'coinjar/'},
-    {id:'shop',label:'Shop',href:root+'shop/'},
     {id:'locks',label:'Locks',href:root+'locks/'},
     {id:'about',label:'About',href:root+'about/'},
     {id:'volcano',label:'Volcano',href:root+'volcano/'},
@@ -55,7 +61,6 @@
     if(rel==='' )return location.hash==='#play'?'play':'home';
     if(rel.indexOf('cards/')===0||rel.indexOf('binder/')===0)return 'cards';
     if(rel.indexOf('coinjar/')===0)return 'coinjar';
-    if(rel.indexOf('shop/')===0)return 'shop';
     if(rel.indexOf('locks/')===0)return 'locks';
     if(rel.indexOf('about/')===0)return 'about';
     if(rel.indexOf('volcano/')===0)return 'volcano';
