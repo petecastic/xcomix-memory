@@ -35,7 +35,10 @@ window.NS_CONFIG = {
       flags: { overdrive: 2 }, persist: false },
     { date: "2026-12-22", id: "dry-lightning", layer: "map", title: "Storm type: Dry Lightning",
       blurb: "Dry lightning crackles ahead of the front. Warned tiles flash amber one turn before they strike, dropping debris or jolting any crew caught there, while the storm spreads slower at 1 tile a turn.",
-      flags: { stormType: "lightning" }, persist: false }
+      flags: { stormType: "lightning" }, persist: false },
+    { date: "2026-12-23", id: "blackout-pole", layer: "climb", title: "Hazard: Blackout Pole",
+      blurb: "The pole floodlight is blown. Your climber's headlamp lights only the cone ahead of you—watch for faint spark glints at the beam edge, and a Hot Stick flashes the whole pole bright.",
+      flags: { blackoutClimb: true }, persist: false }
   ],
 
   /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
@@ -64,9 +67,12 @@ window.NS_CONFIG = {
       reveal: [9, 11], trail: [[9, 5]] },
     { date: "2026-12-22", kind: "symbol", glyph: "⏚", title: "Iron latch",
       text: "A heavy iron chute latch dusted white with stone-ground grit, hanging off the timber door where the dry water race meets the wall. Inside the doorway a brass pendulum is frozen at 12:49.",
-      reveal: [9, 11], trail: [[8, 5]] }
+      reveal: [9, 11], trail: [[8, 5]] },
+    { date: "2026-12-23", kind: "coordinate", glyph: "⌖", title: "Survey pin",
+      text: "Driven into the shoulder at the east end of the south road: GRID K-7, STAKE 10-5. From the iron pin, sight northwest past the dry wheel pit to the gable where the hands still point to 12:49.",
+      reveal: [9, 11], trail: [[10, 5]] }
   ],
-  cluePieces: 10,  /* total slots shown in the Night Log (locked slots show as ???) */
+  cluePieces: 12,  /* total slots shown in the Night Log (locked slots show as ???) */
 
   /* The map the clues build. 12 cols x 6 rows. Never shown whole until every piece is in.
      . field  ~ river  = road  T trees  h house  ? the destination */
@@ -88,6 +94,7 @@ window.NS_CONFIG = {
     { date: "2026-12-19", text: "Galloping Line night: a live line swings across two climb lanes." },
     { date: "2026-12-20", text: "Rattling Box night: the far ends of the splice slide around after every good splice." },
     { date: "2026-12-21", text: "Overdrive night: two charges give a crew +2 steps and push the storm off the tiles they cross." },
-    { date: "2026-12-22", text: "Dry Lightning night: amber tiles warn a turn ahead, then a strike drops debris or jolts crew. Storm spreads 1 tile a turn." }
+    { date: "2026-12-22", text: "Dry Lightning night: amber tiles warn a turn ahead, then a strike drops debris or jolts crew. Storm spreads 1 tile a turn." },
+    { date: "2026-12-23", text: "Blackout Pole night: the floodlight is out, so you climb by headlamp. Watch the beam edge for faint glints. Hot Stick flashes the whole pole bright." }
   ]
 };

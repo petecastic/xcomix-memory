@@ -610,7 +610,7 @@ requestAnimationFrame(mapLoop);
 function doFix(c, job) {
   if (S.busy) return;
   S.busy = true; beep(523, .08); beep(784, .1);
-  startClimb({ who: c.name, sprite: c.climb, sparking: job.sparking, ice: S.flags.stormType === 'ice', gallop: !!S.flags.gallop, shield: S.shield }, cl => {
+  startClimb({ who: c.name, sprite: c.climb, sparking: job.sparking, ice: S.flags.stormType === 'ice', gallop: !!S.flags.gallop, blackout: !!S.flags.blackoutClimb, shield: S.shield }, cl => {
     S.shield = cl.shieldLeft;
     if (cl.fell) {
       S.turns -= 1; S.stats.falls++;
@@ -655,10 +655,11 @@ const CW = 360, CH = 540, LX = [116, 180, 244], PY = 420, PPM = 24;
 function startClimb(opts, done) {
   show('climb');
   const r = rngFor('climb|' + night + '|' + (S.climbN++));
-  const st = { h: 0, lane: 1, rx: LX[1], hearts: 3, shield: !!opts.shield, inv: 0, slow: 0, haz: [], t: 0, spawn: 1.1, boost: false, hits: 0, target: 46, over: false, flash: 0, shake: 0, opts, r, done };
+  const st = { h: 0, lane: 1, rx: LX[1], hearts: 3, shield: !!opts.shield, inv: 0, slow: 0, haz: [], t: 0, spawn: 1.1, boost: false, hits: 0, target: 46, over: false, flash: 0, poleFlash: 0, shake: 0, opts, r, done };
   CL.st = st;
   $('#cWho').textContent = opts.who.replace('The ', '');
   $('#cHot').hidden = !(S.hot > 0); $('#cHotN').textContent = S.hot;
+  ccv.classList.toggle('blackout', !!opts.blackout);
   let last = performance.now();
   const frame = now => {
     if (CL.st !== st) return;
@@ -693,7 +694,7 @@ function climbFinish(st, fell) {
   setTimeout(() => { if (CL.st === st) CL.st = null; st.done({ fell, hits: st.hits, time: st.t, shieldLeft: st.shield }); }, fell ? 900 : 450);
 }
 function climbStep(st, dt) {
-  st.t += dt; st.inv -= dt; st.slow -= dt; st.flash -= dt; st.shake -= dt;
+  st.t += dt; st.inv -= dt; st.slow -= dt; st.flash -= dt; st.poleFlash -= dt; st.shake -= dt;
   st.rx += (LX[st.lane] - st.rx) * Math.min(1, dt * 18);
   st.h += (st.boost ? 8 : 5) * (st.slow > 0 ? 0.45 : 1) * dt;
   st.spawn -= dt;
@@ -776,14 +777,118 @@ function climbDraw(st) {
       ctx.fillStyle = 'rgba(170,230,255,.85)'; ctx.fillRect(x - 22, y - 5, 44, 10); ctx.fillStyle = '#fff'; ctx.fillRect(x - 16, y - 3, 10, 2);
     }
   }
+  if (st.opts.blackout) drawBlackout(st);
   ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(st.rx, PY - 2); ctx.quadraticCurveTo((st.rx + 180) / 2, PY + 14, st.rx < 180 ? 166 : 194, PY - 6); ctx.stroke();
   if (st.shield) { ctx.strokeStyle = 'rgba(62,240,255,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(st.rx, PY - 4, 32, 0, 7); ctx.stroke(); }
   if (!(st.inv > 0 && Math.floor(st.t * 16) % 2)) { const im = IMG[st.opts.sprite]; if (im.complete) ctx.drawImage(im, st.rx - 28, PY - 34, 56, 56); }
+  if (st.opts.blackout && !(st.poleFlash > 0)) {
+    const hx = st.rx, hy = PY - 22;
+    const lamp = ctx.createRadialGradient(hx, hy, 2, hx, hy, 18);
+    lamp.addColorStop(0, 'rgba(255,244,190,.95)'); lamp.addColorStop(1, 'rgba(255,190,70,0)');
+    ctx.fillStyle = lamp; ctx.beginPath(); ctx.arc(hx, hy, 18, 0, 7); ctx.fill();
+  }
   if (st.slow > 0) { ctx.fillStyle = '#aee6ff'; ctx.font = 'bold 12px monospace'; ctx.fillText('ICY!', st.rx - 14, PY + 36); }
   if (st.flash > 0) { ctx.fillStyle = 'rgba(62,240,255,.25)'; ctx.fillRect(0, 0, CW, CH); }
-  if (st.t < 1.6) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(40, 200, 280, 70); ctx.fillStyle = '#ffd60a'; ctx.font = 'bold 16px monospace'; ctx.fillText('CLIMB TO THE SPLICE BOX', 60, 230); ctx.fillStyle = '#fff'; ctx.font = '12px monospace'; ctx.fillText('◀ ▶ dodge · hold ▲ to climb faster', 62, 252); }
+  if (st.t < 1.6) {
+    const tall = !!st.opts.blackout;
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(40, 200, 280, tall ? 86 : 70);
+    ctx.fillStyle = '#ffd60a'; ctx.font = 'bold 16px monospace'; ctx.fillText('CLIMB TO THE SPLICE BOX', 60, 230);
+    ctx.fillStyle = '#fff'; ctx.font = '12px monospace'; ctx.fillText('◀ ▶ dodge · hold ▲ to climb faster', 62, 252);
+    if (tall) { ctx.fillStyle = '#ffe7a0'; ctx.fillText('HEADLAMP ON · WATCH THE BEAM EDGE', 52, 272); }
+  }
   if (st.over && st.hearts <= 0) { ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0, 220, CW, 60); ctx.fillStyle = '#ff4b3e'; ctx.font = 'bold 22px monospace'; ctx.fillText('SLID OFF THE POLE', 70, 258); }
   ctx.restore();
+}
+/* Blackout Pole: warm headlamp cone up the shaft, faint glints at the beam edge. */
+function beamGeom(st) {
+  const ox = st.rx, oy = PY - 16, topY = -28;
+  return { ox, oy, topY, dist: oy - topY, nearHalf: 44, farHalf: 132 };
+}
+function beamHalfAt(st, y, pad) {
+  const b = beamGeom(st);
+  if (y >= b.oy) return b.nearHalf + (pad || 0) + 18;
+  const t = Math.max(0, Math.min(1, (b.oy - y) / b.dist));
+  return b.nearHalf + (b.farHalf - b.nearHalf) * t + (pad || 0);
+}
+function inBeam(st, x, y, pad) {
+  return Math.abs(x - beamGeom(st).ox) <= beamHalfAt(st, y, pad);
+}
+function drawBlackout(st) {
+  const ctx = cctx;
+  if (st.poleFlash > 0) {
+    const a = Math.min(1, st.poleFlash / 0.5);
+    ctx.fillStyle = 'rgba(255,246,210,' + (0.55 * a) + ')';
+    ctx.fillRect(-10, 0, CW + 20, CH);
+    ctx.fillStyle = 'rgba(255,255,240,' + (0.22 * a) + ')';
+    ctx.fillRect(150, 0, 60, CH);
+    return;
+  }
+  const b = beamGeom(st);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(-10, 0, CW + 20, CH);
+  ctx.moveTo(b.ox - b.nearHalf, b.oy);
+  ctx.lineTo(b.ox - b.farHalf, b.topY);
+  ctx.lineTo(b.ox + b.farHalf, b.topY);
+  ctx.lineTo(b.ox + b.nearHalf, b.oy);
+  ctx.closePath();
+  ctx.clip('evenodd');
+  const dark = ctx.createLinearGradient(0, 0, 0, CH);
+  dark.addColorStop(0, 'rgba(2,1,8,0.90)');
+  dark.addColorStop(0.62, 'rgba(2,1,8,0.86)');
+  dark.addColorStop(0.82, 'rgba(2,1,8,0.42)');
+  dark.addColorStop(1, 'rgba(2,1,8,0.18)');
+  ctx.fillStyle = dark;
+  ctx.fillRect(-10, 0, CW + 20, CH);
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(b.ox - b.nearHalf, b.oy);
+  ctx.lineTo(b.ox - b.farHalf, b.topY);
+  ctx.lineTo(b.ox + b.farHalf, b.topY);
+  ctx.lineTo(b.ox + b.nearHalf, b.oy);
+  ctx.closePath();
+  ctx.clip();
+  const lamp = ctx.createRadialGradient(b.ox, b.oy, 10, b.ox, 40, 340);
+  lamp.addColorStop(0, 'rgba(255,220,130,0.26)');
+  lamp.addColorStop(0.45, 'rgba(255,196,90,0.10)');
+  lamp.addColorStop(1, 'rgba(255,180,60,0)');
+  ctx.fillStyle = lamp;
+  ctx.fillRect(-10, 0, CW + 20, CH);
+  ctx.restore();
+
+  drawBeamGlints(st);
+}
+function drawBeamGlints(st) {
+  const ctx = cctx;
+  for (const o of st.haz) {
+    if (!o.live || o.ty === 'gust') continue;
+    const y = PY - (o.h - st.h) * PPM;
+    const x = o.ty === 'gallop' ? (LX[o.lane] + LX[Math.min(2, o.lane + 1)]) / 2 : LX[o.lane];
+    if (y < -40 || y > CH + 40) continue;
+    const inside = inBeam(st, x, y, 0);
+    const near = inBeam(st, x, y, 34);
+    if (inside && inBeam(st, x, y, -22)) continue;
+    if (!near) continue;
+    const pulse = 0.38 + 0.28 * Math.sin(st.t * 16 + (o.j || 0) * 7);
+    ctx.save();
+    ctx.globalAlpha = inside ? 0.42 : 0.7;
+    if (o.ty === 'spark' || o.ty === 'gallop') {
+      ctx.fillStyle = 'rgba(255,236,140,' + pulse + ')';
+      ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,230,' + (pulse * 0.8) + ')';
+      ctx.fillRect(x - 1, y - 8, 2, 4); ctx.fillRect(x - 1, y + 4, 2, 4);
+      ctx.fillRect(x - 8, y - 1, 4, 2); ctx.fillRect(x + 4, y - 1, 4, 2);
+    } else if (o.ty === 'branch') {
+      ctx.strokeStyle = 'rgba(180,210,140,' + pulse + ')'; ctx.lineWidth = 2;
+      ctx.strokeRect(x - 18, y - 8, 36, 16);
+    } else if (o.ty === 'ice') {
+      ctx.strokeStyle = 'rgba(180,230,255,' + pulse + ')'; ctx.lineWidth = 2;
+      ctx.strokeRect(x - 20, y - 6, 40, 12);
+    }
+    ctx.restore();
+  }
 }
 function climbHud(st) {
   $('#cHearts').textContent = '♥'.repeat(Math.max(0, st.hearts)) + '♡'.repeat(3 - Math.max(0, st.hearts));
@@ -792,7 +897,7 @@ function climbHud(st) {
   if (!st.shield && !(S.hot > 0)) $('#cGear').textContent = '—';
 }
 function laneMove(d) { const st = CL.st; if (!st || st.over) return; st.lane = Math.max(0, Math.min(2, st.lane + d)); beep(380, .03); }
-function hotStick() { const st = CL.st; if (!st || st.over || !(S.hot > 0)) return; S.hot--; st.haz = st.haz.filter(o => o.ty === 'gust' && o.live); st.flash = 0.35; beep(1400, .2, 'sawtooth'); $('#cHotN').textContent = S.hot; if (!S.hot) $('#cHot').hidden = true; }
+function hotStick() { const st = CL.st; if (!st || st.over || !(S.hot > 0)) return; S.hot--; st.haz = st.haz.filter(o => o.ty === 'gust' && o.live); st.flash = 0.35; if (st.opts.blackout) st.poleFlash = 0.72; beep(1400, .2, 'sawtooth'); $('#cHotN').textContent = S.hot; if (!S.hot) $('#cHot').hidden = true; }
 window.addEventListener('keydown', e => {
   if (cur !== 'climb' || !CL.st) return;
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); if (!e.repeat) laneMove(-1); }
@@ -998,7 +1103,7 @@ initTitle();
 window.NS_DEBUG = {
   get S() { return S; }, SVG, get climb() { return CL.st; }, get splice() { return SP.st; }, get screen() { return cur; },
   night, practice, activeTwists, tapTile, endTurn, selectCrew, overdrive, reach, fixTargets, clearTargets, stepPath, store: () => store,
-  pickLightningWarns, strikeLightning, groundLightning, warnedAt,
+  pickLightningWarns, strikeLightning, groundLightning, warnedAt, hotStick,
   solveSplice(miss = 0) { const st = SP.st; if (!st) return; st.miss = miss; for (let i = 0; i < st.n; i++) if (!st.linked.has(i)) { st.sel = i; spliceTap('R', i, document.querySelector('#sRight .wire[data-i="' + i + '"]')); } },
   finishClimb(hits = 0) { const st = CL.st; if (!st) return; st.hits = hits; st.hearts = 3 - hits; st.haz = []; st.h = st.target; }
 };
