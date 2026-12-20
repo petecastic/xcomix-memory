@@ -1,0 +1,13 @@
+.modes{display:flex;gap:8px;justify-content:center;margin:6px 0}
+.modes button{min-height:44px}
+.modes button.on{background:#ffd400;color:#000}
+.clue{text-align:center;color:#2ee6ff;font:700 14px "Courier New",monospace;min-height:1.4em}
+.answer{display:flex;flex-wrap:nowrap;gap:4px;justify-content:center;min-height:52px;margin:8px 0;overflow-x:auto}
+.answer i,.tiles button{width:38px;height:46px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:3px solid #000;border-radius:8px;font:900 20px Impact,sans-serif;font-style:normal}
+.answer i{background:#1b1b2b;color:#ffd400}
+.answer i.fill{background:#ffd400;color:#000}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 12px}
+.tiles button{background:linear-gradient(#fff,#cfd8ff);color:#000;cursor:pointer}
+.tiles button:disabled{opacity:.25}
+.row{display:flex;gap:8px;max-width:360px;margin:0 auto}
+.row button{flex:1;min-height:44px}

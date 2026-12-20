@@ -1,0 +1,11 @@
+.stage{max-width:420px}
+.stage canvas{aspect-ratio:420/480;background:#0a1020;max-height:min(58vh,480px);width:auto;margin:0 auto}
+body.cab h1{margin-top:4px}
+@media (max-width:680px){
+  .how{font-size:12px;margin:2px auto 4px}
+  .stage canvas{max-height:38vh}
+  .pad{margin:6px auto}
+  .pad button{min-height:44px;font-size:14px}
+}
+#boom{background:linear-gradient(#ffe066,#f2a900);color:#000}
+#left,#right{background:linear-gradient(#fff,#cfd8ff);color:#000}

@@ -1451,7 +1451,7 @@ function menuWin(){
   h+='<div class="row c"><button class="go" data-a="start">\u25b6 Start new park</button>';
   var am=saveMeta('auto');if(am)h+=' <button data-a="load" data-v="auto">Continue ('+esc(am.d)+')</button>';
   ['1','2','3'].forEach(function(s){var m=saveMeta(s);if(m)h+=' <button data-a="load" data-v="'+s+'">Load slot '+s+'</button>';});
-  h+=' <button data-a="help">How to play</button> <button data-a="achs">Achievements</button></div><div class="row c"><small>Free \u00b7 no download \u00b7 no ads \u00b7 by @MrPetecastic \u00b7 sound is off (turn on in File)</small></div>';
+  h+=' <button data-a="help">How to play</button> <button data-a="achs">Achievements</button></div><div class="row c"><small>Free \u00b7 no download \u00b7 no ads \u00b7 by @XComixArcade \u00b7 sound is off (turn on in File)</small></div>';
   return h;
  },{w:520,x:Math.max(4,(window.innerWidth-520)/2),y:Math.max(8,window.innerHeight*0.12)});
  var mw=UI.wins.menu;if(mw)mw.el.querySelector('.x').style.display='none';

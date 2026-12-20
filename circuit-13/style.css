@@ -1,0 +1,5 @@
+.modes{display:flex;gap:8px;justify-content:center;margin:6px 0}
+.modes button{min-height:44px;padding:8px 12px}
+.modes button.on{background:#ffd400;color:#000}
+.stage{max-width:480px}
+.stage canvas{aspect-ratio:1/1;background:#0b1020}

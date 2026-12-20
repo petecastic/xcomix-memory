@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Wire Code · X-COMIX Arcade</title>
+<meta name="theme-color" content="#100c22">
+<meta name="description" content="Unscramble tonight's night-dispatch wire codes. Daily board, then endless. Free, no login.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@XComixArcade"><meta name="twitter:creator" content="@XComixWorld">
+<meta name="twitter:title" content="Wire Code · X-COMIX Arcade">
+<meta name="twitter:description" content="Unscramble the night dispatch. Daily board, then endless.">
+<meta name="twitter:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/wire-code.jpg">
+<meta property="og:title" content="Wire Code · X-COMIX Arcade">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://petecastic.github.io/xcomix-memory/wire-code/">
+<meta property="og:description" content="Unscramble tonight's wire codes before the signal dies.">
+<meta property="og:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/wire-code.jpg">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../arcade/common.css">
+<link rel="stylesheet" href="../arcade/cabinet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="cab">
+<div class="wrap">
+  <div class="cabhead">
+    <a class="back" href="../">← Arcade</a>
+    <button class="mute" id="mute" type="button" aria-label="Mute">🔇</button>
+  </div>
+  <h1>WIRE <span>CODE</span></h1>
+  <p class="how">Tap letter tiles to rebuild the dispatch. Daily five, then endless rounds. Type on a keyboard if you like.</p>
+  <div class="modes">
+    <button type="button" id="daily" class="on">Daily</button>
+    <button type="button" id="endless">Endless</button>
+  </div>
+  <div class="hud">
+    <span>ROUND <b id="rd">1</b></span>
+    <span>SCORE <b id="sc">0</b></span>
+    <span>TIME <b id="tm">—</b></span>
+    <span>HI <b id="hi">—</b></span>
+  </div>
+  <p class="clue" id="clue">Night desk is quiet.</p>
+  <div class="answer" id="answer" aria-live="polite"></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="row">
+    <button type="button" id="clear">CLEAR</button>
+    <button type="button" id="hint">HINT</button>
+  </div>
+  <p class="quip" id="quip">Same daily codes for everyone tonight.</p>
+  <button class="go" id="start" type="button">OPEN DISPATCH</button>
+  <footer>X-COMIX MULTIVERSE · <a href="https://x.com/XComixArcade" target="_blank" rel="noopener">@XComixArcade</a> · <a href="https://x.com/XComixWorld" target="_blank" rel="noopener">@XComixWorld</a> · #XCOMIX</footer>
+</div>
+<script src="../arcade/common.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

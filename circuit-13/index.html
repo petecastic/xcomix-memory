@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Circuit 13 · X-COMIX Arcade</title>
+<meta name="theme-color" content="#100c22">
+<meta name="description" content="Rotate the Sub-Station 13 switches, light the valley houses, and ride the chain reaction. Free puzzle, no login.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@XComixArcade"><meta name="twitter:creator" content="@XComixWorld">
+<meta name="twitter:title" content="Circuit 13 · X-COMIX Arcade">
+<meta name="twitter:description" content="Rotate the switches. Light the houses. Chain the board.">
+<meta name="twitter:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/circuit-13.jpg">
+<meta property="og:title" content="Circuit 13 · X-COMIX Arcade">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://petecastic.github.io/xcomix-memory/circuit-13/">
+<meta property="og:description" content="Rotate the Sub-Station 13 switches and light the valley.">
+<meta property="og:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/circuit-13.jpg">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../arcade/common.css">
+<link rel="stylesheet" href="../arcade/retro.css">
+<link rel="stylesheet" href="../arcade/cabinet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="retro cab">
+<div class="wrap">
+  <div class="cabhead">
+    <a class="back" href="../">← Arcade</a>
+    <button class="mute" id="mute" type="button" aria-label="Mute">🔇</button>
+  </div>
+  <h1>CIRCUIT <span>13</span></h1>
+  <p class="how">Tap a switch to rotate it. Connect the cyan feed to every house. A live house can kick a neighbor into place.</p>
+  <div class="modes">
+    <button type="button" data-mode="daily" class="on" id="daily">Daily board</button>
+    <button type="button" data-mode="endless" id="endless">Endless</button>
+  </div>
+  <div class="bhud">
+    <span>LIT <b id="lit">0</b></span>
+    <span>MOVES <b id="mv">0</b></span>
+    <span>LEVEL <b id="lv">1</b></span>
+    <span>HI <b id="hi">—</b></span>
+  </div>
+  <div class="stage" id="stage"><canvas id="cv" width="480" height="480"></canvas></div>
+  <p class="quip" id="quip">Daily board is the same for everyone tonight.</p>
+  <button class="go" id="start" type="button">START BOARD</button>
+  <footer>X-COMIX MULTIVERSE · <a href="https://x.com/XComixArcade" target="_blank" rel="noopener">@XComixArcade</a> · <a href="https://x.com/XComixWorld" target="_blank" rel="noopener">@XComixWorld</a> · #XCOMIX</footer>
+</div>
+<script src="../arcade/common.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+/* Shared chrome for the new X-COMIX cabinets. */
+body.cab{background:#100c22;overflow-x:hidden}
+body.cab .wrap{max-width:560px;padding-bottom:24px}
+body.cab.xc-hasbar .wrap{margin-top:4px}
+.cabhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 6px}
+.cabhead a.back{position:static;font:900 14px Impact,sans-serif;color:#ffd400;text-decoration:none}
+.cabhead .mute{position:static;min-width:44px;min-height:44px}
+.how{text-align:center;color:#cfc8e2;font-size:13px;margin:4px auto 8px;max-width:520px;line-height:1.35}
+.pad{display:flex;gap:8px;max-width:520px;margin:8px auto}
+.pad button{flex:1;min-height:48px;font:900 16px Impact,sans-serif}
+.go{display:block;margin:10px auto;min-height:48px;padding:10px 18px;background:linear-gradient(#7dff5a,#1fae1f);color:#000;font:900 18px Impact,sans-serif}
+#over .panel button{min-height:44px}
