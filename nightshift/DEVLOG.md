@@ -45,6 +45,7 @@ Open twists.js and add one entry to twists:
 | jobs: N | map | number of downed poles (default 5) |
 | overdrive: N | crew | N charges a night; OVERDRIVE (or O) gives the selected crew +2 steps and clears storm on the tiles they cross (one night only) |
 | stormType: "lightning" | map | storm spreads 1/turn; 1–2 tiles flash amber a turn ahead, then a strike drops debris on an empty tile or jolts crew standing there (−1 turn and stunned next turn). Fixing a pole on a warned tile grounds that warning (one night only) |
+| blackoutClimb: true | climb | pole floodlight is out; a warm headlamp cone lights a generous stretch of shaft ahead of the climber, hazards near the beam edge show faint spark glints, and Hot Stick flashes the whole pole bright (one night only) |
 
 A new kind of twist (a new crew member, a new storm type) = one config entry + a small code addition: read the flag in newNight() (map), startClimb()/climbSpawn() (climb) or startSplice() (splice). New crew go in CREW_DEF with an SVG sprite in SVG.
 
@@ -76,6 +77,7 @@ Add a clue to clues in twists.js:
 - 2026-12-20 · Rattling Box splice pattern (splice layer) + clue #7 (Brass tag), one more trail mark.
 - 2026-12-21 · Overdrive crew move (crew layer) + clue #8 (Chalk tally), one more trail mark.
 - 2026-12-22 · Dry Lightning storm type (map layer) + clue #9 (Iron latch), one more trail mark.
+- 2026-12-23 · Blackout Pole hazard (climb layer, `blackoutClimb: true`) + clue #10 (Survey pin), one more trail mark.
 
 ## Known gaps (v1)
 - A night in progress isn't saved; refreshing starts the night over.
