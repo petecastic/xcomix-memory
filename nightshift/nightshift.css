@@ -58,7 +58,7 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-acti
 .sbox{position:relative;display:flex;justify-content:space-between;background:linear-gradient(#3a3f4a,#22252d);border:4px solid #000;outline:2px solid #666;border-radius:8px;padding:12px 8px;min-height:280px}
 #sLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .scol{display:flex;flex-direction:column;justify-content:space-around;gap:10px;z-index:1}
-.wire{display:flex;align-items:center;gap:6px;width:118px;padding:8px 6px;border:3px solid #000;border-radius:6px;background:#15121f;color:#fff;font:800 15px ui-monospace,monospace;cursor:pointer;box-shadow:2px 2px 0 #000;touch-action:manipulation}
+.wire{position:relative;display:flex;align-items:center;gap:6px;width:118px;padding:8px 6px;border:3px solid #000;border-radius:6px;background:#15121f;color:#fff;font:800 15px ui-monospace,monospace;cursor:pointer;box-shadow:2px 2px 0 #000;touch-action:manipulation}
 #sRight .wire{flex-direction:row-reverse}
 .wire .stub{width:42px;height:14px;border:2px solid #000;background:var(--wc);border-radius:3px;flex:none}
 .wire.sel{outline:3px solid var(--y)}.wire.ok{opacity:.55;cursor:default}.wire.bad{animation:bad .3s}
@@ -97,3 +97,13 @@ footer{text-align:center;color:var(--dim);font-size:11px;margin:18px 0 6px}
 
 /* Blackout Pole twist (Dec 23): headlamp climb, warm canvas rim */
 #climbCv.blackout{outline-color:#c9a227;box-shadow:0 0 18px rgba(255,196,90,.18)}
+
+/* Surge Pulse twist (Dec 24): unmatched terminals arc amber while a conductor is hot */
+#sBox.surge{outline-color:#ff8a00;box-shadow:0 0 16px rgba(255,138,0,.28)}
+.wire.surge{outline:3px solid #ff8a00;box-shadow:0 0 0 2px #ffb347,0 0 14px #ff8a00;animation:ns-surge .22s ease-in-out infinite}
+.wire.surge::after{content:"SURGE";position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#ff8a00;color:#1a0a00;font:800 9px/1 ui-monospace,monospace;letter-spacing:1px;padding:2px 4px;border:2px solid #000;border-radius:3px;pointer-events:none;z-index:2}
+#sRight .wire.surge::after{left:auto;right:8px;transform:none}
+@keyframes ns-surge{0%,100%{filter:brightness(1);box-shadow:0 0 0 2px #ffb347,0 0 10px #ff8a00}50%{filter:brightness(1.35);box-shadow:0 0 0 2px #ffd60a,0 0 18px #ff9d00}}
+#sBox.jolt{animation:ns-jolt .28s}
+@keyframes ns-jolt{25%{transform:translate(-5px,1px)}75%{transform:translate(5px,-1px)}}
+@media (prefers-reduced-motion: reduce){.wire.surge{animation:none}#sBox.jolt{animation:none}}

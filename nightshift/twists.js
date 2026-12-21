@@ -38,7 +38,10 @@ window.NS_CONFIG = {
       flags: { stormType: "lightning" }, persist: false },
     { date: "2026-12-23", id: "blackout-pole", layer: "climb", title: "Hazard: Blackout Pole",
       blurb: "The pole floodlight is blown. Your climber's headlamp lights only the cone ahead of you—watch for faint spark glints at the beam edge, and a Hot Stick flashes the whole pole bright.",
-      flags: { blackoutClimb: true }, persist: false }
+      flags: { blackoutClimb: true }, persist: false },
+    { date: "2026-12-24", id: "surge-pulse", layer: "splice", title: "Splice pattern: Surge Pulse",
+      blurb: "A stray voltage surge jumps between unmatched wires every couple of seconds. Don't touch the hot wire while it's arcing—wait it out or splice a safe one first (+2 s on the clock).",
+      flags: { surgePulse: true }, persist: false }
   ],
 
   /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
@@ -70,7 +73,10 @@ window.NS_CONFIG = {
       reveal: [9, 11], trail: [[8, 5]] },
     { date: "2026-12-23", kind: "coordinate", glyph: "⌖", title: "Survey pin",
       text: "Driven into the shoulder at the east end of the south road: GRID K-7, STAKE 10-5. From the iron pin, sight northwest past the dry wheel pit to the gable where the hands still point to 12:49.",
-      reveal: [9, 11], trail: [[10, 5]] }
+      reveal: [9, 11], trail: [[10, 5]] },
+    { date: "2026-12-24", kind: "fragment", glyph: "⧖", title: "Shift ledger",
+      text: "Tucked behind the surging terminal block: a water-stained shift ledger. Every line out of the valley ran through the big timber building by the sluice, right up to 12:49—when the belt slipped, the grinding stones stopped, and the whole grid went dark.",
+      reveal: [9, 11], trail: [[7, 4]] }
   ],
   cluePieces: 12,  /* total slots shown in the Night Log (locked slots show as ???) */
 
@@ -95,6 +101,7 @@ window.NS_CONFIG = {
     { date: "2026-12-20", text: "Rattling Box night: the far ends of the splice slide around after every good splice." },
     { date: "2026-12-21", text: "Overdrive night: two charges give a crew +2 steps and push the storm off the tiles they cross." },
     { date: "2026-12-22", text: "Dry Lightning night: amber tiles warn a turn ahead, then a strike drops debris or jolts crew. Storm spreads 1 tile a turn." },
-    { date: "2026-12-23", text: "Blackout Pole night: the floodlight is out, so you climb by headlamp. Watch the beam edge for faint glints. Hot Stick flashes the whole pole bright." }
+    { date: "2026-12-23", text: "Blackout Pole night: the floodlight is out, so you climb by headlamp. Watch the beam edge for faint glints. Hot Stick flashes the whole pole bright." },
+    { date: "2026-12-24", text: "Surge Pulse night: a voltage surge hops across unmatched splice wires. Wait for a wire to cool before tapping it (+2 s splice timer)." }
   ]
 };

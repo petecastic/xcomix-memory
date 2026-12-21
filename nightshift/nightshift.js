@@ -114,6 +114,7 @@ for (const k in SVG) { const i = new Image(); i.src = 'data:image/svg+xml;charse
 /* ---------- screens ---------- */
 let cur = 'title';
 function show(id) {
+  if (cur === 'splice' && id !== 'splice' && SP.st) stopSurge(SP.st);
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 'scr-' + id));
   cur = id; window.scrollTo(0, 0);
   if (id === 'log') renderLog();
@@ -620,7 +621,7 @@ function doFix(c, job) {
       return;
     }
     const cg = cl.hits === 0 ? 'clean' : cl.hits === 1 ? 'ok' : 'rough';
-    startSplice({ wires: S.flags.wires || 4, tag: !!S.flags.tagMode, rattle: !!S.flags.rattle, sparking: job.sparking, job: c.short }, sp => {
+    startSplice({ wires: S.flags.wires || 4, tag: !!S.flags.tagMode, rattle: !!S.flags.rattle, surge: !!S.flags.surgePulse, sparking: job.sparking, job: c.short }, sp => {
       const sg = sp.timedOut ? 'patch' : sp.mistakes === 0 ? 'clean' : 'ok';
       const bits = [];
       if (cg === 'clean') { S.turns += 1; S.stats.cleanClimb++; bits.push('Clean climb: <b>+1 turn</b>.'); }
@@ -919,21 +920,25 @@ const WIRES = [{ n: 'Black', c: '#1b1b1b', s: '●' }, { n: 'Red', c: '#e8342f',
 const TAGS = ['A1', 'B2', 'C3', 'D4', 'E5'];
 const SP = { st: null };
 function startSplice(opts, done) {
+  if (SP.st) stopSurge(SP.st);
   show('splice');
   const n = opts.wires, r = rngFor('splice|' + night + '|' + S.climbN);
   const order = shuffle(r, [...Array(n).keys()]);
   const tags = shuffle(r, TAGS.slice(0, n));
-  const limit = (n >= 5 ? 15 : 12) - (opts.sparking ? 2 : 0) + (opts.rattle ? 3 : 0);
-  const st = { n, order, tags, linked: new Set(), sel: null, miss: 0, tl: limit, limit, over: false, done, tag: opts.tag, rattle: !!opts.rattle, r };
+  const limit = (n >= 5 ? 15 : 12) - (opts.sparking ? 2 : 0) + (opts.rattle ? 3 : 0) + (opts.surge ? 2 : 0);
+  const st = { n, order, tags, linked: new Set(), sel: null, miss: 0, tl: limit, limit, over: false, done, tag: opts.tag, rattle: !!opts.rattle, surge: !!opts.surge, surgeI: null, surgeTid: 0, surgeEndTid: 0, r };
   SP.st = st;
   $('#sJob').textContent = opts.job;
   $('#sMiss').textContent = '0';
-  $('#sMsg').innerHTML = (opts.tag ? 'The far ends are <b>tagged</b>. Match each color to its tag.' : 'Tap a wire on the left, then its match on the right.') + (opts.rattle ? ' The box is <b>rattling</b>: the far ends slide around after every good splice (+3 s).' : '');
+  $('#sBox').classList.toggle('surge', !!opts.surge);
+  $('#sBox').classList.remove('jolt');
+  $('#sMsg').innerHTML = (opts.tag ? 'The far ends are <b>tagged</b>. Match each color to its tag.' : 'Tap a wire on the left, then its match on the right.') + (opts.rattle ? ' The box is <b>rattling</b>: the far ends slide around after every good splice (+3 s).' : '') + (opts.surge ? ' A <b>voltage surge</b> hops between unmatched wires. Wait for a wire to cool, or splice a safe one first (+2 s).' : '');
   const lg = $('#sLegend'); lg.hidden = !opts.tag;
   lg.innerHTML = opts.tag ? WIRES.slice(0, n).map((w, i) => '<span><i style="background:' + w.c + '"></i>' + w.n + ' = <b>' + tags[i] + '</b></span>').join('') : '';
   $('#sLeft').innerHTML = WIRES.slice(0, n).map((w, i) => '<button class="wire" data-side="L" data-i="' + i + '" style="--wc:' + w.c + '" aria-label="' + w.n + ' wire, left ' + (i + 1) + '"><span class="stub"></span>' + (i + 1) + (opts.tag ? '' : ' ' + w.s) + '</button>').join('');
   renderSpliceRight(st);
   $('#sLines').innerHTML = '';
+  if (st.surge) scheduleSurge(st);
   let last = performance.now();
   const tick = now => {
     if (SP.st !== st || st.over) return;
@@ -948,6 +953,63 @@ function renderSpliceRight(st) {
   const tag = st.tag, tags = st.tags;
   $('#sRight').innerHTML = st.order.map((wi, k) => { const w = WIRES[wi]; return '<button class="wire" data-side="R" data-i="' + wi + '" style="--wc:' + (tag ? '#8a8f99' : w.c) + '" aria-label="' + (tag ? 'tag ' + tags[wi] : w.n) + ' end, right ' + (k + 1) + '"><span class="stub"></span>' + (tag ? tags[wi] : w.s + ' ' + (k + 1)) + '</button>'; }).join('');
   for (const i of st.linked) document.querySelectorAll('#sRight .wire[data-i="' + i + '"]').forEach(b => b.classList.add('ok'));
+  paintSurge(st);
+}
+function unmatchedWires(st) {
+  const out = [];
+  for (let i = 0; i < st.n; i++) if (!st.linked.has(i)) out.push(i);
+  return out;
+}
+function stopSurge(st) {
+  if (!st) return;
+  if (st.surgeTid) { clearTimeout(st.surgeTid); st.surgeTid = 0; }
+  if (st.surgeEndTid) { clearTimeout(st.surgeEndTid); st.surgeEndTid = 0; }
+  st.surgeI = null;
+  paintSurge(st);
+  const box = $('#sBox'); if (box) box.classList.remove('surge', 'jolt');
+}
+function paintSurge(st) {
+  document.querySelectorAll('#sBox .wire.surge').forEach(b => b.classList.remove('surge'));
+  if (!st || !st.surge || st.over || st.surgeI == null || st.linked.has(st.surgeI)) return;
+  document.querySelectorAll('#sBox .wire[data-i="' + st.surgeI + '"]').forEach(b => b.classList.add('surge'));
+}
+function scheduleSurge(st) {
+  if (!st || !st.surge || st.over || SP.st !== st) return;
+  const left = unmatchedWires(st);
+  if (!left.length) return;
+  const wait = left.length === 1 ? 1800 : 2000 + st.r() * 400;
+  st.surgeTid = setTimeout(() => beginSurge(st), wait);
+}
+function beginSurge(st) {
+  st.surgeTid = 0;
+  if (!st.surge || st.over || SP.st !== st) return;
+  const left = unmatchedWires(st);
+  if (!left.length) return;
+  st.surgeI = left[Math.floor(st.r() * left.length)];
+  paintSurge(st);
+  drawSpliceLines(st);
+  $('#sMsg').innerHTML = '<b>SURGE</b> on an unmatched conductor. Don’t tap it while it arcs.';
+  beep(180, .08, 'sawtooth', .03);
+  const dur = left.length === 1 ? 600 : 900;
+  st.surgeEndTid = setTimeout(() => endSurge(st), dur);
+}
+function endSurge(st) {
+  st.surgeEndTid = 0;
+  if (!st.surge || st.over || SP.st !== st) return;
+  st.surgeI = null;
+  paintSurge(st);
+  drawSpliceLines(st);
+  if (!st.over) $('#sMsg').innerHTML = st.sel == null ? 'The surge cooled. Tap a wire on the <b>left</b>, then its match on the right.' : 'Now tap the matching end on the <b>right</b>.';
+  scheduleSurge(st);
+}
+function surgeJolt(st, el) {
+  st.miss++; st.tl -= 1; $('#sMiss').textContent = st.miss;
+  st.sel = null;
+  document.querySelectorAll('#sLeft .wire').forEach(b => b.classList.remove('sel'));
+  beep(90, .14, 'sawtooth');
+  if (el) { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); }
+  const box = $('#sBox'); box.classList.remove('jolt'); void box.offsetWidth; box.classList.add('jolt');
+  $('#sMsg').innerHTML = '<b>SURGE jolt!</b> That wire is arcing. <b>-1 second</b>.';
 }
 /* Rattle twist: after a good link, the unlinked far ends trade places (linked ones stay put). */
 function rattleSplice(st) {
@@ -963,6 +1025,7 @@ function rattleSplice(st) {
 }
 function spliceTap(side, i, el) {
   const st = SP.st; if (!st || st.over || st.linked.has(i)) return;
+  if (st.surge && st.surgeI === i) { surgeJolt(st, el); return; }
   if (side === 'L') { st.sel = i; document.querySelectorAll('#sLeft .wire').forEach(b => b.classList.toggle('sel', +b.dataset.i === i)); beep(500, .04); return; }
   if (st.sel === null) { $('#sMsg').innerHTML = 'Pick a wire on the <b>left</b> first.'; return; }
   if (i === st.sel) {
@@ -970,7 +1033,11 @@ function spliceTap(side, i, el) {
     document.querySelectorAll('.wire[data-i="' + i + '"]').forEach(b => { b.classList.add('ok'); b.classList.remove('sel'); });
     st.sel = null;
     if (st.linked.size === st.n) { drawSpliceLines(st); spliceEnd(st, false); }
-    else { if (st.rattle) rattleSplice(st); drawSpliceLines(st); }
+    else {
+      if (st.rattle) rattleSplice(st);
+      if (st.surge && st.surgeI != null && st.linked.has(st.surgeI)) { st.surgeI = null; paintSurge(st); }
+      drawSpliceLines(st);
+    }
   } else {
     st.miss++; st.tl -= 1; $('#sMiss').textContent = st.miss; beep(130, .12, 'sawtooth');
     el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad');
@@ -986,10 +1053,21 @@ function drawSpliceLines(st) {
     const x1 = a.right - box.left, y1 = a.top + a.height / 2 - box.top, x2 = b.left - box.left, y2 = b.top + b.height / 2 - box.top, mx = (x1 + x2) / 2;
     h += '<path d="M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + x2 + ' ' + y2 + '" stroke="#000" stroke-width="9" fill="none"/><path d="M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + x2 + ' ' + y2 + '" stroke="' + WIRES[i].c + '" stroke-width="5" fill="none"/>';
   }
+  if (st.surge && st.surgeI != null && !st.linked.has(st.surgeI)) {
+    const aEl = document.querySelector('#sLeft .wire[data-i="' + st.surgeI + '"]');
+    const bEl = document.querySelector('#sRight .wire[data-i="' + st.surgeI + '"]');
+    if (aEl && bEl) {
+      const a = aEl.getBoundingClientRect(), b = bEl.getBoundingClientRect();
+      const x1 = a.right - box.left, y1 = a.top + a.height / 2 - box.top, x2 = b.left - box.left, y2 = b.top + b.height / 2 - box.top;
+      const mx = (x1 + x2) / 2, jag = (y1 + y2) / 2;
+      h += '<path d="M' + x1 + ' ' + y1 + ' L' + (mx - 18) + ' ' + (jag - 10) + ' L' + (mx - 4) + ' ' + (jag + 8) + ' L' + (mx + 10) + ' ' + (jag - 12) + ' L' + x2 + ' ' + y2 + '" stroke="#ff8a00" stroke-width="3" fill="none" stroke-linejoin="round"/>';
+    }
+  }
   $('#sLines').innerHTML = h;
 }
 function spliceEnd(st, timedOut) {
   if (st.over) return; st.over = true;
+  stopSurge(st);
   $('#sMsg').innerHTML = timedOut ? '<b>Time!</b> Taping up a temporary patch…' : st.miss === 0 ? '<b>CLEAN SPLICE!</b>' : 'Spliced. ' + st.miss + ' slip' + (st.miss > 1 ? 's' : '') + '.';
   beep(timedOut ? 120 : 1200, .2, 'triangle');
   setTimeout(() => { if (SP.st === st) SP.st = null; st.done({ mistakes: st.miss, timedOut, timeLeft: Math.max(0, st.tl) }); }, 700);
@@ -1104,7 +1182,18 @@ window.NS_DEBUG = {
   get S() { return S; }, SVG, get climb() { return CL.st; }, get splice() { return SP.st; }, get screen() { return cur; },
   night, practice, activeTwists, tapTile, endTurn, selectCrew, overdrive, reach, fixTargets, clearTargets, stepPath, store: () => store,
   pickLightningWarns, strikeLightning, groundLightning, warnedAt, hotStick,
-  solveSplice(miss = 0) { const st = SP.st; if (!st) return; st.miss = miss; for (let i = 0; i < st.n; i++) if (!st.linked.has(i)) { st.sel = i; spliceTap('R', i, document.querySelector('#sRight .wire[data-i="' + i + '"]')); } },
+  solveSplice(miss = 0) {
+    const st = SP.st; if (!st) return; st.miss = miss;
+    const step = () => {
+      if (SP.st !== st || st.over) return;
+      for (let i = 0; i < st.n; i++) {
+        if (st.linked.has(i) || (st.surge && st.surgeI === i)) continue;
+        st.sel = i; spliceTap('R', i, document.querySelector('#sRight .wire[data-i="' + i + '"]'));
+      }
+      if (!st.over && st.linked.size < st.n) setTimeout(step, 180);
+    };
+    step();
+  },
   finishClimb(hits = 0) { const st = CL.st; if (!st) return; st.hits = hits; st.hearts = 3 - hits; st.haz = []; st.h = st.target; }
 };
 })();
