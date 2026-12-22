@@ -105,8 +105,10 @@ const SVG = {
   dkorn: DKORN,
   tony: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="30" width="34" height="16" fill="#f28c28" stroke="#4a2600"/><rect x="38" y="33" width="20" height="13" fill="#f28c28" stroke="#4a2600"/><rect x="44" y="35" width="10" height="6" fill="#9fd8ff" stroke="#000" stroke-width=".6"/><rect x="4" y="38" width="54" height="2" fill="#fff" opacity=".7"/><circle cx="15" cy="48" r="5" fill="#1a1a1a" stroke="#999"/><circle cx="48" cy="48" r="5" fill="#1a1a1a" stroke="#999"/><path d="M12 30 L26 14 L33 14" stroke="#ddd" stroke-width="3" fill="none"/><rect x="31" y="8" width="11" height="8" fill="#ffd60a" stroke="#6a5200"/><circle cx="54" cy="16" r="8" fill="#ffd60a" stroke="#000" stroke-width="1.5"/><path d="M50.5 13 Q54 9 57 12.5 Q58 15 51 21 H58" fill="none" stroke="#000" stroke-width="2.2"/></svg>',
   ovn: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + lineman('#2f7bff', '#ffd60a', -8, 0.75) + lineman('#2fbf6a', '#ffffff', 24, 0.75) + '<path d="M16 9 L4 2 M40 9 L52 2" stroke="#fff8a0" stroke-width="2" opacity=".7"/></svg>',
+  aid: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="5" y="29" width="34" height="16" rx="2" fill="#2aa8a0" stroke="#0d3d3a"/><rect x="38" y="33" width="20" height="12" fill="#2aa8a0" stroke="#0d3d3a"/><rect x="43" y="35" width="11" height="6" fill="#c8f4ff" stroke="#000" stroke-width=".6"/><rect x="5" y="37" width="53" height="2" fill="#f4efe0" opacity=".85"/><circle cx="16" cy="48" r="5" fill="#1a1a1a" stroke="#999"/><circle cx="47" cy="48" r="5" fill="#1a1a1a" stroke="#999"/><rect x="11" y="22" width="22" height="7" rx="1" fill="#1f6f6a" stroke="#0d3d3a"/><circle cx="22" cy="17" r="6" fill="none" stroke="#f2c200" stroke-width="2.2"/><circle cx="22" cy="17" r="2.2" fill="#f2c200"/><rect x="50" y="14" width="8" height="11" rx="1" fill="#ffd60a" stroke="#6a5200"/><rect x="52" y="11" width="4" height="3" fill="#fff8a0"/><path d="M50 20 h8" stroke="#6a5200" stroke-width=".8"/><circle cx="54" cy="19" r="1.4" fill="#fff36b"/></svg>',
   tonyClimb: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + lineman('#f28c28', '#ffd60a') + '</svg>',
-  ovnClimb: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + lineman('#2f7bff', '#ffd60a') + '</svg>'
+  ovnClimb: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + lineman('#2f7bff', '#ffd60a') + '</svg>',
+  aidClimb: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' + lineman('#2aa8a0', '#f4efe0') + '</svg>'
 };
 const IMG = {};
 for (const k in SVG) { const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVG[k]); IMG[k] = i; }
@@ -125,9 +127,10 @@ document.addEventListener('click', e => { const g = e.target.closest('[data-go]'
 const CREW_DEF = [
   { id: 'tony', name: 'Tony Two Trucks', short: 'TONY', move: 2, clears: ['debris'], ability: 'Moves 2 · tows debris', climb: 'tonyClimb' },
   { id: 'ovn', name: 'The Overnight Guys', short: 'OVERNIGHT', move: 1, clears: [], pair: true, ability: 'Pair · fixes 2 nearby', climb: 'ovnClimb' },
-  { id: 'dkorn', name: 'Dkorn', short: 'DKORN', move: 1, clears: ['debris', 'tree', 'transformer'], ability: 'Clears trees + transformers', climb: 'dkorn' }
+  { id: 'dkorn', name: 'Dkorn', short: 'DKORN', move: 1, clears: ['debris', 'tree', 'transformer'], ability: 'Clears trees + transformers', climb: 'dkorn' },
+  { id: 'aid', name: 'Mutual Aid', short: 'MUTUAL', move: 3, clears: [], ability: 'Moves 3 · cannot clear', climb: 'aidClimb' }
 ];
-const START = [[0, 6], [1, 6], [0, 5]];
+const START = [[0, 6], [1, 6], [0, 5], [2, 6]];
 const STORM_START = [[6, 0], [5, 0], [6, 1]];
 const N8 = (x, y) => { const o = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < W && b < H) o.push([a, b]); } return o; };
 const N4 = (x, y) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < W && b < H);
@@ -139,7 +142,8 @@ function genMap(r, flags) {
   const rr = 2 + Math.floor(r() * 3), rc = 2 + Math.floor(r() * 3);
   for (let x = 0; x < W; x++) grid[rr][x].road = true;
   for (let y = 0; y < H; y++) grid[y][rc].road = true;
-  const res = new Set(START.concat([[1, 5], [2, 6]], STORM_START).map(p => p.join(',')));
+  const starts = flags.mutualAid ? START : START.slice(0, 3);
+  const res = new Set(starts.concat([[1, 5], [2, 6]], STORM_START).map(p => p.join(',')));
   const jobs = [], nJobs = flags.jobs || 5;
   for (let g = 0; jobs.length < nJobs && g < 600; g++) {
     const x = Math.floor(r() * W), y = Math.floor(r() * H);
@@ -175,8 +179,9 @@ function newNight() {
     ltnWarn: [], ltnFx: [],
     stormRng: rngFor('storm|' + night), rows: [], sel: 0, over: false, climbN: 0, busy: false,
     stats: { cleanClimb: 0, cleanSplice: 0, falls: 0, cleared: 0 },
-    crew: CREW_DEF.map((d, i) => Object.assign({}, d, { x: START[i][0], y: START[i][1], steps: d.move, acted: false, odActive: false, stunned: false }))
+    crew: (tw.flags.mutualAid ? CREW_DEF : CREW_DEF.slice(0, 3)).map((d, i) => Object.assign({}, d, { x: START[i][0], y: START[i][1], steps: d.move, acted: false, odActive: false, stunned: false }))
   });
+  $('#crewBar').classList.toggle('four', S.crew.length > 3);
   const ltn = tw.flags.stormType === 'lightning';
   $('#mapCv').classList.toggle('ltn', ltn);
   $('#mapTwist').classList.toggle('ltn', ltn);
@@ -272,7 +277,7 @@ function hud() {
     $('#odN').textContent = S.overdrive;
   }
   const keys = $('#mapKeys');
-  if (keys) keys.textContent = 'Keys: 1 2 3 crew · arrows move · F fix · C clear' + (S.overdrive > 0 ? ' · O overdrive' : '') + ' · E end turn';
+  if (keys) keys.textContent = 'Keys: ' + S.crew.map((_, i) => i + 1).join(' ') + ' crew · arrows move · F fix · C clear' + (S.overdrive > 0 ? ' · O overdrive' : '') + ' · E end turn';
 }
 function renderCrew() {
   $('#crewBar').innerHTML = S.crew.map((c, i) =>
@@ -453,7 +458,7 @@ function checkEnd() {
 window.addEventListener('keydown', e => {
   if (cur === 'map' && S && !S.over && !S.busy) {
     const c = S.crew[S.sel];
-    if (e.key >= '1' && e.key <= '3') selectCrew(+e.key - 1);
+    if (e.key >= '1' && e.key <= String(S.crew.length)) selectCrew(+e.key - 1);
     else if (/^Arrow/.test(e.key)) {
       e.preventDefault();
       const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
@@ -1166,6 +1171,8 @@ function initTitle() {
   const tw = activeTwists(night);
   $('#heroArt').innerHTML = SVG.dkorn;
   document.querySelectorAll('.ci[data-sprite]').forEach(e => e.innerHTML = SVG[e.dataset.sprite]);
+  const aidHelp = $('#aidHelp');
+  if (aidHelp) aidHelp.hidden = !tw.flags.mutualAid;
   $('#twistBanner').innerHTML = '<b>' + (tw.isNew ? '⚡ TONIGHT’S TWIST' : '⚡ LATEST TWIST') + ' · ' + tw.tonight.title.toUpperCase() + '</b><p>' + tw.tonight.blurb + '</p>';
   const b = store.best[night];
   $('#nightLine').textContent = (practice ? 'PRACTICE · ' : 'NIGHT OF ') + pretty(night) + (b != null && !practice ? ' · Your best: ' + b : '');
