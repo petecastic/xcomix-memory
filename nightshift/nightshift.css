@@ -45,6 +45,8 @@ canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-acti
 #climbCv{max-height:62vh;width:auto;max-width:100%;margin:0 auto;aspect-ratio:2/3}
 .msg{min-height:2.7em;text-align:center;margin:6px 2px;color:#ddd}.msg b{color:var(--y)}
 .crew{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.crew.four{grid-template-columns:repeat(4,1fr)}
+@media (max-width:420px){.crew.four{grid-template-columns:repeat(2,1fr)}}
 .cb{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:5px 3px;color:#fff;font:700 10px ui-monospace,monospace;cursor:pointer;box-shadow:2px 2px 0 #000}
 .cb .ci{width:36px;height:36px;border:0;background:none}
 .cb.sel{border-color:var(--y);box-shadow:0 0 0 2px var(--y)}.cb.done{opacity:.45}.cb em{font-style:normal;color:var(--dim)}
@@ -97,6 +99,10 @@ footer{text-align:center;color:var(--dim);font-size:11px;margin:18px 0 6px}
 
 /* Blackout Pole twist (Dec 23): headlamp climb, warm canvas rim */
 #climbCv.blackout{outline-color:#c9a227;box-shadow:0 0 18px rgba(255,196,90,.18)}
+
+/* Mutual Aid twist (Dec 25): a 4th crew card; 2x2 on a phone so names stay readable */
+.crew.four .cb{font-size:9px;padding:5px 2px}
+.crew.four .cb em{font-size:8px;line-height:1.2;text-align:center}
 
 /* Surge Pulse twist (Dec 24): unmatched terminals arc amber while a conductor is hot */
 #sBox.surge{outline-color:#ff8a00;box-shadow:0 0 16px rgba(255,138,0,.28)}
