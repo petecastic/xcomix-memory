@@ -48,6 +48,7 @@ Open twists.js and add one entry to twists:
 | blackoutClimb: true | climb | pole floodlight is out; a warm headlamp cone lights a generous stretch of shaft ahead of the climber, hazards near the beam edge show faint spark glints, and Hot Stick flashes the whole pole bright (one night only) |
 | surgePulse: true | splice | a voltage surge hops to one unmatched conductor every ~2.0–2.4 s for ~0.9 s; both terminals pulse amber with a SURGE cue. Tapping a surging terminal is a jolt (−1 s, selection cleared, no splice). Last unmatched wire uses a gentler ~0.6 s surge / ~1.8 s safe window. +2 s on the timer (one night only) |
 | mutualAid: true | crew | a 4th crew, Mutual Aid, joins for one night: moves 3, can fix poles, cannot clear debris, trees or transformers. Starts on [2, 6]. Pair with `jobs: 6` (one night only) |
+| stormType: "wind" | map | storm only spreads downwind, up to 3 tiles a turn, onto tiles marked with arrows (no other tile can be taken). The heading changes every turn, and the chip above the map shows the current and next heading (one night only) |
 
 A new kind of twist (a new crew member, a new storm type) = one config entry + a small code addition: read the flag in newNight() (map), startClimb()/climbSpawn() (climb) or startSplice() (splice). New crew go in CREW_DEF with an SVG sprite in SVG.
 
@@ -82,6 +83,7 @@ Add a clue to clues in twists.js:
 - 2026-12-23 · Blackout Pole hazard (climb layer, `blackoutClimb: true`) + clue #10 (Survey pin), one more trail mark.
 - 2026-12-24 · Surge Pulse splice pattern (splice layer, `surgePulse: true`) + clue #11 (Shift ledger), one more trail mark.
 - 2026-12-25 · Mutual Aid crew (crew layer, `mutualAid: true`, `jobs: 6`) + clue #12 (Warm thermos), one more trail mark. Night Log slots raised to 16.
+- 2026-12-26 · Shifting Wind storm type (map layer, `stormType: "wind"`) + clue #13 (Torn logbook page), one more trail mark.
 
 ## Known gaps (v1)
 - A night in progress isn't saved; refreshing starts the night over.

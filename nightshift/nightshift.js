@@ -176,7 +176,7 @@ function newNight() {
   S = Object.assign(g, {
     flags: tw.flags, tonight: tw.tonight, turns: MAX_TURNS, turnNo: 1, shield: false, hot: tw.flags.hotStick || 0,
     overdrive: tw.flags.overdrive || 0, odFx: [],
-    ltnWarn: [], ltnFx: [],
+    ltnWarn: [], ltnFx: [], wind: null, windNext: null,
     stormRng: rngFor('storm|' + night), rows: [], sel: 0, over: false, climbN: 0, busy: false,
     stats: { cleanClimb: 0, cleanSplice: 0, falls: 0, cleared: 0 },
     crew: (tw.flags.mutualAid ? CREW_DEF : CREW_DEF.slice(0, 3)).map((d, i) => Object.assign({}, d, { x: START[i][0], y: START[i][1], steps: d.move, acted: false, odActive: false, stunned: false }))
@@ -186,12 +186,17 @@ function newNight() {
   $('#mapCv').classList.toggle('ltn', ltn);
   $('#mapTwist').classList.toggle('ltn', ltn);
   if (ltn) pickLightningWarns();
+  const windy = windOn();
+  $('#mapCv').classList.toggle('windy', windy);
+  $('#mapTwist').classList.toggle('windy', windy);
+  if (windy) { S.wind = pickWind(null); S.windNext = pickWind(S.wind); }
   hud(); renderCrew();
   msg('Tonight: <b>' + S.jobs.length + ' lines down</b>. ' +
     (tw.flags.stormType === 'fog' ? 'Fog is in: you only see 2 tiles around your crew, but downed poles blink through. ' : '') +
     (ltn ? 'Dry lightning is up: amber tiles strike next turn. Move off them, or fix a warned pole to ground it. ' : '') +
+    (windy ? 'Wind is blowing <b>' + WIND[S.wind].name + '</b>: only tiles with arrows can flood with storm when you end the turn. ' : '') +
     'Tap a crew member to start.');
-  $('#mapTwist').textContent = '⚡ ' + S.tonight.title;
+  mapChip();
 }
 const cell = (x, y) => S.grid[y][x];
 const crewAt = (x, y) => S.crew.find(c => c.x === x && c.y === y);
@@ -362,7 +367,8 @@ function actDone(c) {
 function endTurn() {
   if (S.over || S.busy) return;
   const strike = S.flags.stormType === 'lightning' ? strikeLightning() : null;
-  spreadStorm();
+  const blow = windOn() ? blowStorm() : '';
+  if (!blow) spreadStorm();
   S.turns--; S.turnNo++;
   S.crew.forEach(c => {
     const stunned = !!c.stunned;
@@ -373,10 +379,59 @@ function endTurn() {
   beep(90, .25, 'sawtooth');
   renderCrew();
   if (!checkEnd()) {
-    const bits = ['Turn ' + S.turnNo + '. The storm spreads. <b>' + S.turns + '</b> turns left.'];
+    const bits = ['Turn ' + S.turnNo + '. ' + (blow || 'The storm spreads.') + ' <b>' + S.turns + '</b> turns left.'];
     if (strike && strike.hits.length) bits.unshift(strike.line);
     if (S.flags.stormType === 'lightning' && S.ltnWarn.length) bits.push('Amber tiles will strike next turn.');
     msg(bits.join(' '));
+  }
+}
+/* Shifting Wind: the storm only moves downwind, and the next heading is always forecast. */
+const WIND = {
+  W: { d: [-1, 0], name: 'west', arrow: '←' }, S: { d: [0, 1], name: 'south', arrow: '↓' },
+  E: { d: [1, 0], name: 'east', arrow: '→' }, N: { d: [0, -1], name: 'north', arrow: '↑' }
+};
+const WIND_SPREAD = 3;
+function windOn() { return !!(S && S.flags && S.flags.stormType === 'wind'); }
+/* Every tile the storm could take on this heading: clear, unshielded, with storm right behind it. */
+function windTiles(h) {
+  if (!WIND[h]) return [];
+  const [dx, dy] = WIND[h].d;
+  return S.grid.flat().filter(c => {
+    const bx = c.x - dx, by = c.y - dy;
+    return !c.storm && !isProtected(c.x, c.y) && bx >= 0 && by >= 0 && bx < W && by < H && cell(bx, by).storm;
+  });
+}
+/* The wind always shifts: never the same heading twice in a row. */
+function pickWind(prev) {
+  const all = Object.keys(WIND).filter(h => h !== prev), live = all.filter(h => windTiles(h).length);
+  return pick(S.stormRng, live.length ? live : all);
+}
+function mapChip() {
+  $('#mapTwist').textContent = '⚡ ' + S.tonight.title + (windOn() ? ' · now ' + WIND[S.wind].arrow + ' ' + WIND[S.wind].name + ' · next ' + WIND[S.windNext].arrow + ' ' + WIND[S.windNext].name : '');
+}
+function blowStorm() {
+  const hit = shuffle(S.stormRng, windTiles(S.wind)).slice(0, WIND_SPREAD);
+  hit.forEach(c => { c.storm = true; if (c.job >= 0 && !S.jobs[c.job].fixed) S.jobs[c.job].sparking = true; });
+  const blew = WIND[S.wind].name;
+  S.wind = S.windNext; S.windNext = pickWind(S.wind);
+  mapChip();
+  return (hit.length ? 'The storm blows ' + blew + ' over <b>' + hit.length + '</b> tile' + (hit.length === 1 ? '' : 's') + '.' : 'The wind blows ' + blew + ' and finds nothing to take.') +
+    ' Now it turns <b>' + WIND[S.wind].name + '</b>.';
+}
+function drawWind(ctx, t, reduce) {
+  const [dx, dy] = WIND[S.wind].d;
+  for (const c of windTiles(S.wind)) {
+    const slide = reduce ? 0 : ((t * 14) % 10) - 5;
+    const cx = c.x * T + 24 + dx * slide, cy = c.y * T + 24 + dy * slide;
+    ctx.fillStyle = 'rgba(126,200,255,.14)'; ctx.fillRect(c.x * T, c.y * T, T, T);
+    for (const [w, col] of [[6, 'rgba(5,4,12,.8)'], [3, '#9fdcff']]) {
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
+      for (const o of [-6, 5]) {
+        const ax = cx + dx * o, ay = cy + dy * o;
+        ctx.moveTo(ax - dx * 6 - dy * 8, ay - dy * 6 - dx * 8); ctx.lineTo(ax, ay); ctx.lineTo(ax - dx * 6 + dy * 8, ay - dy * 6 + dx * 8);
+      }
+      ctx.stroke();
+    }
   }
 }
 function spreadStorm() {
@@ -517,6 +572,7 @@ function drawMap(now) {
     if (tgt.includes(k)) { ctx.strokeStyle = '#ff3ea5'; ctx.lineWidth = 3; ctx.strokeRect(px + 2, py + 2, T - 4, T - 4); }
     ctx.strokeStyle = 'rgba(255,255,255,.04)'; ctx.lineWidth = 1; ctx.strokeRect(px + .5, py + .5, T - 1, T - 1);
   }
+  if (windOn() && !S.over) drawWind(ctx, t, reduce);
   drawOdFx(ctx, now);
   drawLtnFx(ctx, now);
   S.crew.forEach((k, i) => {
@@ -1188,7 +1244,7 @@ initTitle();
 window.NS_DEBUG = {
   get S() { return S; }, SVG, get climb() { return CL.st; }, get splice() { return SP.st; }, get screen() { return cur; },
   night, practice, activeTwists, tapTile, endTurn, selectCrew, overdrive, reach, fixTargets, clearTargets, stepPath, store: () => store,
-  pickLightningWarns, strikeLightning, groundLightning, warnedAt, hotStick,
+  pickLightningWarns, strikeLightning, groundLightning, warnedAt, hotStick, windTiles,
   solveSplice(miss = 0) {
     const st = SP.st; if (!st) return; st.miss = miss;
     const step = () => {
