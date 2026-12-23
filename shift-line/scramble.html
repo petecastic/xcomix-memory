@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Word scramble practice · The Shift Line · X-COMIX Arcade</title>
+<link rel="stylesheet" href="shiftline.css"></head><body>
+<header><a class="brand" href="index.html">THE SHIFT LINE</a><nav><a href="index.html">Hub</a><a href="scramble.html">Scramble</a><a href="caesar.html">Caesar</a><a href="memory.html">Memory</a><a href="https://petecastic.github.io/xcomix-memory/">Arcade</a></nav></header>
+<main>
+<h1>WORD SCRAMBLE</h1>
+<p class="muted">Practice only. These words are not from the thread.</p>
+<div class="panel">
+<p class="muted">Level <span id="lvl">1</span> of <span id="tot"></span></p>
+<div class="big" id="scr"></div>
+<div class="row" style="justify-content:center"><input id="guess" maxlength="20" autocomplete="off" placeholder="Unscrambled word"><button id="go">Check</button><button class="alt" id="skip">Skip</button></div>
+<p id="msg" role="status" style="text-align:center"></p>
+<p style="text-align:center" class="muted">Solved: <span id="score">0</span></p>
+</div>
+</main>
+<script>
+const WORDS=['POLE','WIRE','CREW','STORM','LIGHT','RADIO','TRUCK','LADDER'];
+let order = WORDS.map((w,i)=>i), i=0, score=0;
+function scramble(w){ let a=w.split(''); for(let k=0;k<40;k++){ for(let j=a.length-1;j>0;j--){ const r=Math.floor(Math.random()*(j+1)); [a[j],a[r]]=[a[r],a[j]]; } if(a.join('')!==w) break; } return a.join(''); }
+function show(){ const w=WORDS[order[i]]; document.getElementById('scr').textContent=scramble(w); document.getElementById('lvl').textContent=i+1; document.getElementById('guess').value=''; }
+document.getElementById('tot').textContent=WORDS.length;
+function check(){ const w=WORDS[order[i]]; const g=document.getElementById('guess').value.trim().toUpperCase(); const m=document.getElementById('msg');
+  if(g===w){ score++; document.getElementById('score').textContent=score; m.textContent='Correct!'; m.className='ok'; i=(i+1)%WORDS.length; setTimeout(show,600); }
+  else { m.textContent='Try again.'; m.className='bad'; } }
+document.getElementById('go').addEventListener('click',check);
+document.getElementById('guess').addEventListener('keydown',e=>{ if(e.key==='Enter') check(); });
+document.getElementById('skip').addEventListener('click',()=>{ i=(i+1)%WORDS.length; document.getElementById('msg').textContent=''; show(); });
+show();
+</script>
+<footer>X-COMIX Arcade · @XComixArcade · Free, no login. </footer>
+</body></html>

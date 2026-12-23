@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Caesar practice · The Shift Line · X-COMIX Arcade</title>
+<link rel="stylesheet" href="shiftline.css"></head><body>
+<header><a class="brand" href="index.html">THE SHIFT LINE</a><nav><a href="index.html">Hub</a><a href="scramble.html">Scramble</a><a href="caesar.html">Caesar</a><a href="memory.html">Memory</a><a href="https://petecastic.github.io/xcomix-memory/">Arcade</a></nav></header>
+<main>
+<h1>CAESAR WHEEL</h1>
+<p class="muted">Practice only. Move the shift and watch every letter change.</p>
+<div class="panel">
+<div class="row"><label>Text <input id="txt" value="KHOOR OLQHV" maxlength="60"></label>
+<label>Shift <input id="sh" type="range" min="0" max="25" value="3" style="vertical-align:middle"> <span id="shv">3</span></label>
+<button id="dir" class="alt">Backwards</button></div>
+<div class="big" id="out" style="font-size:30px"></div>
+<p class="muted">Table</p><table id="tbl"></table>
+</div>
+<div class="panel"><h2>PRACTICE CODE</h2><p>Decode: <b>SRZHU</b> (shift 3 backwards)</p>
+<div class="row"><input id="pg" maxlength="20" autocomplete="off" placeholder="Answer"><button id="pc">Check</button></div><p id="pm" role="status"></p></div>
+</main>
+<script>
+const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ'; let back=true;
+function conv(s,n){ return s.toUpperCase().split('').map(c=>{ const i=A.indexOf(c); return i<0?c:A[(i+n+26)%26]; }).join(''); }
+function upd(){ const n=+document.getElementById('sh').value; document.getElementById('shv').textContent=n;
+  document.getElementById('out').textContent=conv(document.getElementById('txt').value, back?-n:n);
+  const t=document.getElementById('tbl'); const k=back?-n:n;
+  t.innerHTML='<tr><th>In</th>'+A.split('').map(c=>'<td>'+c+'</td>').join('')+'</tr><tr><th>Out</th>'+A.split('').map(c=>'<td>'+conv(c,k)+'</td>').join('')+'</tr>'; }
+['txt','sh'].forEach(id=>document.getElementById(id).addEventListener('input',upd));
+document.getElementById('dir').addEventListener('click',()=>{ back=!back; document.getElementById('dir').textContent=back?'Backwards':'Forwards'; upd(); });
+async function pc(){ const g=document.getElementById('pg').value.trim().toUpperCase(); const m=document.getElementById('pm');
+  const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode('PRACTICE|'+g)); const hx=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const ok = hx === '067574cccca3365a822fd25a49c5886e369be633b906a2693f10a41b3d09f2f6';
+  m.textContent = ok ? 'Correct!' : 'Not yet.'; m.className = ok ? 'ok' : 'bad'; }
+document.getElementById('pc').addEventListener('click',pc);
+upd();
+</script>
+<footer>X-COMIX Arcade · @XComixArcade · Free, no login. </footer>
+</body></html>
