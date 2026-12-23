@@ -44,7 +44,10 @@ window.NS_CONFIG = {
       flags: { surgePulse: true }, persist: false },
     { date: "2026-12-25", id: "mutual-aid", layer: "crew", title: "New crew: Mutual Aid",
       blurb: "A neighboring valley sent a truck for the holiday callout. Mutual Aid moves 3 tiles and can fix poles, but they can't clear debris, trees, or transformers. Six poles are down tonight, so every pair of hands counts.",
-      flags: { mutualAid: true, jobs: 6 }, persist: false }
+      flags: { mutualAid: true, jobs: 6 }, persist: false },
+    { date: "2026-12-26", id: "shifting-wind", layer: "map", title: "Storm type: Shifting Wind",
+      blurb: "The storm only goes where the wind pushes it, up to 3 tiles a turn, and the wind turns every time. Arrows mark the tiles at risk and the forecast shows the next heading, so fix the poles downwind first.",
+      flags: { stormType: "wind" }, persist: false }
   ],
 
   /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
@@ -82,7 +85,10 @@ window.NS_CONFIG = {
       reveal: [9, 11], trail: [[7, 4]] },
     { date: "2026-12-25", kind: "symbol", glyph: "▣", title: "Warm thermos",
       text: "Left on the south-road rail past the survey pin: a thermos still warm, lid unscrewed. Fresh boot prints turn north off the road and stop at a side hatch whose hasp hangs open. Somebody has been inside since the clocks stopped at 12:49.",
-      reveal: [9, 11], trail: [[7, 5]] }
+      reveal: [9, 11], trail: [[7, 5]] },
+    { date: "2026-12-26", kind: "coordinate", glyph: "☾", title: "Torn logbook page",
+      text: "Blown flat against the fence by the shifting wind, ink barely dry: GRID K-7, STAKE 11-4. From here the timber gable shows one lantern, climbing floor by floor behind the shutters. The last line reads: \"Wound it again tonight. It still won't go past 12:49.\"",
+      reveal: [9, 11], trail: [[11, 4]] }
   ],
   cluePieces: 16,  /* total slots shown in the Night Log (locked slots show as ???) */
 
@@ -109,6 +115,7 @@ window.NS_CONFIG = {
     { date: "2026-12-22", text: "Dry Lightning night: amber tiles warn a turn ahead, then a strike drops debris or jolts crew. Storm spreads 1 tile a turn." },
     { date: "2026-12-23", text: "Blackout Pole night: the floodlight is out, so you climb by headlamp. Watch the beam edge for faint glints. Hot Stick flashes the whole pole bright." },
     { date: "2026-12-24", text: "Surge Pulse night: a voltage surge hops across unmatched splice wires. Wait for a wire to cool before tapping it (+2 s splice timer)." },
-    { date: "2026-12-25", text: "Mutual Aid night: a neighboring crew joins for one night. They move 3 tiles and can fix poles, but they can't clear debris, trees, or transformers. Six poles are down." }
+    { date: "2026-12-25", text: "Mutual Aid night: a neighboring crew joins for one night. They move 3 tiles and can fix poles, but they can't clear debris, trees, or transformers. Six poles are down." },
+    { date: "2026-12-26", text: "Shifting Wind night: the storm only blows downwind, up to 3 tiles a turn. Arrows show the tiles at risk, and the next heading is forecast." }
   ]
 };
