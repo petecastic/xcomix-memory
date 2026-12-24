@@ -47,7 +47,10 @@ window.NS_CONFIG = {
       flags: { mutualAid: true, jobs: 6 }, persist: false },
     { date: "2026-12-26", id: "shifting-wind", layer: "map", title: "Storm type: Shifting Wind",
       blurb: "The storm only goes where the wind pushes it, up to 3 tiles a turn, and the wind turns every time. Arrows mark the tiles at risk and the forecast shows the next heading, so fix the poles downwind first.",
-      flags: { stormType: "wind" }, persist: false }
+      flags: { stormType: "wind" }, persist: false },
+    { date: "2026-12-27", id: "hand-line", layer: "climb", title: "Crew assist: Hand Line",
+      blurb: "The ground crew is hoisting green tool bags up the pole. Catch 3 on one climb and you're shielded from the next hit. Already shielded? You get an extra Hot Stick charge. Six bags a pole, so pick your lanes.",
+      flags: { handLine: true }, persist: false }
   ],
 
   /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
@@ -88,7 +91,10 @@ window.NS_CONFIG = {
       reveal: [9, 11], trail: [[7, 5]] },
     { date: "2026-12-26", kind: "coordinate", glyph: "☾", title: "Torn logbook page",
       text: "Blown flat against the fence by the shifting wind, ink barely dry: GRID K-7, STAKE 11-4. From here the timber gable shows one lantern, climbing floor by floor behind the shutters. The last line reads: \"Wound it again tonight. It still won't go past 12:49.\"",
-      reveal: [9, 11], trail: [[11, 4]] }
+      reveal: [9, 11], trail: [[11, 4]] },
+    { date: "2026-12-27", kind: "fragment", glyph: "⇡", title: "Hoist tag",
+      text: "Knotted to the last bag on the hand line, a tag from some older rope: SACK HOIST, LOADING DOOR TO TOP FLOOR. Drag marks cross the east field toward that door. Penciled on the back: \"He rides it up every night with the lantern and a winding key. 12:49, and not a minute more.\"",
+      reveal: [9, 11], trail: [[11, 3]] }
   ],
   cluePieces: 16,  /* total slots shown in the Night Log (locked slots show as ???) */
 
@@ -116,6 +122,7 @@ window.NS_CONFIG = {
     { date: "2026-12-23", text: "Blackout Pole night: the floodlight is out, so you climb by headlamp. Watch the beam edge for faint glints. Hot Stick flashes the whole pole bright." },
     { date: "2026-12-24", text: "Surge Pulse night: a voltage surge hops across unmatched splice wires. Wait for a wire to cool before tapping it (+2 s splice timer)." },
     { date: "2026-12-25", text: "Mutual Aid night: a neighboring crew joins for one night. They move 3 tiles and can fix poles, but they can't clear debris, trees, or transformers. Six poles are down." },
-    { date: "2026-12-26", text: "Shifting Wind night: the storm only blows downwind, up to 3 tiles a turn. Arrows show the tiles at risk, and the next heading is forecast." }
+    { date: "2026-12-26", text: "Shifting Wind night: the storm only blows downwind, up to 3 tiles a turn. Arrows show the tiles at risk, and the next heading is forecast." },
+    { date: "2026-12-27", text: "Hand Line night: the ground crew hoists six tool bags up every pole. Catch 3 on one climb for a shield, or a Hot Stick charge if you already have one." }
   ]
 };
