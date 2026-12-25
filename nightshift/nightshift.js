@@ -195,6 +195,7 @@ function newNight() {
     (tw.flags.stormType === 'fog' ? 'Fog is in: you only see 2 tiles around your crew, but downed poles blink through. ' : '') +
     (ltn ? 'Dry lightning is up: amber tiles strike next turn. Move off them, or fix a warned pole to ground it. ' : '') +
     (windy ? 'Wind is blowing <b>' + WIND[S.wind].name + '</b>: only tiles with arrows can flood with storm when you end the turn. ' : '') +
+    (tw.flags.handLine ? 'The ground crew is on the hand line: catch 3 tool bags on a climb for a shield. ' : '') +
     'Tap a crew member to start.');
   mapChip();
 }
@@ -672,7 +673,7 @@ requestAnimationFrame(mapLoop);
 function doFix(c, job) {
   if (S.busy) return;
   S.busy = true; beep(523, .08); beep(784, .1);
-  startClimb({ who: c.name, sprite: c.climb, sparking: job.sparking, ice: S.flags.stormType === 'ice', gallop: !!S.flags.gallop, blackout: !!S.flags.blackoutClimb, shield: S.shield }, cl => {
+  startClimb({ who: c.name, sprite: c.climb, sparking: job.sparking, ice: S.flags.stormType === 'ice', gallop: !!S.flags.gallop, blackout: !!S.flags.blackoutClimb, handLine: !!S.flags.handLine, shield: S.shield }, cl => {
     S.shield = cl.shieldLeft;
     if (cl.fell) {
       S.turns -= 1; S.stats.falls++;
@@ -718,6 +719,7 @@ function startClimb(opts, done) {
   show('climb');
   const r = rngFor('climb|' + night + '|' + (S.climbN++));
   const st = { h: 0, lane: 1, rx: LX[1], hearts: 3, shield: !!opts.shield, inv: 0, slow: 0, haz: [], t: 0, spawn: 1.1, boost: false, hits: 0, target: 46, over: false, flash: 0, poleFlash: 0, shake: 0, opts, r, done };
+  if (opts.handLine) layBags(st);
   CL.st = st;
   $('#cWho').textContent = opts.who.replace('The ', '');
   $('#cHot').hidden = !(S.hot > 0); $('#cHotN').textContent = S.hot;
@@ -743,6 +745,47 @@ function climbSpawn(st) {
   if (ty === 'gust') st.haz.push({ ty, side: st.r() < .5 ? 'L' : 'R', warn: 1.0, live: true });
   else if (ty === 'gallop') st.haz.push({ ty, lane: st.r() < .5 ? 0 : 1, h: st.h + 19, live: true, j: st.r() }); /* covers lane and lane+1 */
   else st.haz.push({ ty, lane: Math.floor(st.r() * 3), h: st.h + 19, live: true, j: st.r() });
+  if (st.bags && ty !== 'gust') clearBagLane(st, st.haz[st.haz.length - 1]);
+}
+/* Hand Line: the ground crew hoists tool bags up the pole. Every BAG_SET caught in one climb = shield (or a Hot Stick charge if already shielded). */
+const BAG_SET = 3, BAG_H = [12, 18, 24, 30, 36, 42];
+function layBags(st) {
+  let lane = 1;
+  st.got = 0; st.bagMsg = ''; st.bagT = 0;
+  st.bags = BAG_H.map(h => { lane = Math.max(0, Math.min(2, lane + Math.floor(st.r() * 3) - 1)); return { h, lane, j: st.r() }; }); /* never more than one lane apart */
+}
+/* A hazard that appears level with a bag bumps the bag to a free lane while both are still off screen. */
+function clearBagLane(st, o) {
+  const hot = l => l === o.lane || (o.ty === 'gallop' && l === o.lane + 1);
+  for (const b of st.bags) if (Math.abs(b.h - o.h) < 1.2 && hot(b.lane)) b.lane = [1, 0, 2].find(l => !hot(l));
+}
+function catchBags(st) {
+  if (st.over) return;
+  const n = st.bags.length;
+  st.bags = st.bags.filter(b => !(b.lane === st.lane && Math.abs(b.h - st.h) < 0.9));
+  if (st.bags.length === n) return;
+  st.got += n - st.bags.length; st.bagT = 1.1;
+  if (st.got % BAG_SET) { st.bagMsg = 'BAG ' + (st.got % BAG_SET) + '/' + BAG_SET; beep(620 + 90 * (st.got % BAG_SET), .07, 'triangle'); return; }
+  if (!st.shield) { st.shield = true; st.bagMsg = 'SHIELD UP!'; }
+  else { S.hot++; st.bagMsg = '+1 HOT STICK'; $('#cHotN').textContent = S.hot; $('#cHot').hidden = false; }
+  beep(990, .14, 'triangle');
+}
+function drawBags(st) {
+  const ctx = cctx;
+  for (const b of st.bags) {
+    const y = PY - (b.h - st.h) * PPM; if (y < -40 || y > CH + 40) continue;
+    const x = LX[b.lane] + 2 * Math.sin(st.t * 3 + b.j * 6);
+    ctx.strokeStyle = 'rgba(214,190,140,.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y - 34); ctx.lineTo(x, y - 12); ctx.stroke();
+    ctx.fillStyle = 'rgba(80,255,150,.2)'; ctx.beginPath(); ctx.arc(x, y, 21, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#7dffb0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y - 8, 7, Math.PI, 0); ctx.stroke();
+    ctx.fillStyle = '#1f9d5c'; ctx.fillRect(x - 13, y - 8, 26, 18); ctx.fillStyle = '#7dffb0'; ctx.fillRect(x - 13, y - 8, 26, 4);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 6, y + 7); ctx.lineTo(x + 2, y); ctx.stroke(); ctx.beginPath(); ctx.arc(x + 5, y - 1, 3, 0.4, 5.2); ctx.stroke(); /* wrench */
+  }
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(8, CH - 34, 92, 24);
+  ctx.fillStyle = '#7dffb0'; ctx.font = 'bold 12px monospace'; ctx.fillText('BAGS', 15, CH - 18);
+  const lit = st.bagT > 0 && st.got && !(st.got % BAG_SET) ? BAG_SET : st.got % BAG_SET;
+  for (let i = 0; i < BAG_SET; i++) { ctx.fillStyle = i < lit ? '#7dffb0' : 'rgba(125,255,176,.25)'; ctx.fillRect(52 + i * 15, CH - 28, 11, 12); }
+  if (st.bagT > 0) { ctx.fillStyle = '#7dffb0'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center'; ctx.fillText(st.bagMsg, Math.max(60, Math.min(CW - 60, st.rx)), PY + 46 + (1.1 - st.bagT) * 8); ctx.textAlign = 'left'; }
 }
 function climbHit(st) {
   if (st.inv > 0 || st.over) return;
@@ -774,6 +817,7 @@ function climbStep(st, dt) {
     if (o.h < st.h - 7) o.live = false;
   }
   st.haz = st.haz.filter(o => o.live || o.blow > 0);
+  if (st.bags) { st.bagT -= dt; catchBags(st); }
   if (!st.over && st.h >= st.target) climbFinish(st, false);
 }
 function climbDraw(st) {
@@ -839,6 +883,7 @@ function climbDraw(st) {
       ctx.fillStyle = 'rgba(170,230,255,.85)'; ctx.fillRect(x - 22, y - 5, 44, 10); ctx.fillStyle = '#fff'; ctx.fillRect(x - 16, y - 3, 10, 2);
     }
   }
+  if (st.bags) drawBags(st);
   if (st.opts.blackout) drawBlackout(st);
   ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(st.rx, PY - 2); ctx.quadraticCurveTo((st.rx + 180) / 2, PY + 14, st.rx < 180 ? 166 : 194, PY - 6); ctx.stroke();
   if (st.shield) { ctx.strokeStyle = 'rgba(62,240,255,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(st.rx, PY - 4, 32, 0, 7); ctx.stroke(); }
@@ -852,11 +897,11 @@ function climbDraw(st) {
   if (st.slow > 0) { ctx.fillStyle = '#aee6ff'; ctx.font = 'bold 12px monospace'; ctx.fillText('ICY!', st.rx - 14, PY + 36); }
   if (st.flash > 0) { ctx.fillStyle = 'rgba(62,240,255,.25)'; ctx.fillRect(0, 0, CW, CH); }
   if (st.t < 1.6) {
-    const tall = !!st.opts.blackout;
+    const tall = !!(st.opts.blackout || st.opts.handLine);
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(40, 200, 280, tall ? 86 : 70);
     ctx.fillStyle = '#ffd60a'; ctx.font = 'bold 16px monospace'; ctx.fillText('CLIMB TO THE SPLICE BOX', 60, 230);
     ctx.fillStyle = '#fff'; ctx.font = '12px monospace'; ctx.fillText('◀ ▶ dodge · hold ▲ to climb faster', 62, 252);
-    if (tall) { ctx.fillStyle = '#ffe7a0'; ctx.fillText('HEADLAMP ON · WATCH THE BEAM EDGE', 52, 272); }
+    if (tall) { ctx.fillStyle = '#ffe7a0'; ctx.fillText(st.opts.blackout ? 'HEADLAMP ON · WATCH THE BEAM EDGE' : 'CATCH 3 GREEN BAGS = SHIELD', st.opts.blackout ? 52 : 62, 272); }
   }
   if (st.over && st.hearts <= 0) { ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0, 220, CW, 60); ctx.fillStyle = '#ff4b3e'; ctx.font = 'bold 22px monospace'; ctx.fillText('SLID OFF THE POLE', 70, 258); }
   ctx.restore();
