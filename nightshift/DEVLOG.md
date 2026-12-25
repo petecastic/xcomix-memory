@@ -50,6 +50,7 @@ Open twists.js and add one entry to twists:
 | mutualAid: true | crew | a 4th crew, Mutual Aid, joins for one night: moves 3, can fix poles, cannot clear debris, trees or transformers. Starts on [2, 6]. Pair with `jobs: 6` (one night only) |
 | stormType: "wind" | map | storm only spreads downwind, up to 3 tiles a turn, onto tiles marked with arrows (no other tile can be taken). The heading changes every turn, and the chip above the map shows the current and next heading (one night only) |
 | handLine: true | climb | six tool bags hang at fixed heights on every pole, never more than one lane apart as laid. Every 3 caught in one climb = a shield, or +1 Hot Stick charge if already shielded. A hazard that spawns level with a bag bumps it to a free lane (one night only) |
+| loadOrder: true | splice | left wires carry 1ST-5TH badges and must be spliced in that order; picking one out of order is a slip (-1 s); +3 s on the timer (one night only) |
 
 A new kind of twist (a new crew member, a new storm type) = one config entry + a small code addition: read the flag in newNight() (map), startClimb()/climbSpawn() (climb) or startSplice() (splice). New crew go in CREW_DEF with an SVG sprite in SVG.
 
@@ -86,6 +87,7 @@ Add a clue to clues in twists.js:
 - 2026-12-25 · Mutual Aid crew (crew layer, `mutualAid: true`, `jobs: 6`) + clue #12 (Warm thermos), one more trail mark. Night Log slots raised to 16.
 - 2026-12-26 · Shifting Wind storm type (map layer, `stormType: "wind"`) + clue #13 (Torn logbook page), one more trail mark.
 - 2026-12-27 · Hand Line crew assist (climb layer, `handLine: true`) + clue #14 (Hoist tag), one more trail mark.
+- 2026-12-28 · Load Order splice pattern (splice layer, `loadOrder: true`) + clue #15 (Start-up card), one more trail mark.
 
 ## Known gaps (v1)
 - A night in progress isn't saved; refreshing starts the night over.

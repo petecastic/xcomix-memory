@@ -683,7 +683,7 @@ function doFix(c, job) {
       return;
     }
     const cg = cl.hits === 0 ? 'clean' : cl.hits === 1 ? 'ok' : 'rough';
-    startSplice({ wires: S.flags.wires || 4, tag: !!S.flags.tagMode, rattle: !!S.flags.rattle, surge: !!S.flags.surgePulse, sparking: job.sparking, job: c.short }, sp => {
+    startSplice({ wires: S.flags.wires || 4, tag: !!S.flags.tagMode, rattle: !!S.flags.rattle, surge: !!S.flags.surgePulse, loadOrder: !!S.flags.loadOrder, sparking: job.sparking, job: c.short }, sp => {
       const sg = sp.timedOut ? 'patch' : sp.mistakes === 0 ? 'clean' : 'ok';
       const bits = [];
       if (cg === 'clean') { S.turns += 1; S.stats.cleanClimb++; bits.push('Clean climb: <b>+1 turn</b>.'); }
@@ -1031,17 +1031,17 @@ function startSplice(opts, done) {
   const n = opts.wires, r = rngFor('splice|' + night + '|' + S.climbN);
   const order = shuffle(r, [...Array(n).keys()]);
   const tags = shuffle(r, TAGS.slice(0, n));
-  const limit = (n >= 5 ? 15 : 12) - (opts.sparking ? 2 : 0) + (opts.rattle ? 3 : 0) + (opts.surge ? 2 : 0);
-  const st = { n, order, tags, linked: new Set(), sel: null, miss: 0, tl: limit, limit, over: false, done, tag: opts.tag, rattle: !!opts.rattle, surge: !!opts.surge, surgeI: null, surgeTid: 0, surgeEndTid: 0, r };
+  const limit = (n >= 5 ? 15 : 12) - (opts.sparking ? 2 : 0) + (opts.rattle ? 3 : 0) + (opts.surge ? 2 : 0) + (opts.loadOrder ? 3 : 0);
+  const st = { n, order, tags, linked: new Set(), sel: null, miss: 0, tl: limit, limit, over: false, done, tag: opts.tag, rattle: !!opts.rattle, surge: !!opts.surge, surgeI: null, surgeTid: 0, surgeEndTid: 0, r, seq: opts.loadOrder ? loadSeq(r, n) : null };
   SP.st = st;
   $('#sJob').textContent = opts.job;
   $('#sMiss').textContent = '0';
   $('#sBox').classList.toggle('surge', !!opts.surge);
   $('#sBox').classList.remove('jolt');
-  $('#sMsg').innerHTML = (opts.tag ? 'The far ends are <b>tagged</b>. Match each color to its tag.' : 'Tap a wire on the left, then its match on the right.') + (opts.rattle ? ' The box is <b>rattling</b>: the far ends slide around after every good splice (+3 s).' : '') + (opts.surge ? ' A <b>voltage surge</b> hops between unmatched wires. Wait for a wire to cool, or splice a safe one first (+2 s).' : '');
+  $('#sMsg').innerHTML = (opts.tag ? 'The far ends are <b>tagged</b>. Match each color to its tag.' : 'Tap a wire on the left, then its match on the right.') + (opts.rattle ? ' The box is <b>rattling</b>: the far ends slide around after every good splice (+3 s).' : '') + (opts.surge ? ' A <b>voltage surge</b> hops between unmatched wires. Wait for a wire to cool, or splice a safe one first (+2 s).' : '') + (st.seq ? ' Follow the <b>load order</b> on the left: 1ST, then 2ND, and on down (+3 s).' : '');
   const lg = $('#sLegend'); lg.hidden = !opts.tag;
   lg.innerHTML = opts.tag ? WIRES.slice(0, n).map((w, i) => '<span><i style="background:' + w.c + '"></i>' + w.n + ' = <b>' + tags[i] + '</b></span>').join('') : '';
-  $('#sLeft').innerHTML = WIRES.slice(0, n).map((w, i) => '<button class="wire" data-side="L" data-i="' + i + '" style="--wc:' + w.c + '" aria-label="' + w.n + ' wire, left ' + (i + 1) + '"><span class="stub"></span>' + (i + 1) + (opts.tag ? '' : ' ' + w.s) + '</button>').join('');
+  $('#sLeft').innerHTML = WIRES.slice(0, n).map((w, i) => '<button class="wire" data-side="L" data-i="' + i + '" style="--wc:' + w.c + '" aria-label="' + w.n + ' wire, left ' + (i + 1) + (st.seq ? ', splice ' + ORD[st.seq.indexOf(i)] : '') + '"><span class="stub"></span>' + (i + 1) + (opts.tag ? '' : ' ' + w.s) + (st.seq ? '<span class="ord">' + ORD[st.seq.indexOf(i)] + '</span>' : '') + '</button>').join('');
   renderSpliceRight(st);
   $('#sLines').innerHTML = '';
   if (st.surge) scheduleSurge(st);
@@ -1129,9 +1129,23 @@ function rattleSplice(st) {
   const box = $('#sRight'); box.classList.remove('rattle'); void box.offsetWidth; box.classList.add('rattle');
   $('#sMsg').innerHTML = 'Good splice. The box rattles and the far ends <b>slide around</b>!';
 }
+/* Load Order twist: each left wire carries a 1ST..5TH badge, and the circuits only hold when picked up in that order. */
+const ORD = ['1ST', '2ND', '3RD', '4TH', '5TH'];
+function loadSeq(r, n) {
+  const s = shuffle(r, [...Array(n).keys()]);
+  return s.every((v, k) => v === k) ? s.slice(1).concat(s[0]) : s;  /* never plain top to bottom */
+}
+function orderTrip(st, el) {
+  st.miss++; st.tl -= 1; $('#sMiss').textContent = st.miss; st.sel = null;
+  document.querySelectorAll('#sLeft .wire').forEach(b => b.classList.remove('sel'));
+  beep(130, .12, 'sawtooth');
+  if (el) { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); }
+  $('#sMsg').innerHTML = 'Breaker tripped: out of order. <b>-1 second</b>. Pick up the <b>' + ORD[st.linked.size] + '</b> wire next.';
+}
 function spliceTap(side, i, el) {
   const st = SP.st; if (!st || st.over || st.linked.has(i)) return;
   if (st.surge && st.surgeI === i) { surgeJolt(st, el); return; }
+  if (side === 'L' && st.seq && st.seq[st.linked.size] !== i) { orderTrip(st, el); return; }
   if (side === 'L') { st.sel = i; document.querySelectorAll('#sLeft .wire').forEach(b => b.classList.toggle('sel', +b.dataset.i === i)); beep(500, .04); return; }
   if (st.sel === null) { $('#sMsg').innerHTML = 'Pick a wire on the <b>left</b> first.'; return; }
   if (i === st.sel) {
@@ -1141,6 +1155,7 @@ function spliceTap(side, i, el) {
     if (st.linked.size === st.n) { drawSpliceLines(st); spliceEnd(st, false); }
     else {
       if (st.rattle) rattleSplice(st);
+      if (st.seq) $('#sMsg').innerHTML = 'Good splice, load is holding. Next up: <b>' + ORD[st.linked.size] + '</b>.';
       if (st.surge && st.surgeI != null && st.linked.has(st.surgeI)) { st.surgeI = null; paintSurge(st); }
       drawSpliceLines(st);
     }
@@ -1295,7 +1310,7 @@ window.NS_DEBUG = {
     const step = () => {
       if (SP.st !== st || st.over) return;
       for (let i = 0; i < st.n; i++) {
-        if (st.linked.has(i) || (st.surge && st.surgeI === i)) continue;
+        if (st.linked.has(i) || (st.surge && st.surgeI === i) || (st.seq && st.seq[st.linked.size] !== i)) continue;
         st.sel = i; spliceTap('R', i, document.querySelector('#sRight .wire[data-i="' + i + '"]'));
       }
       if (!st.over && st.linked.size < st.n) setTimeout(step, 180);
