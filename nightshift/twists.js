@@ -50,7 +50,10 @@ window.NS_CONFIG = {
       flags: { stormType: "wind" }, persist: false },
     { date: "2026-12-27", id: "hand-line", layer: "climb", title: "Crew assist: Hand Line",
       blurb: "The ground crew is hoisting green tool bags up the pole. Catch 3 on one climb and you're shielded from the next hit. Already shielded? You get an extra Hot Stick charge. Six bags a pole, so pick your lanes.",
-      flags: { handLine: true }, persist: false }
+      flags: { handLine: true }, persist: false },
+    { date: "2026-12-28", id: "load-order", layer: "splice", title: "Splice pattern: Load Order",
+      blurb: "Bring the whole box back at once and the breaker trips. Every wire on the left is marked 1ST to 5TH, so splice them in that order. Out of order costs a second and your clean splice. You get 3 extra seconds.",
+      flags: { loadOrder: true }, persist: false }
   ],
 
   /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
@@ -94,7 +97,10 @@ window.NS_CONFIG = {
       reveal: [9, 11], trail: [[11, 4]] },
     { date: "2026-12-27", kind: "fragment", glyph: "⇡", title: "Hoist tag",
       text: "Knotted to the last bag on the hand line, a tag from some older rope: SACK HOIST, LOADING DOOR TO TOP FLOOR. Drag marks cross the east field toward that door. Penciled on the back: \"He rides it up every night with the lantern and a winding key. 12:49, and not a minute more.\"",
-      reveal: [9, 11], trail: [[11, 3]] }
+      reveal: [9, 11], trail: [[11, 3]] },
+    { date: "2026-12-28", kind: "symbol", glyph: "☰", title: "Start-up card",
+      text: "Taped inside the splice box lid, a start-up card far older than the box: 1ST GATE. 2ND WHEEL. 3RD BELT. 4TH STONES. 5TH CLOCK. The first four are ticked in fresh pencil. The fifth has been ticked and rubbed out so often the paper is worn through. On the back, a boot-print path rounds the last corner of the east field, and a note: \"Everything else is ready. 12:49 is all that's left.\"",
+      reveal: [9, 11], trail: [[11, 5]] }
   ],
   cluePieces: 16,  /* total slots shown in the Night Log (locked slots show as ???) */
 
@@ -123,6 +129,7 @@ window.NS_CONFIG = {
     { date: "2026-12-24", text: "Surge Pulse night: a voltage surge hops across unmatched splice wires. Wait for a wire to cool before tapping it (+2 s splice timer)." },
     { date: "2026-12-25", text: "Mutual Aid night: a neighboring crew joins for one night. They move 3 tiles and can fix poles, but they can't clear debris, trees, or transformers. Six poles are down." },
     { date: "2026-12-26", text: "Shifting Wind night: the storm only blows downwind, up to 3 tiles a turn. Arrows show the tiles at risk, and the next heading is forecast." },
-    { date: "2026-12-27", text: "Hand Line night: the ground crew hoists six tool bags up every pole. Catch 3 on one climb for a shield, or a Hot Stick charge if you already have one." }
+    { date: "2026-12-27", text: "Hand Line night: the ground crew hoists six tool bags up every pole. Catch 3 on one climb for a shield, or a Hot Stick charge if you already have one." },
+    { date: "2026-12-28", text: "Load Order night: the left wires are marked 1ST to 5TH and only hold when spliced in that order (+3 s splice timer)." }
   ]
 };

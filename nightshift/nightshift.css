@@ -115,3 +115,7 @@ footer{text-align:center;color:var(--dim);font-size:11px;margin:18px 0 6px}
 #sBox.jolt{animation:ns-jolt .28s}
 @keyframes ns-jolt{25%{transform:translate(-5px,1px)}75%{transform:translate(5px,-1px)}}
 @media (prefers-reduced-motion: reduce){.wire.surge{animation:none}#sBox.jolt{animation:none}}
+
+/* Load Order twist (Dec 28): 1ST-5TH badges on the left wires */
+.wire .ord{margin-left:auto;background:var(--y);color:#120a00;font:800 11px/1 ui-monospace,monospace;padding:3px 4px;border:2px solid #000;border-radius:3px}
+.wire.ok .ord{background:#6d7480}
