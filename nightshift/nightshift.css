@@ -119,3 +119,9 @@ footer{text-align:center;color:var(--dim);font-size:11px;margin:18px 0 6px}
 /* Load Order twist (Dec 28): 1ST-5TH badges on the left wires */
 .wire .ord{margin-left:auto;background:var(--y);color:#120a00;font:800 11px/1 ui-monospace,monospace;padding:3px 4px;border:2px solid #000;border-radius:3px}
 .wire.ok .ord{background:#6d7480}
+
+/* Second Truck twist (Dec 29): rides to an open tile beside Tony */
+.btn.lift{background:#7cff6b;color:#06210a;display:flex;flex-direction:column;align-items:center;justify-content:center;letter-spacing:0;line-height:1.05;font-size:11px;padding:6px 2px}
+.btn.lift[hidden]{display:none}
+.btn.lift[aria-pressed=true]{background:#fff;box-shadow:0 0 0 3px #7cff6b}
+@media (max-width:420px){.btn.lift{flex:1 1 100%;flex-direction:row;gap:6px;font-size:13px;padding:10px 4px}}
