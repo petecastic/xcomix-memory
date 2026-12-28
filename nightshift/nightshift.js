@@ -200,6 +200,7 @@ function newNight() {
     (windy ? 'Wind is blowing <b>' + WIND[S.wind].name + '</b>: only tiles with arrows can flood with storm when you end the turn. ' : '') +
     (tw.flags.handLine ? 'The ground crew is on the hand line: catch 3 tool bags on a climb for a shield. ' : '') +
     (hail ? 'Hail squalls are coming: the pale marked tile takes a hail cell when you end the turn, unless a fixed pole shields it first. ' : '') +
+    (tw.flags.fireworks ? 'Stray fireworks are stuck on the poles: a dud whistles in one lane, then bursts. Climb past a dud before it bursts, or switch lanes. ' : '') +
     (S.lifts ? 'Tony’s second truck is out: <b>' + S.lifts + ' rides</b> tonight. Pick a crew member, tap SECOND TRUCK, then an open tile beside Tony. ' : '') +
     'Tap a crew member to start.');
   mapChip();
@@ -800,7 +801,7 @@ function doFix(c, job) {
   if (S.busy) return;
   S.liftOn = false;
   S.busy = true; beep(523, .08); beep(784, .1);
-  startClimb({ who: c.name, sprite: c.climb, sparking: job.sparking, ice: S.flags.stormType === 'ice', gallop: !!S.flags.gallop, blackout: !!S.flags.blackoutClimb, handLine: !!S.flags.handLine, shield: S.shield }, cl => {
+  startClimb({ who: c.name, sprite: c.climb, sparking: job.sparking, ice: S.flags.stormType === 'ice', gallop: !!S.flags.gallop, blackout: !!S.flags.blackoutClimb, handLine: !!S.flags.handLine, fireworks: !!S.flags.fireworks, shield: S.shield }, cl => {
     S.shield = cl.shieldLeft;
     if (cl.fell) {
       S.turns -= 1; S.stats.falls++;
@@ -866,11 +867,13 @@ function climbSpawn(st) {
   const types = ['branch', 'spark', 'gust'], w = [3, 3, 2];
   if (st.opts.ice) { types.push('ice'); w.push(3); }
   if (st.opts.gallop) { types.push('gallop'); w.push(2); }
+  if (st.opts.fireworks) { types.push('firework'); w.push(3); }
   let k = st.r() * w.reduce((a, b) => a + b), ty = types[0];
   for (let i = 0; i < types.length; i++) { if ((k -= w[i]) < 0) { ty = types[i]; break; } }
   if (st.h > st.target - 7) return;
   if (ty === 'gust') st.haz.push({ ty, side: st.r() < .5 ? 'L' : 'R', warn: 1.0, live: true });
   else if (ty === 'gallop') st.haz.push({ ty, lane: st.r() < .5 ? 0 : 1, h: st.h + 19, live: true, j: st.r() }); /* covers lane and lane+1 */
+  else if (ty === 'firework') st.haz.push({ ty, lane: Math.floor(st.r() * 3), h: st.h + 19, live: true, warn: FW_WARN, burst: 0, j: st.r() }); /* hangs on the pole; whistles, then bursts */
   else st.haz.push({ ty, lane: Math.floor(st.r() * 3), h: st.h + 19, live: true, j: st.r() });
   if (st.bags && ty !== 'gust') clearBagLane(st, st.haz[st.haz.length - 1]);
 }
@@ -914,6 +917,50 @@ function drawBags(st) {
   for (let i = 0; i < BAG_SET; i++) { ctx.fillStyle = i < lit ? '#7dffb0' : 'rgba(125,255,176,.25)'; ctx.fillRect(52 + i * 15, CH - 28, 11, 12); }
   if (st.bagT > 0) { ctx.fillStyle = '#7dffb0'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center'; ctx.fillText(st.bagMsg, Math.max(60, Math.min(CW - 60, st.rx)), PY + 46 + (1.1 - st.bagT) * 8); ctx.textAlign = 'left'; }
 }
+/* Stray Fireworks (Dec 31): a dud shell hangs in one lane. It whistles for FW_WARN seconds (safe to pass),
+   then bursts for FW_BURST seconds, and the burst covers that lane. Hot Stick knocks duds and bursts off the pole. */
+const FW_WARN = 1.7, FW_BURST = 0.8;
+function stepFirework(st, o, dt) {
+  if (o.burst > 0) {
+    o.burst -= dt;
+    if (o.lane === st.lane && Math.abs(o.h - st.h) < 1.1) climbHit(st);
+    if (o.burst <= 0 || o.h < st.h - 7) o.live = false;
+    return;
+  }
+  o.warn -= dt;
+  if (o.warn <= 0) { o.burst = FW_BURST; beep(520, .05, 'sawtooth'); beep(180, .18, 'triangle'); if (o.lane === st.lane && Math.abs(o.h - st.h) < 1.1) climbHit(st); return; }
+  if (o.h < st.h - 7) o.live = false; /* climbed past a dud before it burst: it pops harmlessly below */
+}
+function drawFirework(st, o, x, y) {
+  const ctx = cctx;
+  if (o.burst > 0) {
+    const k = 1 - o.burst / FW_BURST, R = 16 + 18 * Math.min(1, k * 2.2), cols = ['#ff4b6e', '#ffd60a', '#3ef0ff', '#7dffb0', '#ffffff'];
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,214,90,' + (0.28 * (1 - k)) + ')'; ctx.beginPath(); ctx.arc(x, y, R + 10, 0, 7); ctx.fill();
+    for (let i = 0; i < 14; i++) {
+      const a = i / 14 * Math.PI * 2 + o.j * 6, rr = R * (i % 2 ? 0.7 : 1);
+      ctx.strokeStyle = cols[i % cols.length]; ctx.lineWidth = 2; ctx.globalAlpha = 1 - k * 0.6;
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * rr * 0.35, y + Math.sin(a) * rr * 0.35); ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr + k * 10); ctx.stroke();
+      ctx.fillStyle = cols[(i + 2) % cols.length]; ctx.beginPath(); ctx.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr + k * 10, 2.2, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+    return;
+  }
+  const hot = o.warn < 0.6, pulse = 0.5 + 0.5 * Math.sin(st.t * (hot ? 26 : 10));
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,' + (hot ? '80' : '190') + ',80,' + (0.35 + 0.45 * pulse) + ')'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y, 20 + 3 * pulse, 0, 7); ctx.stroke();
+  ctx.fillStyle = '#c8323c'; ctx.fillRect(x - 5, y - 12, 10, 20);
+  ctx.fillStyle = '#f2f2f2'; ctx.fillRect(x - 5, y - 3, 10, 4);
+  ctx.fillStyle = '#ffd60a'; ctx.beginPath(); ctx.moveTo(x - 5, y - 12); ctx.lineTo(x, y - 19); ctx.lineTo(x + 5, y - 12); ctx.fill();
+  ctx.strokeStyle = '#d8c79a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y + 8); ctx.quadraticCurveTo(x + 6, y + 14, x + 3, y + 19); ctx.stroke();
+  const sx = x + 3, sy = y + 19, sr = 3 + 3 * pulse;
+  ctx.fillStyle = hot ? '#ffffff' : '#ffb347';
+  ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + st.t * 9, rr = i % 2 ? sr * 0.4 : sr; ctx.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr); } ctx.closePath(); ctx.fill();
+  ctx.fillStyle = hot ? '#ffffff' : '#ffd9a0'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(hot ? 'BURST!' : 'FZZT', x, y - 24); ctx.textAlign = 'left';
+  ctx.restore();
+}
 function climbHit(st) {
   if (st.inv > 0 || st.over) return;
   if (st.shield) { st.shield = false; st.inv = 0.8; st.flash = 0.3; beep(990, .1, 'triangle'); return; }
@@ -933,6 +980,7 @@ function climbStep(st, dt) {
   if (st.spawn <= 0) { climbSpawn(st); st.spawn = (st.opts.sparking ? 0.55 : 0.78) + st.r() * 0.3; }
   for (const o of st.haz) {
     if (!o.live) { if (o.blow > 0) o.blow -= dt; continue; }
+    if (o.ty === 'firework') { stepFirework(st, o, dt); continue; }
     if (o.ty === 'gust') {
       o.warn -= dt;
       if (o.warn <= 0) { o.live = false; o.blow = 0.4; const nl = st.lane + (o.side === 'L' ? 1 : -1); if (nl < 0 || nl > 2) climbHit(st); else st.lane = nl; beep(240, .15, 'triangle'); }
@@ -990,6 +1038,7 @@ function climbDraw(st) {
     }
     const y = PY - (o.h - st.h) * PPM, x = LX[o.lane];
     if (y < -40 || y > CH + 40) continue;
+    if (o.ty === 'firework') { drawFirework(st, o, x, y); continue; }
     if (o.ty === 'gallop') {
       const x0 = LX[o.lane] - 30, x1 = LX[o.lane + 1] + 30, sag = 14 * Math.sin(st.t * 9 + o.j * 6);
       ctx.strokeStyle = 'rgba(255,120,40,.35)'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x0, y); ctx.quadraticCurveTo((x0 + x1) / 2, y + sag, x1, y); ctx.stroke();
@@ -1024,11 +1073,11 @@ function climbDraw(st) {
   if (st.slow > 0) { ctx.fillStyle = '#aee6ff'; ctx.font = 'bold 12px monospace'; ctx.fillText('ICY!', st.rx - 14, PY + 36); }
   if (st.flash > 0) { ctx.fillStyle = 'rgba(62,240,255,.25)'; ctx.fillRect(0, 0, CW, CH); }
   if (st.t < 1.6) {
-    const tall = !!(st.opts.blackout || st.opts.handLine);
+    const tall = !!(st.opts.blackout || st.opts.handLine || st.opts.fireworks);
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(40, 200, 280, tall ? 86 : 70);
     ctx.fillStyle = '#ffd60a'; ctx.font = 'bold 16px monospace'; ctx.fillText('CLIMB TO THE SPLICE BOX', 60, 230);
     ctx.fillStyle = '#fff'; ctx.font = '12px monospace'; ctx.fillText('◀ ▶ dodge · hold ▲ to climb faster', 62, 252);
-    if (tall) { ctx.fillStyle = '#ffe7a0'; ctx.fillText(st.opts.blackout ? 'HEADLAMP ON · WATCH THE BEAM EDGE' : 'CATCH 3 GREEN BAGS = SHIELD', st.opts.blackout ? 52 : 62, 272); }
+    if (tall) { ctx.fillStyle = '#ffe7a0'; ctx.fillText(st.opts.blackout ? 'HEADLAMP ON · WATCH THE BEAM EDGE' : st.opts.handLine ? 'CATCH 3 GREEN BAGS = SHIELD' : 'DUD FIREWORKS: PASS BEFORE THEY BURST', st.opts.blackout ? 52 : st.opts.handLine ? 62 : 50, 272); }
   }
   if (st.over && st.hearts <= 0) { ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0, 220, CW, 60); ctx.fillStyle = '#ff4b3e'; ctx.font = 'bold 22px monospace'; ctx.fillText('SLID OFF THE POLE', 70, 258); }
   ctx.restore();
@@ -1117,6 +1166,9 @@ function drawBeamGlints(st) {
     } else if (o.ty === 'branch') {
       ctx.strokeStyle = 'rgba(180,210,140,' + pulse + ')'; ctx.lineWidth = 2;
       ctx.strokeRect(x - 18, y - 8, 36, 16);
+    } else if (o.ty === 'firework') {
+      ctx.strokeStyle = 'rgba(255,120,120,' + pulse + ')'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, 14, 0, 7); ctx.stroke();
     } else if (o.ty === 'ice') {
       ctx.strokeStyle = 'rgba(180,230,255,' + pulse + ')'; ctx.lineWidth = 2;
       ctx.strokeRect(x - 20, y - 6, 40, 12);
