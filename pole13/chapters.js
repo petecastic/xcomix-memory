@@ -8,7 +8,7 @@
   'use strict';
 
   /* Swap this one constant when Chapter 1 publishes on X. */
-  var CHAPTER_1_ARTICLE_URL = 'https://x.com/Xcomixworld';
+  var CHAPTER_1_ARTICLE_URL = 'https://x.com/Xcomixworld/article/2137396349150564515';
 
   var CHAPTERS = [
     {
