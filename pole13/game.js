@@ -6,7 +6,7 @@
   var SFX = window.POLE13_SFX;
   var STORE = 'pole13.v1';
   var W = 480, H = 640;
-  var LANES = [148, 240, 332];
+  var LANES = [214, 240, 266];
 
   var $ = function (s) { return document.querySelector(s); };
   var screens = {
@@ -163,13 +163,14 @@
     c.stroke();
   }
 
-  function pole(c, x, top, bot) {
+  function pole(c, x, top, bot, climb) {
     c.fillStyle = '#3a2a1c';
     c.fillRect(x - 9, top, 18, bot - top);
     c.fillStyle = '#2a1d14';
     c.fillRect(x - 9, top, 5, bot - top);
     c.fillStyle = '#4a3828';
-    for (var y = top + 18; y < bot; y += 28) c.fillRect(x - 11, y, 22, 3);
+    var rungOff = ((climb || 0) * 320) % 28;
+    for (var y = top + 18 + rungOff; y < bot; y += 28) c.fillRect(x - 11, y, 22, 3);
     c.fillStyle = '#3d3126';
     c.fillRect(x - 78, top + 36, 156, 8);
     c.fillRect(x - 62, top + 78, 124, 7);
@@ -193,13 +194,14 @@
     c.fillText('XcX', x + 21, top + 122);
   }
 
-  function cole(c, x, y, flash) {
+  function cole(c, x, y, flash, step) {
     c.save();
     c.translate(x, y);
     if (flash) c.globalAlpha = 0.45 + Math.sin(performance.now() / 40) * 0.3;
+    var kick = step ? Math.sin(step * 16) * 4 : 0;
     c.fillStyle = '#1a120c';
-    c.fillRect(-10, 18, 8, 22);
-    c.fillRect(3, 18, 8, 22);
+    c.fillRect(-10, 18 + kick, 8, 22);
+    c.fillRect(3, 18 - kick, 8, 22);
     c.fillStyle = '#c8a070';
     c.fillRect(-8, -6, 16, 14);
     c.fillStyle = '#d8c24a';
@@ -265,6 +267,7 @@
       shake: 0,
       flash: 0
     };
+    holdClimb = false;
     $('#hHi').textContent = hiText();
     $('#climbMsg').textContent = 'Storm on the line. Keep moving.';
     show('climb');
@@ -317,7 +320,8 @@
     st.shake = Math.max(0, st.shake - dt);
     st.flash = Math.max(0, st.flash - dt);
     var climbing = st.hold || holdClimb || keys.ArrowUp || keys.w || keys.W || keys[' '];
-    var spd = (climbing ? 0.078 : 0.042);
+    st.climbing = climbing;
+    var spd = (climbing ? 0.092 : 0.048);
     st.height = clamp(st.height + spd * dt * (22 / lv.climbSeconds), 0, 1);
     st.score = Math.floor(st.height * 400 + st.t * 4);
     st.cam = st.height;
@@ -364,16 +368,19 @@
     if (st.shake) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 6);
     sky(ctx, t, W, H);
     street(ctx, W, H, t);
-    var poleTop = 36 - st.cam * 40;
-    pole(ctx, 240, poleTop, H - 70);
-    var coleY = H - 150 - st.height * 40;
-    cole(ctx, LANES[st.lane], coleY, st.inv > 0);
+    var poleTop = 28;
+    var poleBot = H - 70;
+    pole(ctx, 240, poleTop, poleBot, st.height);
+    var coleStart = poleBot - 52;
+    var coleEnd = poleTop + 128;
+    var coleY = coleStart + (coleEnd - coleStart) * st.height;
+    cole(ctx, LANES[st.lane], coleY, st.inv > 0, st.climbing ? st.t : 0);
 
     st.bolts.forEach(function (b) {
       var x = LANES[b.lane];
       if (b.warn > 0) {
         ctx.fillStyle = 'rgba(255,179,71,' + (0.18 + Math.sin(st.t * 18) * 0.12) + ')';
-        ctx.fillRect(x - 28, 40, 56, H - 140);
+        ctx.fillRect(x - 18, 40, 36, H - 140);
       }
       if (b.strike > 0) bolt(ctx, x, coleY, b.strike);
     });
@@ -411,6 +418,8 @@
   }
 
   function beginSplice() {
+    holdClimb = false;
+    st.hold = false;
     st.phase = 'splice';
     var n = chapter.level.pairs;
     var ids = [];
@@ -594,17 +603,29 @@
   });
   document.addEventListener('keyup', function (e) { keys[e.key] = false; });
 
-  function holdOn(e) { e.preventDefault(); holdClimb = true; if (st) st.hold = true; }
+  function holdOn(e) {
+    e.preventDefault();
+    holdClimb = true;
+    if (st) st.hold = true;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+  }
   function holdOff() { holdClimb = false; if (st) st.hold = false; }
-  $('#holdBtn').addEventListener('pointerdown', holdOn);
-  $('#holdBtn').addEventListener('pointerup', holdOff);
-  $('#holdBtn').addEventListener('pointerleave', holdOff);
-  $('#holdBtn').addEventListener('pointercancel', holdOff);
+  function blockCallout(e) { e.preventDefault(); }
+  var holdBtn = $('#holdBtn');
+  holdBtn.addEventListener('pointerdown', holdOn);
+  holdBtn.addEventListener('pointerup', holdOff);
+  holdBtn.addEventListener('pointercancel', holdOff);
+  holdBtn.addEventListener('lostpointercapture', holdOff);
+  holdBtn.addEventListener('contextmenu', blockCallout);
   $('#leftBtn').addEventListener('click', function () { stepLane(-1); });
   $('#rightBtn').addEventListener('click', function () { stepLane(1); });
+  $('#leftBtn').addEventListener('contextmenu', blockCallout);
+  $('#rightBtn').addEventListener('contextmenu', blockCallout);
 
   cv.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
     if (!st || st.phase !== 'climb') return;
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
     var r = cv.getBoundingClientRect();
     var x = (e.clientX - r.left) / r.width * W;
     if (x < W * 0.38) stepLane(-1);
@@ -612,7 +633,11 @@
     else { holdClimb = true; st.hold = true; }
   });
   cv.addEventListener('pointerup', holdOff);
-  cv.addEventListener('pointerleave', holdOff);
+  cv.addEventListener('pointercancel', holdOff);
+  cv.addEventListener('lostpointercapture', holdOff);
+  cv.addEventListener('contextmenu', blockCallout);
+  window.addEventListener('pointerup', holdOff);
+  window.addEventListener('pointercancel', holdOff);
 
   $('#startBtn').addEventListener('click', function () { SFX.ui(); startChapter(); });
   $('#helpBtn').addEventListener('click', function () { SFX.ui(); show('help'); });
