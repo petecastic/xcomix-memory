@@ -200,6 +200,7 @@ function newNight() {
     (windy ? 'Wind is blowing <b>' + WIND[S.wind].name + '</b>: only tiles with arrows can flood with storm when you end the turn. ' : '') +
     (tw.flags.handLine ? 'The ground crew is on the hand line: catch 3 tool bags on a climb for a shield. ' : '') +
     (hail ? 'Hail squalls are coming: the pale marked tile takes a hail cell when you end the turn, unless a fixed pole shields it first. ' : '') +
+    (tw.flags.twinStreamers ? 'Happy New Year! In the splice box, connecting one streamer wire connects its twin too. ' : '') +
     (tw.flags.fireworks ? 'Stray fireworks are stuck on the poles: a dud whistles in one lane, then bursts. Climb past a dud before it bursts, or switch lanes. ' : '') +
     (S.lifts ? 'Tony’s second truck is out: <b>' + S.lifts + ' rides</b> tonight. Pick a crew member, tap SECOND TRUCK, then an open tile beside Tony. ' : '') +
     'Tap a crew member to start.');
@@ -811,7 +812,7 @@ function doFix(c, job) {
       return;
     }
     const cg = cl.hits === 0 ? 'clean' : cl.hits === 1 ? 'ok' : 'rough';
-    startSplice({ wires: S.flags.wires || 4, tag: !!S.flags.tagMode, rattle: !!S.flags.rattle, surge: !!S.flags.surgePulse, loadOrder: !!S.flags.loadOrder, sparking: job.sparking, job: c.short }, sp => {
+    startSplice({ wires: S.flags.wires || 4, tag: !!S.flags.tagMode, rattle: !!S.flags.rattle, surge: !!S.flags.surgePulse, loadOrder: !!S.flags.loadOrder, twinStreamers: !!S.flags.twinStreamers, sparking: job.sparking, job: c.short }, sp => {
       const sg = sp.timedOut ? 'patch' : sp.mistakes === 0 ? 'clean' : 'ok';
       const bits = [];
       if (cg === 'clean') { S.turns += 1; S.stats.cleanClimb++; bits.push('Clean climb: <b>+1 turn</b>.'); }
@@ -1211,17 +1212,19 @@ function startSplice(opts, done) {
   const order = shuffle(r, [...Array(n).keys()]);
   const tags = shuffle(r, TAGS.slice(0, n));
   const limit = (n >= 5 ? 15 : 12) - (opts.sparking ? 2 : 0) + (opts.rattle ? 3 : 0) + (opts.surge ? 2 : 0) + (opts.loadOrder ? 3 : 0);
-  const st = { n, order, tags, linked: new Set(), sel: null, miss: 0, tl: limit, limit, over: false, done, tag: opts.tag, rattle: !!opts.rattle, surge: !!opts.surge, surgeI: null, surgeTid: 0, surgeEndTid: 0, r, seq: opts.loadOrder ? loadSeq(r, n) : null };
+  const st = { n, order, tags, linked: new Set(), sel: null, miss: 0, tl: limit, limit, over: false, done, tag: opts.tag, rattle: !!opts.rattle, surge: !!opts.surge, surgeI: null, surgeTid: 0, surgeEndTid: 0, r, seq: opts.loadOrder ? loadSeq(r, n) : null, twins: opts.twinStreamers ? twinPairs(r, n) : null };
   SP.st = st;
   $('#sJob').textContent = opts.job;
   $('#sMiss').textContent = '0';
   $('#sBox').classList.toggle('surge', !!opts.surge);
+  $('#sBox').classList.toggle('streamers', !!st.twins);
   $('#sBox').classList.remove('jolt');
-  $('#sMsg').innerHTML = (opts.tag ? 'The far ends are <b>tagged</b>. Match each color to its tag.' : 'Tap a wire on the left, then its match on the right.') + (opts.rattle ? ' The box is <b>rattling</b>: the far ends slide around after every good splice (+3 s).' : '') + (opts.surge ? ' A <b>voltage surge</b> hops between unmatched wires. Wait for a wire to cool, or splice a safe one first (+2 s).' : '') + (st.seq ? ' Follow the <b>load order</b> on the left: 1ST, then 2ND, and on down (+3 s).' : '');
+  $('#sMsg').innerHTML = (opts.tag ? 'The far ends are <b>tagged</b>. Match each color to its tag.' : 'Tap a wire on the left, then its match on the right.') + (opts.rattle ? ' The box is <b>rattling</b>: the far ends slide around after every good splice (+3 s).' : '') + (opts.surge ? ' A <b>voltage surge</b> hops between unmatched wires. Wait for a wire to cool, or splice a safe one first (+2 s).' : '') + (st.twins ? '<br><b>Twin Streamers:</b> connect one marked wire and the wire with the same mark connects too. The unmarked wire needs its own splice.' : '') + (st.seq ? ' Follow the <b>load order</b> on the left: 1ST, then 2ND, and on down (+3 s).' : '');
   const lg = $('#sLegend'); lg.hidden = !opts.tag;
   lg.innerHTML = opts.tag ? WIRES.slice(0, n).map((w, i) => '<span><i style="background:' + w.c + '"></i>' + w.n + ' = <b>' + tags[i] + '</b></span>').join('') : '';
   $('#sLeft').innerHTML = WIRES.slice(0, n).map((w, i) => '<button class="wire" data-side="L" data-i="' + i + '" style="--wc:' + w.c + '" aria-label="' + w.n + ' wire, left ' + (i + 1) + (st.seq ? ', splice ' + ORD[st.seq.indexOf(i)] : '') + '"><span class="stub"></span>' + (i + 1) + (opts.tag ? '' : ' ' + w.s) + (st.seq ? '<span class="ord">' + ORD[st.seq.indexOf(i)] + '</span>' : '') + '</button>').join('');
   renderSpliceRight(st);
+  paintStreamers(st);
   $('#sLines').innerHTML = '';
   if (st.surge) scheduleSurge(st);
   let last = performance.now();
@@ -1239,6 +1242,36 @@ function renderSpliceRight(st) {
   $('#sRight').innerHTML = st.order.map((wi, k) => { const w = WIRES[wi]; return '<button class="wire" data-side="R" data-i="' + wi + '" style="--wc:' + (tag ? '#8a8f99' : w.c) + '" aria-label="' + (tag ? 'tag ' + tags[wi] : w.n) + ' end, right ' + (k + 1) + '"><span class="stub"></span>' + (tag ? tags[wi] : w.s + ' ' + (k + 1)) + '</button>'; }).join('');
   for (const i of st.linked) document.querySelectorAll('#sRight .wire[data-i="' + i + '"]').forEach(b => b.classList.add('ok'));
   paintSurge(st);
+  paintStreamers(st);
+}
+/* Twin Streamers twist: two pairs of circuits are tied together; connecting either one connects both. */
+function twinPairs(r, n) {
+  const order = shuffle(r, [...Array(n).keys()]);
+  const partner = Array(n).fill(null);
+  for (let k = 0; k + 1 < n && k < 4; k += 2) {
+    partner[order[k]] = order[k + 1];
+    partner[order[k + 1]] = order[k];
+  }
+  return partner;
+}
+function paintStreamers(st) {
+  if (!st || !st.twins) return;
+  const pairs = [...new Set(st.twins.map((p, i) => p == null ? -1 : Math.min(p, i)).filter(i => i >= 0))];
+  const marks = ['♥', '♣'];
+  document.querySelectorAll('#sBox .wire').forEach(b => {
+    const i = +b.dataset.i, p = st.twins[i];
+    if (p == null) return;
+    const g = pairs.indexOf(Math.min(i, p));
+    if (!b.querySelector('.streamer')) {
+      const badge = document.createElement('span');
+      badge.className = 'streamer s' + g;
+      badge.textContent = marks[g];
+      badge.setAttribute('aria-hidden', 'true');
+      b.appendChild(badge);
+      b.setAttribute('aria-label', b.getAttribute('aria-label') + ', twin streamer ' + (g + 1));
+    }
+    b.classList.toggle('twin', st.sel === p && !st.linked.has(i));
+  });
 }
 function unmatchedWires(st) {
   const out = [];
@@ -1325,12 +1358,21 @@ function spliceTap(side, i, el) {
   const st = SP.st; if (!st || st.over || st.linked.has(i)) return;
   if (st.surge && st.surgeI === i) { surgeJolt(st, el); return; }
   if (side === 'L' && st.seq && st.seq[st.linked.size] !== i) { orderTrip(st, el); return; }
-  if (side === 'L') { st.sel = i; document.querySelectorAll('#sLeft .wire').forEach(b => b.classList.toggle('sel', +b.dataset.i === i)); beep(500, .04); return; }
+  if (side === 'L') { st.sel = i; document.querySelectorAll('#sLeft .wire').forEach(b => b.classList.toggle('sel', +b.dataset.i === i)); paintStreamers(st); beep(500, .04); return; }
   if (st.sel === null) { $('#sMsg').innerHTML = 'Pick a wire on the <b>left</b> first.'; return; }
   if (i === st.sel) {
     st.linked.add(i); beep(700 + st.linked.size * 80, .07, 'triangle');
+    const twin = st.twins ? st.twins[i] : null;
+    if (twin != null) st.linked.add(twin);
     document.querySelectorAll('.wire[data-i="' + i + '"]').forEach(b => { b.classList.add('ok'); b.classList.remove('sel'); });
+    if (twin != null) {
+      document.querySelectorAll('.wire[data-i="' + twin + '"]').forEach(b => b.classList.add('ok'));
+      $('#sMsg').innerHTML = 'Good splice. The <b>paper streamer</b> pulled its twin into place too!';
+    } else if (st.twins) {
+      $('#sMsg').innerHTML = 'Good splice. Keep matching the remaining wires.';
+    }
     st.sel = null;
+    paintStreamers(st);
     if (st.linked.size === st.n) { drawSpliceLines(st); spliceEnd(st, false); }
     else {
       if (st.rattle) rattleSplice(st);

@@ -62,7 +62,10 @@ window.NS_CONFIG = {
       flags: { stormType: "hail" }, persist: false },
     { date: "2026-12-31", id: "stray-fireworks", layer: "climb", title: "Hazard: Stray Fireworks",
       blurb: "New Year's Eve, and last year's dud fireworks are still stuck on the poles. Each one whistles and spits sparks in a single lane, then bursts. Climb past a dud while it's still fizzing, or switch lanes before it goes off. A Hot Stick knocks them clear.",
-      flags: { fireworks: true }, persist: false }
+      flags: { fireworks: true }, persist: false },
+    { date: "2027-01-01", id: "twin-streamers", layer: "splice", title: "Splice pattern: Twin Streamers",
+      blurb: "Happy New Year! Paper streamers tie four wires into two pairs in every splice box. Connect either wire of a pair and the wire with the same mark connects too. The fifth wire needs its own splice.",
+      flags: { twinStreamers: true }, persist: false }
   ],
 
   /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
@@ -118,7 +121,10 @@ window.NS_CONFIG = {
       reveal: [9, 11], trail: [[9, 2]] },
     { date: "2026-12-31", kind: "symbol", glyph: "✦", title: "Spent rocket stick",
       text: "Lodged in a pole step, a spent firework rocket from last New Year's Eve, its stick snapped short. Tied to it with red string, a scrap of party banner: \"One minute to midnight, and the sky lit up. Then every clock in the valley stopped at 12:49, and nobody has counted down since.\" The stick lies across the road, pointing east toward the broken top-floor pane.",
-      reveal: [9, 11], trail: [[8, 2]] }
+      reveal: [9, 11], trail: [[8, 2]] },
+    { date: "2027-01-01", kind: "coordinate", glyph: "✉", title: "Unopened New Year card",
+      text: "A few steps east along the road from the rocket stick, confetti covers a New Year card addressed to GRID K-7. The keeper wrote a reply on the back: \"The whole valley is stuck with me at 12:49. Follow the copper wire south from here, past the lone pine, to the timber wall below my broken window. Mend the last line and the bell can finally ring.\"",
+      reveal: [9, 11], trail: [[10, 2]] }
   ],
   cluePieces: 20,  /* total slots shown in the Night Log (locked slots show as ???) */
 
@@ -151,6 +157,7 @@ window.NS_CONFIG = {
     { date: "2026-12-28", text: "Load Order night: the left wires are marked 1ST to 5TH and only hold when spliced in that order (+3 s splice timer)." },
     { date: "2026-12-29", text: "Second Truck night: three rides drop any other crew member on an open tile beside Tony, ready to work." },
     { date: "2026-12-30", text: "Hail Squall night: a pale marked tile takes a hail cell when the turn ends unless a fixed pole shields it. The main front spreads 1 tile a turn." },
-    { date: "2026-12-31", text: "Stray Fireworks night: dud fireworks hang on the poles, whistling in one lane before they burst. Pass a dud before it bursts, or switch lanes." }
+    { date: "2026-12-31", text: "Stray Fireworks night: dud fireworks hang on the poles, whistling in one lane before they burst. Pass a dud before it bursts, or switch lanes." },
+    { date: "2027-01-01", text: "Twin Streamers night: matching streamer marks tie splice wires into pairs. Connecting one wire connects its twin too." }
   ]
 };
