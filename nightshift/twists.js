@@ -53,7 +53,10 @@ window.NS_CONFIG = {
       flags: { handLine: true }, persist: false },
     { date: "2026-12-28", id: "load-order", layer: "splice", title: "Splice pattern: Load Order",
       blurb: "Bring the whole box back at once and the breaker trips. Every wire on the left is marked 1ST to 5TH, so splice them in that order. Out of order costs a second and your clean splice. You get 3 extra seconds.",
-      flags: { loadOrder: true }, persist: false }
+      flags: { loadOrder: true }, persist: false },
+    { date: "2026-12-29", id: "second-truck", layer: "crew", title: "Crew move: Second Truck",
+      blurb: "They don't call him Two Trucks for nothing. Three rides tonight: pick any other crew member, tap SECOND TRUCK, and they get dropped on an open tile right beside Tony, ready to fix or clear. The ride uses up their walk, so drive Tony into place first.",
+      flags: { secondTruck: 3 }, persist: false }
   ],
 
   /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
@@ -100,9 +103,12 @@ window.NS_CONFIG = {
       reveal: [9, 11], trail: [[11, 3]] },
     { date: "2026-12-28", kind: "symbol", glyph: "☰", title: "Start-up card",
       text: "Taped inside the splice box lid, a start-up card far older than the box: 1ST GATE. 2ND WHEEL. 3RD BELT. 4TH STONES. 5TH CLOCK. The first four are ticked in fresh pencil. The fifth has been ticked and rubbed out so often the paper is worn through. On the back, a boot-print path rounds the last corner of the east field, and a note: \"Everything else is ready. 12:49 is all that's left.\"",
-      reveal: [9, 11], trail: [[11, 5]] }
+      reveal: [9, 11], trail: [[11, 5]] },
+    { date: "2026-12-29", kind: "coordinate", glyph: "⊙", title: "Unused ride slip",
+      text: "Folded in the second truck's visor, a dispatch slip nobody ever closed out: ONE RIDER. PICK UP 12:49. GRID K-7, STAKE 6-4, WEST SHOULDER. Deep tire ruts show where a truck sat waiting, engine running. The driver's note: \"He waved me off from the top window. Says he can't leave until it strikes one.\"",
+      reveal: [9, 11], trail: [[6, 4]] }
   ],
-  cluePieces: 16,  /* total slots shown in the Night Log (locked slots show as ???) */
+  cluePieces: 20,  /* total slots shown in the Night Log (locked slots show as ???) */
 
   /* The map the clues build. 12 cols x 6 rows. Never shown whole until every piece is in.
      . field  ~ river  = road  T trees  h house  ? the destination */
@@ -130,6 +136,7 @@ window.NS_CONFIG = {
     { date: "2026-12-25", text: "Mutual Aid night: a neighboring crew joins for one night. They move 3 tiles and can fix poles, but they can't clear debris, trees, or transformers. Six poles are down." },
     { date: "2026-12-26", text: "Shifting Wind night: the storm only blows downwind, up to 3 tiles a turn. Arrows show the tiles at risk, and the next heading is forecast." },
     { date: "2026-12-27", text: "Hand Line night: the ground crew hoists six tool bags up every pole. Catch 3 on one climb for a shield, or a Hot Stick charge if you already have one." },
-    { date: "2026-12-28", text: "Load Order night: the left wires are marked 1ST to 5TH and only hold when spliced in that order (+3 s splice timer)." }
+    { date: "2026-12-28", text: "Load Order night: the left wires are marked 1ST to 5TH and only hold when spliced in that order (+3 s splice timer)." },
+    { date: "2026-12-29", text: "Second Truck night: three rides drop any other crew member on an open tile beside Tony, ready to work." }
   ]
 };

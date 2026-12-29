@@ -51,6 +51,7 @@ Open twists.js and add one entry to twists:
 | stormType: "wind" | map | storm only spreads downwind, up to 3 tiles a turn, onto tiles marked with arrows (no other tile can be taken). The heading changes every turn, and the chip above the map shows the current and next heading (one night only) |
 | handLine: true | climb | six tool bags hang at fixed heights on every pole, never more than one lane apart as laid. Every 3 caught in one climb = a shield, or +1 Hot Stick charge if already shielded. A hazard that spawns level with a bag bumps it to a free lane (one night only) |
 | loadOrder: true | splice | left wires carry 1ST-5TH badges and must be spliced in that order; picking one out of order is a slip (-1 s); +3 s on the timer (one night only) |
+| secondTruck: N | crew | N rides a night; SECOND TRUCK (or T) drops the selected crew member (anyone but Tony) on an open tile directly beside Tony. Uses up their walk, not their fix/clear. Works even if Tony is done for the turn. Tapping elsewhere cancels at no cost (one night only) |
 
 A new kind of twist (a new crew member, a new storm type) = one config entry + a small code addition: read the flag in newNight() (map), startClimb()/climbSpawn() (climb) or startSplice() (splice). New crew go in CREW_DEF with an SVG sprite in SVG.
 
@@ -88,6 +89,7 @@ Add a clue to clues in twists.js:
 - 2026-12-26 · Shifting Wind storm type (map layer, `stormType: "wind"`) + clue #13 (Torn logbook page), one more trail mark.
 - 2026-12-27 · Hand Line crew assist (climb layer, `handLine: true`) + clue #14 (Hoist tag), one more trail mark.
 - 2026-12-28 · Load Order splice pattern (splice layer, `loadOrder: true`) + clue #15 (Start-up card), one more trail mark.
+- 2026-12-29 · Second Truck crew move (crew layer, `secondTruck: 3`) + clue #16 (Unused ride slip), one more trail mark. Night Log slots raised to 20.
 
 ## Known gaps (v1)
 - A night in progress isn't saved; refreshing starts the night over.

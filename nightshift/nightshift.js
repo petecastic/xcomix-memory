@@ -176,6 +176,7 @@ function newNight() {
   S = Object.assign(g, {
     flags: tw.flags, tonight: tw.tonight, turns: MAX_TURNS, turnNo: 1, shield: false, hot: tw.flags.hotStick || 0,
     overdrive: tw.flags.overdrive || 0, odFx: [],
+    lifts: tw.flags.secondTruck || 0, liftOn: false, liftFx: null,
     ltnWarn: [], ltnFx: [], wind: null, windNext: null,
     stormRng: rngFor('storm|' + night), rows: [], sel: 0, over: false, climbN: 0, busy: false,
     stats: { cleanClimb: 0, cleanSplice: 0, falls: 0, cleared: 0 },
@@ -196,6 +197,7 @@ function newNight() {
     (ltn ? 'Dry lightning is up: amber tiles strike next turn. Move off them, or fix a warned pole to ground it. ' : '') +
     (windy ? 'Wind is blowing <b>' + WIND[S.wind].name + '</b>: only tiles with arrows can flood with storm when you end the turn. ' : '') +
     (tw.flags.handLine ? 'The ground crew is on the hand line: catch 3 tool bags on a climb for a shield. ' : '') +
+    (S.lifts ? 'Tony’s second truck is out: <b>' + S.lifts + ' rides</b> tonight. Pick a crew member, tap SECOND TRUCK, then an open tile beside Tony. ' : '') +
     'Tap a crew member to start.');
   mapChip();
 }
@@ -282,8 +284,15 @@ function hud() {
     od.hidden = !show;
     $('#odN').textContent = S.overdrive;
   }
+  const lb = $('#liftBtn');
+  if (lb) {
+    lb.hidden = !(S.lifts > 0 && !S.over);
+    lb.disabled = !canLift(c);
+    lb.setAttribute('aria-pressed', S.liftOn ? 'true' : 'false');
+    $('#liftN').textContent = S.lifts;
+  }
   const keys = $('#mapKeys');
-  if (keys) keys.textContent = 'Keys: ' + S.crew.map((_, i) => i + 1).join(' ') + ' crew · arrows move · F fix · C clear' + (S.overdrive > 0 ? ' · O overdrive' : '') + ' · E end turn';
+  if (keys) keys.textContent = 'Keys: ' + S.crew.map((_, i) => i + 1).join(' ') + ' crew · arrows move · F fix · C clear' + (S.overdrive > 0 ? ' · O overdrive' : '') + (S.lifts > 0 ? ' · T second truck' : '') + ' · E end turn';
 }
 function renderCrew() {
   $('#crewBar').innerHTML = S.crew.map((c, i) =>
@@ -296,6 +305,7 @@ let msgT = 0;
 function msg(h) { $('#mapMsg').innerHTML = h; }
 function selectCrew(i) {
   if (S.over || S.busy) return;
+  S.liftOn = false;
   S.sel = i; beep(440 + i * 80, .05); const c = S.crew[i];
   const bits = [];
   if (c.acted) bits.push(c.name + ' is done this turn.');
@@ -321,6 +331,11 @@ mcv.addEventListener('pointerdown', e => {
 });
 function tapTile(x, y) {
   const c = S.crew[S.sel];
+  if (S.liftOn) {
+    if (liftSpots(c).some(([a, b]) => a === x && b === y)) { rideTo(c, x, y); return; }
+    S.liftOn = false; hud();
+    if (!crewAt(x, y)) { msg('Ride called off. No truck ride used.'); return; }
+  }
   const o = crewAt(x, y);
   if (o && o !== c) { selectCrew(S.crew.indexOf(o)); return; }
   const rch = reach(c), k = x + ',' + y;
@@ -348,11 +363,48 @@ function overdrive() {
   const c = S.crew[S.sel];
   if (!c || c.acted || c.odActive || !(S.overdrive > 0)) return;
   S.overdrive--;
-  c.odActive = true;
+  c.odActive = true; S.liftOn = false;
   c.steps += 2;
   beep(1180, .1, 'square');
   renderCrew();
   msg('<b>OVERDRIVE.</b> ' + c.name + ' gets <b>+2 steps</b> this turn and pushes the storm off tiles they cross. <b>' + S.overdrive + '</b> charge' + (S.overdrive === 1 ? '' : 's') + ' left.');
+}
+/* Second Truck: Tony's other truck drives any other crew member to an open tile right beside Tony. The ride uses up their walk, not their job. */
+function liftSpots(c) {
+  const tony = S.crew.find(k => k.id === 'tony');
+  if (!c || !tony || c === tony) return [];
+  return N4(tony.x, tony.y).filter(([x, y]) => !cell(x, y).haz && !crewAt(x, y));
+}
+function canLift(c) { return !!(c && S.lifts > 0 && !S.over && !S.busy && !c.acted && liftSpots(c).length); }
+function toggleLift() {
+  if (cur !== 'map' || !S || S.over || S.busy || !(S.lifts > 0)) return;
+  const c = S.crew[S.sel];
+  if (S.liftOn) { selectCrew(S.sel); return; }
+  if (c.id === 'tony') { msg('Tony drives his own truck. Pick someone else for the ride.'); return; }
+  if (!canLift(c)) { msg(c.acted ? c.name + ' is done this turn.' : 'No open tile beside Tony. Move him first.'); return; }
+  S.liftOn = true; beep(700, .08, 'square'); hud();
+  msg('<b>SECOND TRUCK.</b> Where should it drop ' + c.name + '? Tap a <b>green tile</b> beside Tony.');
+}
+function rideTo(c, x, y) {
+  S.liftFx = { id: c.id, x0: c.x, y0: c.y, x1: x, y1: y, t0: performance.now() };
+  S.lifts--; c.x = x; c.y = y; c.steps = 0;
+  selectCrew(S.sel); beep(240, .14, 'sawtooth');
+  const job = fixTargets(c).length ? ' <b>FIX</b> the pole next to you.' : clearTargets(c).length ? ' <b>CLEAR</b> the ' + clearTargets(c)[0].kind + '.' : '';
+  msg('<b>' + c.name + '</b> hopped out beside Tony.' + job + ' <b>' + S.lifts + '</b> ride' + (S.lifts === 1 ? '' : 's') + ' left tonight.');
+}
+function drawLift(ctx, now, t, reduce) {
+  if (S.liftOn && !S.over) for (const [x, y] of liftSpots(S.crew[S.sel])) {
+    const px = x * T, py = y * T;
+    ctx.fillStyle = 'rgba(124,255,107,' + (reduce ? 0.3 : 0.24 + 0.12 * Math.sin(t * 6)) + ')'; ctx.fillRect(px, py, T, T);
+    ctx.strokeStyle = '#7cff6b'; ctx.lineWidth = 3; ctx.strokeRect(px + 3, py + 3, T - 6, T - 6);
+    ctx.fillStyle = '#05040c'; ctx.beginPath(); ctx.moveTo(px + 13, py + 17); ctx.lineTo(px + 35, py + 17); ctx.lineTo(px + 24, py + 35); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#7cff6b'; ctx.beginPath(); ctx.moveTo(px + 17, py + 19); ctx.lineTo(px + 31, py + 19); ctx.lineTo(px + 24, py + 31); ctx.closePath(); ctx.fill();
+  }
+  const fx = S.liftFx; if (!fx) return;
+  const p = reduce ? 1 : (now - fx.t0) / 550;
+  if (p >= 1) { S.liftFx = null; return; }
+  const e = Math.max(0, p), x = (fx.x0 + (fx.x1 - fx.x0) * e) * T, y = (fx.y0 + (fx.y1 - fx.y0) * e) * T;
+  if (IMG.tony.complete) ctx.drawImage(IMG.tony, x + 1, y + 1 - Math.abs(Math.sin(p * 18)) * 2, 46, 46);
 }
 function doClear(c, t) {
   if (t.kind === 'transformer') S.jobs[cell(t.x, t.y).job].blown = false; else cell(t.x, t.y).haz = null;
@@ -360,13 +412,14 @@ function doClear(c, t) {
   msg('<b>' + c.name + '</b> cleared the ' + t.kind + '.');
 }
 function actDone(c) {
-  c.acted = true; c.steps = 0; c.odActive = false; renderCrew();
+  c.acted = true; c.steps = 0; c.odActive = false; S.liftOn = false; renderCrew();
   if (checkEnd()) return;
   if (S.crew.every(k => k.acted)) setTimeout(() => { if (!S.over) endTurn(); }, 450);
   else { const n = S.crew.findIndex(k => !k.acted); if (n >= 0) S.sel = n; renderCrew(); }
 }
 function endTurn() {
   if (S.over || S.busy) return;
+  S.liftOn = false;
   const strike = S.flags.stormType === 'lightning' ? strikeLightning() : null;
   const blow = windOn() ? blowStorm() : '';
   if (!blow) spreadStorm();
@@ -518,18 +571,21 @@ window.addEventListener('keydown', e => {
     else if (/^Arrow/.test(e.key)) {
       e.preventDefault();
       const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
-      const x = c.x + d[0], y = c.y + d[1];
+      const from = S.liftOn ? S.crew.find(k => k.id === 'tony') : c; /* on a ride, arrows pick the side of Tony's truck */
+      const x = from.x + d[0], y = from.y + d[1];
       if (x >= 0 && y >= 0 && x < W && y < H) tapTile(x, y);
     }
     else if (e.key === 'f' || e.key === 'F') $('#fixBtn').click();
     else if (e.key === 'c' || e.key === 'C') $('#clearBtn').click();
     else if ((e.key === 'o' || e.key === 'O') && !e.repeat) overdrive();
+    else if ((e.key === 't' || e.key === 'T') && !e.repeat) toggleLift();
     else if (e.key === 'e' || e.key === 'E' || e.key === 'Enter') endTurn();
   }
 });
 $('#fixBtn').onclick = () => { const c = S.crew[S.sel], t = fixTargets(c)[0]; if (t) doFix(c, t); };
 $('#clearBtn').onclick = () => { const c = S.crew[S.sel], t = clearTargets(c)[0]; if (t) doClear(c, t); };
 $('#odBtn').onclick = () => overdrive();
+$('#liftBtn').onclick = () => toggleLift();
 $('#endBtn').onclick = () => endTurn();
 
 /* ---------- map drawing ---------- */
@@ -537,8 +593,8 @@ function drawMap(now) {
   const ctx = mctx; ctx.setTransform(MS, 0, 0, MS, 0, 0); ctx.imageSmoothingEnabled = false;
   const t = now / 1000, c = S.crew[S.sel];
   let reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  const rch = S.over ? new Map() : reach(c);
-  const tgt = S.over ? [] : fixTargets(c).map(j => j.x + ',' + j.y).concat(clearTargets(c).map(k => k.x + ',' + k.y));
+  const rch = S.over || S.liftOn ? new Map() : reach(c);
+  const tgt = S.over || S.liftOn ? [] : fixTargets(c).map(j => j.x + ',' + j.y).concat(clearTargets(c).map(k => k.x + ',' + k.y));
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const g = cell(x, y), px = x * T, py = y * T;
     ctx.fillStyle = g.road ? '#1d1b26' : '#0d1a13'; ctx.fillRect(px, py, T, T);
@@ -576,7 +632,9 @@ function drawMap(now) {
   if (windOn() && !S.over) drawWind(ctx, t, reduce);
   drawOdFx(ctx, now);
   drawLtnFx(ctx, now);
+  drawLift(ctx, now, t, reduce);
   S.crew.forEach((k, i) => {
+    if (S.liftFx && S.liftFx.id === k.id) return; /* still in the truck */
     const px = k.x * T, py = k.y * T;
     ctx.globalAlpha = k.acted ? 0.55 : 1;
     if (IMG[k.id].complete) ctx.drawImage(IMG[k.id], px + 3, py + 3, 42, 42);
@@ -672,6 +730,7 @@ requestAnimationFrame(mapLoop);
 /* ---------- the fix: map -> climb -> splice -> map ---------- */
 function doFix(c, job) {
   if (S.busy) return;
+  S.liftOn = false;
   S.busy = true; beep(523, .08); beep(784, .1);
   startClimb({ who: c.name, sprite: c.climb, sparking: job.sparking, ice: S.flags.stormType === 'ice', gallop: !!S.flags.gallop, blackout: !!S.flags.blackoutClimb, handLine: !!S.flags.handLine, shield: S.shield }, cl => {
     S.shield = cl.shieldLeft;
@@ -1303,7 +1362,7 @@ initTitle();
 /* test hooks (harmless for players) */
 window.NS_DEBUG = {
   get S() { return S; }, SVG, get climb() { return CL.st; }, get splice() { return SP.st; }, get screen() { return cur; },
-  night, practice, activeTwists, tapTile, endTurn, selectCrew, overdrive, reach, fixTargets, clearTargets, stepPath, store: () => store,
+  night, practice, activeTwists, tapTile, endTurn, selectCrew, overdrive, toggleLift, liftSpots, reach, fixTargets, clearTargets, stepPath, store: () => store,
   pickLightningWarns, strikeLightning, groundLightning, warnedAt, hotStick, windTiles,
   solveSplice(miss = 0) {
     const st = SP.st; if (!st) return; st.miss = miss;
