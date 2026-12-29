@@ -125,3 +125,10 @@ footer{text-align:center;color:var(--dim);font-size:11px;margin:18px 0 6px}
 .btn.lift[hidden]{display:none}
 .btn.lift[aria-pressed=true]{background:#fff;box-shadow:0 0 0 3px #7cff6b}
 @media (max-width:420px){.btn.lift{flex:1 1 100%;flex-direction:row;gap:6px;font-size:13px;padding:10px 4px}}
+
+/* Twin Streamers twist (Jan 1): matching badges mark wires that connect together */
+.wire .streamer{position:absolute;top:-10px;left:78px;min-width:22px;text-align:center;background:#ff9ed2;color:#180b18;font:900 15px/17px ui-monospace,monospace;padding:0 3px;border:2px solid #000;border-radius:8px;pointer-events:none;z-index:2}
+#sRight .wire .streamer{left:8px;right:auto}
+.wire .streamer.s1{background:#8de7ff}
+.wire.twin{outline:3px dashed #ffccf0;outline-offset:-1px}
+#sBox.streamers .scol{gap:14px}
