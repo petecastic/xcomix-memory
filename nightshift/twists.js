@@ -65,7 +65,10 @@ window.NS_CONFIG = {
       flags: { fireworks: true }, persist: false },
     { date: "2027-01-01", id: "twin-streamers", layer: "splice", title: "Splice pattern: Twin Streamers",
       blurb: "Happy New Year! Paper streamers tie four wires into two pairs in every splice box. Connect either wire of a pair and the wire with the same mark connects too. The fifth wire needs its own splice.",
-      flags: { twinStreamers: true }, persist: false }
+      flags: { twinStreamers: true }, persist: false },
+    { date: "2027-01-02", id: "coffee-run", layer: "crew", title: "Crew move: Coffee Run",
+      blurb: "First workday of the year and the crew is dragging. Two thermoses of hot coffee ride on the truck tonight. Pick a crew member who's done this turn, tap COFFEE RUN, and they're back out with a fresh walk and one more job. One cup per crew member a turn.",
+      flags: { coffeeRun: 2 }, persist: false }
   ],
 
   /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
@@ -124,9 +127,12 @@ window.NS_CONFIG = {
       reveal: [9, 11], trail: [[8, 2]] },
     { date: "2027-01-01", kind: "coordinate", glyph: "✉", title: "Unopened New Year card",
       text: "A few steps east along the road from the rocket stick, confetti covers a New Year card addressed to GRID K-7. The keeper wrote a reply on the back: \"The whole valley is stuck with me at 12:49. Follow the copper wire south from here, past the lone pine, to the timber wall below my broken window. Mend the last line and the bell can finally ring.\"",
-      reveal: [9, 11], trail: [[10, 2]] }
+      reveal: [9, 11], trail: [[10, 2]] },
+    { date: "2027-01-02", kind: "fragment", glyph: "☕", title: "Coffee-ringed work order",
+      text: "Pinned under a cold coffee cup on the last pole at the east end of the road: a work order dated the night every clock stopped. JOB: RE-FEED THE TOP FLOOR. RUN THE COPPER SOUTH OFF THIS POLE, PAST THE LONE PINE, INTO THE TIMBER WALL UNDER THE BROKEN PANE. STATUS: OPEN SINCE 12:49. A second cup sits beside it, still full. In the keeper's hand: \"Poured one for whoever finishes the job. Close it out and the hands can move again.\"",
+      reveal: [9, 11], trail: [[11, 2]] }
   ],
-  cluePieces: 20,  /* total slots shown in the Night Log (locked slots show as ???) */
+  cluePieces: 24,  /* total slots shown in the Night Log (locked slots show as ???) */
 
   /* The map the clues build. 12 cols x 6 rows. Never shown whole until every piece is in.
      . field  ~ river  = road  T trees  h house  ? the destination */
@@ -158,6 +164,7 @@ window.NS_CONFIG = {
     { date: "2026-12-29", text: "Second Truck night: three rides drop any other crew member on an open tile beside Tony, ready to work." },
     { date: "2026-12-30", text: "Hail Squall night: a pale marked tile takes a hail cell when the turn ends unless a fixed pole shields it. The main front spreads 1 tile a turn." },
     { date: "2026-12-31", text: "Stray Fireworks night: dud fireworks hang on the poles, whistling in one lane before they burst. Pass a dud before it bursts, or switch lanes." },
-    { date: "2027-01-01", text: "Twin Streamers night: matching streamer marks tie splice wires into pairs. Connecting one wire connects its twin too." }
+    { date: "2027-01-01", text: "Twin Streamers night: matching streamer marks tie splice wires into pairs. Connecting one wire connects its twin too." },
+    { date: "2027-01-02", text: "Coffee Run night: two thermoses send a crew member who's done this turn back out with a fresh walk and one more job (one cup each a turn). Night Log slots raised to 24." }
   ]
 };
