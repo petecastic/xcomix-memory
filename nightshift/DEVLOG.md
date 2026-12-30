@@ -53,6 +53,7 @@ Open twists.js and add one entry to twists:
 | loadOrder: true | splice | left wires carry 1ST-5TH badges and must be spliced in that order; picking one out of order is a slip (-1 s); +3 s on the timer (one night only) |
 | stormType: "hail" | map | storm spreads 1/turn; one pale tile is marked a turn ahead, then a hail cell drops there and seeds storm (on a downed pole it also makes it spark). A tile shielded by a fixed pole, or fixed during the turn, makes the hail bounce off (one night only) |
 | secondTruck: N | crew | N rides a night; SECOND TRUCK (or T) drops the selected crew member (anyone but Tony) on an open tile directly beside Tony. Uses up their walk, not their fix/clear. Works even if Tony is done for the turn. Tapping elsewhere cancels at no cost (one night only) |
+| coffeeRun: N | crew | N cups a night; COFFEE RUN (or R) sends the selected crew member who is done this turn back out with a fresh walk and one more fix/clear (also wakes a stunned crew member). One cup per crew member per turn. While cups remain, the turn doesn't auto-end when everyone is done (one night only) |
 | twinStreamers: true | splice | two pairs of circuits share matching streamer marks; connecting one connects its twin, and the fifth wire is spliced on its own. Selecting a paired wire outlines its twin (one night only) |
 | fireworks: true | climb | stray dud fireworks hang in one lane each, whistling and sparking for ~1.7 s (safe to climb past), then burst for ~0.8 s and hit a climber in that lane. Hot Stick clears them (one night only) |
 
@@ -96,6 +97,7 @@ Add a clue to clues in twists.js:
 - 2026-12-30 · Hail Squall storm type (map layer, `stormType: "hail"`) + clue #17 (Cracked clock glass), one more trail mark.
 - 2026-12-31 · Stray Fireworks hazard (climb layer, `fireworks: true`) + clue #18 (Spent rocket stick), one more trail mark.
 - 2027-01-01 · Twin Streamers splice pattern (splice layer, `twinStreamers: true`) + clue #19 (Unopened New Year card), one more trail mark.
+- 2027-01-02 · Coffee Run crew move (crew layer, `coffeeRun: 2`) + clue #20 (Coffee-ringed work order), one more trail mark. Night Log slots raised to 24.
 
 ## Known gaps (v1)
 - A night in progress isn't saved; refreshing starts the night over.

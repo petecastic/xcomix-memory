@@ -177,10 +177,11 @@ function newNight() {
     flags: tw.flags, tonight: tw.tonight, turns: MAX_TURNS, turnNo: 1, shield: false, hot: tw.flags.hotStick || 0,
     overdrive: tw.flags.overdrive || 0, odFx: [],
     lifts: tw.flags.secondTruck || 0, liftOn: false, liftFx: null,
+    coffee: tw.flags.coffeeRun || 0,
     ltnWarn: [], ltnFx: [], wind: null, windNext: null, hailWarn: [], hailFx: [],
     stormRng: rngFor('storm|' + night), rows: [], sel: 0, over: false, climbN: 0, busy: false,
     stats: { cleanClimb: 0, cleanSplice: 0, falls: 0, cleared: 0 },
-    crew: (tw.flags.mutualAid ? CREW_DEF : CREW_DEF.slice(0, 3)).map((d, i) => Object.assign({}, d, { x: START[i][0], y: START[i][1], steps: d.move, acted: false, odActive: false, stunned: false }))
+    crew: (tw.flags.mutualAid ? CREW_DEF : CREW_DEF.slice(0, 3)).map((d, i) => Object.assign({}, d, { x: START[i][0], y: START[i][1], steps: d.move, acted: false, odActive: false, stunned: false, cup: false }))
   });
   $('#crewBar').classList.toggle('four', S.crew.length > 3);
   const ltn = tw.flags.stormType === 'lightning';
@@ -202,6 +203,7 @@ function newNight() {
     (hail ? 'Hail squalls are coming: the pale marked tile takes a hail cell when you end the turn, unless a fixed pole shields it first. ' : '') +
     (tw.flags.twinStreamers ? 'Happy New Year! In the splice box, connecting one streamer wire connects its twin too. ' : '') +
     (tw.flags.fireworks ? 'Stray fireworks are stuck on the poles: a dud whistles in one lane, then bursts. Climb past a dud before it bursts, or switch lanes. ' : '') +
+    (S.coffee ? 'Coffee Run: <b>' + S.coffee + ' cups</b> tonight. When a crew member is done for the turn, tap them, then COFFEE RUN to send them back out. ' : '') +
     (S.lifts ? 'Tony’s second truck is out: <b>' + S.lifts + ' rides</b> tonight. Pick a crew member, tap SECOND TRUCK, then an open tile beside Tony. ' : '') +
     'Tap a crew member to start.');
   mapChip();
@@ -296,13 +298,19 @@ function hud() {
     lb.setAttribute('aria-pressed', S.liftOn ? 'true' : 'false');
     $('#liftN').textContent = S.lifts;
   }
+  const cb = $('#coffeeBtn');
+  if (cb) {
+    cb.hidden = !(S.coffee > 0 && !S.over);
+    cb.disabled = !canCoffee(c);
+    $('#coffeeN').textContent = S.coffee;
+  }
   const keys = $('#mapKeys');
-  if (keys) keys.textContent = 'Keys: ' + S.crew.map((_, i) => i + 1).join(' ') + ' crew · arrows move · F fix · C clear' + (S.overdrive > 0 ? ' · O overdrive' : '') + (S.lifts > 0 ? ' · T second truck' : '') + ' · E end turn';
+  if (keys) keys.textContent = 'Keys: ' + S.crew.map((_, i) => i + 1).join(' ') + ' crew · arrows move · F fix · C clear' + (S.overdrive > 0 ? ' · O overdrive' : '') + (S.lifts > 0 ? ' · T second truck' : '') + (S.coffee > 0 ? ' · R coffee run' : '') + ' · E end turn';
 }
 function renderCrew() {
   $('#crewBar').innerHTML = S.crew.map((c, i) =>
-    '<button class="cb' + (i === S.sel ? ' sel' : '') + (c.acted ? ' done' : '') + (c.odActive ? ' od' : '') + '" data-crew="' + i + '"><span class="ci">' + SVG[c.id] + '</span>' + (i + 1) + ' ' + c.short +
-    '<em>' + (c.acted ? 'done' : (c.odActive ? 'Overdrive · +2 steps' : c.ability)) + '</em></button>').join('');
+    '<button class="cb' + (i === S.sel ? ' sel' : '') + (c.acted ? ' done' : '') + (c.odActive ? ' od' : '') + (c.cup ? ' cup' : '') + '" data-crew="' + i + '"><span class="ci">' + SVG[c.id] + '</span>' + (i + 1) + ' ' + c.short +
+    '<em>' + (c.acted ? 'done' : (c.odActive ? 'Overdrive · +2 steps' : (c.cup ? '☕ back out' : c.ability))) + '</em></button>').join('');
   hud();
 }
 $('#crewBar').addEventListener('click', e => { const b = e.target.closest('[data-crew]'); if (b) selectCrew(+b.dataset.crew); });
@@ -313,7 +321,7 @@ function selectCrew(i) {
   S.liftOn = false;
   S.sel = i; beep(440 + i * 80, .05); const c = S.crew[i];
   const bits = [];
-  if (c.acted) bits.push(c.name + ' is done this turn.');
+  if (c.acted) bits.push(c.name + ' is done this turn.' + (canCoffee(c) ? ' Tap <b>☕ COFFEE RUN</b> to send them back out.' : ''));
   else {
     if (c.odActive) bits.push('Overdrive is on.');
     if (c.steps > 0) bits.push('Move up to <b>' + c.steps + '</b>.');
@@ -375,6 +383,18 @@ function overdrive() {
   renderCrew();
   msg('<b>OVERDRIVE.</b> ' + c.name + ' gets <b>+2 steps</b> this turn and pushes the storm off tiles they cross. <b>' + S.overdrive + '</b> charge' + (S.overdrive === 1 ? '' : 's') + ' left.');
 }
+/* Coffee Run (Jan 2): a cup sends a crew member who is done this turn back out with a fresh walk and one more job.
+   One cup per crew member per turn, so it can't be chained. */
+function canCoffee(c) { return !!(c && S.coffee > 0 && !S.over && !S.busy && c.acted && !c.cup); }
+function coffeeRun() {
+  if (cur !== 'map' || !S || S.over || S.busy) return;
+  const c = S.crew[S.sel];
+  if (!canCoffee(c)) { if (c && S.coffee > 0) msg(c.cup ? c.name + ' already had a cup this turn.' : c.name + ' is still working. Coffee is for crew who are done this turn.'); return; }
+  S.coffee--; c.cup = true; c.acted = false; c.stunned = false; c.steps = c.move; S.liftOn = false;
+  beep(520, .08, 'triangle'); setTimeout(() => beep(780, .1, 'triangle'), 90);
+  renderCrew();
+  msg('<b>COFFEE RUN.</b> ' + c.name + ' is back out: move up to <b>' + c.steps + '</b> and take one more job. <b>' + S.coffee + '</b> cup' + (S.coffee === 1 ? '' : 's') + ' left.');
+}
 /* Second Truck: Tony's other truck drives any other crew member to an open tile right beside Tony. The ride uses up their walk, not their job. */
 function liftSpots(c) {
   const tony = S.crew.find(k => k.id === 'tony');
@@ -420,7 +440,10 @@ function doClear(c, t) {
 function actDone(c) {
   c.acted = true; c.steps = 0; c.odActive = false; S.liftOn = false; renderCrew();
   if (checkEnd()) return;
-  if (S.crew.every(k => k.acted)) setTimeout(() => { if (!S.over) endTurn(); }, 450);
+  if (S.crew.every(k => k.acted)) {
+    if (S.coffee > 0 && S.crew.some(k => !k.cup)) { setTimeout(() => { if (!S.over && cur === 'map' && S.crew.every(k => k.acted)) msg(($('#mapMsg').innerHTML || '') + ' Everyone is done. Pour a <b>☕ COFFEE RUN</b> for someone, or <b>END TURN</b>.'); }, 60); }
+    else setTimeout(() => { if (!S.over) endTurn(); }, 450);
+  }
   else { const n = S.crew.findIndex(k => !k.acted); if (n >= 0) S.sel = n; renderCrew(); }
 }
 function endTurn() {
@@ -433,7 +456,7 @@ function endTurn() {
   S.turns--; S.turnNo++;
   S.crew.forEach(c => {
     const stunned = !!c.stunned;
-    c.acted = stunned; c.steps = stunned ? 0 : c.move; c.odActive = false; c.stunned = false;
+    c.acted = stunned; c.steps = stunned ? 0 : c.move; c.odActive = false; c.stunned = false; c.cup = false;
   });
   if (S.flags.stormType === 'lightning') pickLightningWarns();
   if (hailOn()) pickHailWarns();
@@ -647,6 +670,7 @@ window.addEventListener('keydown', e => {
     else if (e.key === 'c' || e.key === 'C') $('#clearBtn').click();
     else if ((e.key === 'o' || e.key === 'O') && !e.repeat) overdrive();
     else if ((e.key === 't' || e.key === 'T') && !e.repeat) toggleLift();
+    else if ((e.key === 'r' || e.key === 'R') && !e.repeat) coffeeRun();
     else if (e.key === 'e' || e.key === 'E' || e.key === 'Enter') endTurn();
   }
 });
@@ -654,6 +678,7 @@ $('#fixBtn').onclick = () => { const c = S.crew[S.sel], t = fixTargets(c)[0]; if
 $('#clearBtn').onclick = () => { const c = S.crew[S.sel], t = clearTargets(c)[0]; if (t) doClear(c, t); };
 $('#odBtn').onclick = () => overdrive();
 $('#liftBtn').onclick = () => toggleLift();
+$('#coffeeBtn').onclick = () => coffeeRun();
 $('#endBtn').onclick = () => endTurn();
 
 /* ---------- map drawing ---------- */
@@ -1524,7 +1549,7 @@ initTitle();
 /* test hooks (harmless for players) */
 window.NS_DEBUG = {
   get S() { return S; }, SVG, get climb() { return CL.st; }, get splice() { return SP.st; }, get screen() { return cur; },
-  night, practice, activeTwists, tapTile, endTurn, selectCrew, overdrive, toggleLift, liftSpots, reach, fixTargets, clearTargets, stepPath, store: () => store,
+  night, practice, activeTwists, tapTile, endTurn, selectCrew, overdrive, toggleLift, liftSpots, coffeeRun, canCoffee, reach, fixTargets, clearTargets, stepPath, store: () => store,
   pickLightningWarns, strikeLightning, groundLightning, warnedAt, hotStick, windTiles, pickHailWarns, dropHail, hailAt,
   solveSplice(miss = 0) {
     const st = SP.st; if (!st) return; st.miss = miss;
