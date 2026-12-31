@@ -97,6 +97,7 @@ footer{text-align:center;color:var(--dim);font-size:11px;margin:18px 0 6px}
 .chip.ltn{color:#ffb347}
 #mapCv.windy{outline-color:#7ec8ff;box-shadow:0 0 0 1px rgba(126,200,255,.35)}
 .chip.windy{color:#9fdcff}
+#mapCv.snowy{outline-color:#e6f4ff;box-shadow:0 0 0 1px rgba(230,244,255,.4)}
 .msg b.ltn,.chip.ltn + .msg b{color:#ffd60a}
 
 /* Blackout Pole twist (Dec 23): headlamp climb, warm canvas rim */

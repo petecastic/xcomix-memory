@@ -178,7 +178,7 @@ function newNight() {
     overdrive: tw.flags.overdrive || 0, odFx: [],
     lifts: tw.flags.secondTruck || 0, liftOn: false, liftFx: null,
     coffee: tw.flags.coffeeRun || 0,
-    ltnWarn: [], ltnFx: [], wind: null, windNext: null, hailWarn: [], hailFx: [],
+    ltnWarn: [], ltnFx: [], wind: null, windNext: null, hailWarn: [], hailFx: [], snowWarn: [], snowFx: [],
     stormRng: rngFor('storm|' + night), rows: [], sel: 0, over: false, climbN: 0, busy: false,
     stats: { cleanClimb: 0, cleanSplice: 0, falls: 0, cleared: 0 },
     crew: (tw.flags.mutualAid ? CREW_DEF : CREW_DEF.slice(0, 3)).map((d, i) => Object.assign({}, d, { x: START[i][0], y: START[i][1], steps: d.move, acted: false, odActive: false, stunned: false, cup: false }))
@@ -194,12 +194,16 @@ function newNight() {
   if (windy) { S.wind = pickWind(null); S.windNext = pickWind(S.wind); }
   const hail = hailOn();
   if (hail) pickHailWarns();
+  const snow = snowOn();
+  $('#mapCv').classList.toggle('snowy', snow);
+  if (snow) pickSnowWarns();
   hud(); renderCrew();
   msg('Tonight: <b>' + S.jobs.length + ' lines down</b>. ' +
     (tw.flags.stormType === 'fog' ? 'Fog is in: you only see 2 tiles around your crew, but downed poles blink through. ' : '') +
     (ltn ? 'Dry lightning is up: amber tiles strike next turn. Move off them, or fix a warned pole to ground it. ' : '') +
     (windy ? 'Wind is blowing <b>' + WIND[S.wind].name + '</b>: only tiles with arrows can flood with storm when you end the turn. ' : '') +
     (tw.flags.handLine ? 'The ground crew is on the hand line: catch 3 tool bags on a climb for a shield. ' : '') +
+    (snow ? 'Snow squall tonight: the storm crawls 1 tile a turn, and the white marked tile drifts shut when you end the turn. Drifts block your crew and the storm. <b>Tony</b> or <b>Dkorn</b> can dig one out. ' : '') +
     (hail ? 'Hail squalls are coming: the pale marked tile takes a hail cell when you end the turn, unless a fixed pole shields it first. ' : '') +
     (tw.flags.twinStreamers ? 'Happy New Year! In the splice box, connecting one streamer wire connects its twin too. ' : '') +
     (tw.flags.fireworks ? 'Stray fireworks are stuck on the poles: a dud whistles in one lane, then bursts. Climb past a dud before it bursts, or switch lanes. ' : '') +
@@ -271,7 +275,7 @@ function clearTargets(c) {
   const out = [];
   for (const [x, y] of [[c.x, c.y]].concat(N4(c.x, c.y))) {
     const t = cell(x, y);
-    if (t.haz && c.clears.includes(t.haz)) out.push({ x, y, kind: t.haz });
+    if (t.haz && c.clears.includes(t.haz === 'drift' ? 'debris' : t.haz)) out.push({ x, y, kind: t.haz === 'drift' ? 'snowdrift' : t.haz });
     if (t.job >= 0 && S.jobs[t.job].blown && c.clears.includes('transformer')) out.push({ x, y, kind: 'transformer' });
   }
   return out;
@@ -361,6 +365,8 @@ function tapTile(x, y) {
   if (t.job >= 0 && !S.jobs[t.job].fixed) msg(S.jobs[t.job].blown ? 'That transformer is blown. Only <b>Dkorn</b> can clear it.' : 'Get next to that pole, then tap it to fix.');
   else if (t.haz === 'tree') msg('A fallen tree. Only <b>Dkorn</b> can move it.');
   else if (t.haz === 'debris') msg('Debris. <b>Tony</b> or <b>Dkorn</b> can clear it.');
+  else if (t.haz === 'drift') msg('A snowdrift. It blocks your crew and the storm. <b>Tony</b> or <b>Dkorn</b> can dig it out.');
+  else if (snowAt(x, y)) msg('Snow mark: this tile drifts shut when you end the turn, unless someone is standing on it or a fixed pole is right next to it.');
   else if (hailAt(x, y)) msg('Hail mark: a squall drops a hail cell here when you end the turn. Fix a pole next to it to shield it.');
   else if (warnedAt(x, y)) msg('Amber warning: this tile will be struck next turn. Move off it, or fix a pole here to ground the strike.');
   else beep(160, .05);
@@ -451,6 +457,7 @@ function endTurn() {
   S.liftOn = false;
   const strike = S.flags.stormType === 'lightning' ? strikeLightning() : null;
   const hail = hailOn() ? dropHail() : null;
+  const snow = snowOn() ? dropSnow() : null;
   const blow = windOn() ? blowStorm() : '';
   if (!blow) spreadStorm();
   S.turns--; S.turnNo++;
@@ -460,12 +467,15 @@ function endTurn() {
   });
   if (S.flags.stormType === 'lightning') pickLightningWarns();
   if (hailOn()) pickHailWarns();
+  if (snowOn()) pickSnowWarns();
   S.sel = S.crew.findIndex(k => !k.acted); if (S.sel < 0) S.sel = 0;
   beep(90, .25, 'sawtooth');
   renderCrew();
   if (!checkEnd()) {
     const bits = ['Turn ' + S.turnNo + '. ' + (blow || 'The storm spreads.') + ' <b>' + S.turns + '</b> turns left.'];
     if (hail) bits.unshift(hail.line);
+    if (snow && snow.line) bits.unshift(snow.line);
+    if (snowOn() && S.snowWarn.length) bits.push('The white tile is marked to drift shut.');
     if (hailOn() && S.hailWarn.length) bits.push('The pale tile is marked for hail.');
     if (strike && strike.hits.length) bits.unshift(strike.line);
     if (S.flags.stormType === 'lightning' && S.ltnWarn.length) bits.push('Amber tiles will strike next turn.');
@@ -523,10 +533,10 @@ function drawWind(ctx, t, reduce) {
 }
 function spreadStorm() {
   const ice = S.flags.stormType === 'ice';
-  const slow = ice || S.flags.stormType === 'lightning' || S.flags.stormType === 'hail';
+  const slow = ice || S.flags.stormType === 'lightning' || S.flags.stormType === 'hail' || S.flags.stormType === 'snow';
   const n = slow ? 1 : 2;
   for (let k = 0; k < n; k++) {
-    const cand = S.grid.flat().filter(c => !c.storm && !isProtected(c.x, c.y) && N4(c.x, c.y).some(([a, b]) => cell(a, b).storm));
+    const cand = S.grid.flat().filter(c => !c.storm && c.haz !== 'drift' && !isProtected(c.x, c.y) && N4(c.x, c.y).some(([a, b]) => cell(a, b).storm));
     if (!cand.length) break;
     const c = pick(S.stormRng, cand); c.storm = true;
     if (c.job >= 0 && !S.jobs[c.job].fixed) S.jobs[c.job].sparking = true;
@@ -589,6 +599,66 @@ function drawHailFx(ctx, now) {
     const px = fx.x * T, py = fx.y * T, a = 1 - (now - fx.t0) / life;
     ctx.fillStyle = 'rgba(230,244,255,' + (0.6 * a) + ')'; ctx.fillRect(px, py, T, T);
     ctx.strokeStyle = 'rgba(255,255,255,' + (0.95 * a) + ')'; ctx.lineWidth = 3; ctx.strokeRect(px + 3, py + 3, T - 6, T - 6);
+  }
+}
+/* Snow Squall: the front crawls 1 tile a turn. One off-road tile is marked a turn ahead; when the turn ends it
+   drifts shut (blocks walking and the storm) unless crew stands on it or a fixed pole shields it.
+   Roads never drift, so every pole stays reachable. Tony and Dkorn dig drifts out like debris. */
+function snowOn() { return !!(S && S.flags && S.flags.stormType === 'snow'); }
+function snowAt(x, y) { return snowOn() && !!(S.snowWarn && S.snowWarn.some(w => w.x === x && w.y === y)); }
+function snowOpen(c) { return !c.storm && !c.road && !c.haz && c.job < 0 && c.house < 0 && !isProtected(c.x, c.y) && !STORM_START.some(([a, b]) => a === c.x && b === c.y); }
+function pickSnowWarns() {
+  if (!snowOn()) { S.snowWarn = []; return; }
+  const open = S.grid.flat().filter(c => snowOpen(c) && !crewAt(c.x, c.y));
+  if (!open.length) { S.snowWarn = []; return; }
+  /* Lean toward the storm's side so a drift can be a wall worth keeping, and away from the crew's feet. */
+  const nearFront = open.filter(c => N8(c.x, c.y).some(([a, b]) => cell(a, b).storm));
+  const c = pick(S.stormRng, nearFront.length && S.stormRng() < 0.6 ? nearFront : open);
+  S.snowWarn = [{ x: c.x, y: c.y }];
+}
+function dropSnow() {
+  const warns = (S.snowWarn || []).slice();
+  const t0 = performance.now();
+  let landed = 0, stomped = 0;
+  for (const w of warns) {
+    const tile = cell(w.x, w.y);
+    S.snowFx.push({ x: w.x, y: w.y, t0 });
+    if (crewAt(w.x, w.y) || !snowOpen(tile)) { stomped++; continue; }
+    tile.haz = 'drift'; landed++;
+  }
+  S.snowWarn = [];
+  if (landed) beep(620, .1, 'triangle', .03);
+  let line = '';
+  if (landed) line = '<b>Snow squall!</b> The marked tile drifts shut.';
+  else if (stomped) line = '<b>Snow squall!</b> The marked tile was covered, so the snow blew on by.';
+  return { landed, stomped, line };
+}
+function drawSnowWarn(ctx, t, reduce) {
+  for (const w of S.snowWarn || []) {
+    const px = w.x * T, py = w.y * T;
+    const pulse = reduce ? 0.28 : 0.18 + 0.12 * Math.sin(t * 6);
+    ctx.fillStyle = 'rgba(255,255,255,' + pulse + ')'; ctx.fillRect(px, py, T, T);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.setLineDash([2, 4]); ctx.strokeRect(px + 3, py + 3, T - 6, T - 6); ctx.setLineDash([]);
+    ctx.fillStyle = '#ffffff';
+    for (const [fx, fy] of [[10, 9], [30, 12], [18, 26], [37, 30], [12, 38], [26, 40]]) {
+      const fall = reduce ? 0 : ((t * 12 + fx) % 8) - 4;
+      ctx.fillRect(px + fx, py + fy + fall, 2, 2);
+    }
+  }
+}
+function drawDrift(ctx, px, py) {
+  ctx.fillStyle = '#b9c7d6'; ctx.beginPath(); ctx.moveTo(px + 4, py + 40); ctx.quadraticCurveTo(px + 14, py + 18, px + 26, py + 24); ctx.quadraticCurveTo(px + 38, py + 14, px + 44, py + 40); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#eef6ff'; ctx.beginPath(); ctx.moveTo(px + 8, py + 38); ctx.quadraticCurveTo(px + 16, py + 22, px + 26, py + 28); ctx.quadraticCurveTo(px + 36, py + 20, px + 40, py + 38); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(px + 14, py + 28, 6, 2); ctx.fillRect(px + 28, py + 26, 5, 2);
+}
+function drawSnowFx(ctx, now) {
+  if (!S.snowFx || !S.snowFx.length) return;
+  let reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  const life = reduce ? 280 : 600;
+  S.snowFx = S.snowFx.filter(fx => now - fx.t0 < life);
+  for (const fx of S.snowFx) {
+    const a = 1 - (now - fx.t0) / life;
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.55 * a) + ')'; ctx.fillRect(fx.x * T, fx.y * T, T, T);
   }
 }
 function lightningOn() { return !!(S && S.flags && S.flags.stormType === 'lightning'); }
@@ -701,6 +771,7 @@ function drawMap(now) {
     if (g.job >= 0) drawPole(ctx, px, py, S.jobs[g.job], t);
     if (g.haz === 'tree') drawTree(ctx, px, py);
     if (g.haz === 'debris') drawDebris(ctx, px, py);
+    if (g.haz === 'drift') drawDrift(ctx, px, py);
     if (g.storm) {
       ctx.fillStyle = 'rgba(96,36,190,' + (0.42 + 0.08 * Math.sin(t * 3 + x + y)) + ')'; ctx.fillRect(px, py, T, T);
       ctx.strokeStyle = 'rgba(170,190,255,.35)'; ctx.lineWidth = 1;
@@ -724,9 +795,11 @@ function drawMap(now) {
   }
   if (windOn() && !S.over) drawWind(ctx, t, reduce);
   if (hailOn() && !S.over) drawHailWarn(ctx, t, reduce);
+  if (snowOn() && !S.over) drawSnowWarn(ctx, t, reduce);
   drawOdFx(ctx, now);
   drawLtnFx(ctx, now);
   drawHailFx(ctx, now);
+  drawSnowFx(ctx, now);
   drawLift(ctx, now, t, reduce);
   S.crew.forEach((k, i) => {
     if (S.liftFx && S.liftFx.id === k.id) return; /* still in the truck */
@@ -1550,7 +1623,7 @@ initTitle();
 window.NS_DEBUG = {
   get S() { return S; }, SVG, get climb() { return CL.st; }, get splice() { return SP.st; }, get screen() { return cur; },
   night, practice, activeTwists, tapTile, endTurn, selectCrew, overdrive, toggleLift, liftSpots, coffeeRun, canCoffee, reach, fixTargets, clearTargets, stepPath, store: () => store,
-  pickLightningWarns, strikeLightning, groundLightning, warnedAt, hotStick, windTiles, pickHailWarns, dropHail, hailAt,
+  pickLightningWarns, strikeLightning, groundLightning, warnedAt, hotStick, windTiles, pickHailWarns, dropHail, hailAt, pickSnowWarns, dropSnow, snowAt,
   solveSplice(miss = 0) {
     const st = SP.st; if (!st) return; st.miss = miss;
     const step = () => {
