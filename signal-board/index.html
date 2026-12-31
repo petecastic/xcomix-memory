@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Signal Board · X-COMIX Arcade</title>
+<meta name="theme-color" content="#05070a">
+<meta name="description" content="Play the SIGNAL puzzles from the X-COMIX Arcade. Crack each panel, keep a streak, and climb the ranks. Free, no login.">
+<link rel="canonical" href="https://petecastic.github.io/xcomix-memory/signal-board/">
+<meta property="og:site_name" content="X-COMIX Arcade">
+<meta property="og:title" content="Signal Board · X-COMIX Arcade">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://petecastic.github.io/xcomix-memory/signal-board/">
+<meta property="og:description" content="Play the SIGNAL puzzles from the X-COMIX Arcade. Crack each panel, keep a streak, and climb the ranks. Free, no login.">
+<meta property="og:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/signal-board.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@XComixArcade">
+<meta name="twitter:creator" content="@XComixWorld">
+<meta name="twitter:title" content="Signal Board · X-COMIX Arcade">
+<meta name="twitter:description" content="Play the SIGNAL puzzles from the X-COMIX Arcade. Crack each panel, keep a streak, and climb the ranks.">
+<meta name="twitter:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/signal-board.jpg">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="../">X-<span>COMIX</span></a>
+  <nav aria-label="Arcade"><a href="../">Arcade</a><a href="../#play">All games</a></nav>
+  <button id="soundBtn" class="mini" type="button" aria-pressed="false">Sound off</button>
+</header>
+
+<main>
+  <section id="boardView" class="view on" aria-label="Signal Board">
+    <p class="kicker">X-COMIX ARCADE · SIGNAL</p>
+    <h1>SIGNAL BOARD</h1>
+    <p class="tag">Short puzzles from the wire. Crack a panel. The next one comes online.</p>
+
+    <div class="stats" aria-live="polite">
+      <div><small>SOLVED</small><b id="statSolved">0 / 5</b></div>
+      <div><small>STREAK</small><b id="statStreak">0</b></div>
+      <div><small>RANK</small><b id="statRank">APPRENTICE</b></div>
+    </div>
+
+    <div id="panelGrid" class="grid" role="list"></div>
+    <p class="fine">Progress stays on this device. Free, no login.</p>
+    <p class="fine"><a href="../">Back to X-COMIX Arcade</a></p>
+  </section>
+
+  <section id="puzzleView" class="view" aria-label="Signal puzzle" hidden>
+    <button id="backBtn" class="textbtn" type="button">Back to board</button>
+    <p class="kicker" id="pKicker">SIGNAL 01</p>
+    <h2 id="pTitle">Arcade Scoreboard</h2>
+    <p class="diff" id="pDiff">DIFFICULTY 1</p>
+    <pre class="puzzle" id="pText"></pre>
+
+    <form id="answerForm" class="answer" autocomplete="off">
+      <label class="sr" for="answerInput">Your answer</label>
+      <input id="answerInput" name="answer" type="text" inputmode="text" enterkeyhint="send" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="48" placeholder="TYPE ANSWER">
+      <button id="transmitBtn" class="btn go" type="submit">TRANSMIT</button>
+    </form>
+
+    <div class="row">
+      <button id="hintBtn" class="btn" type="button">HINT</button>
+    </div>
+    <p id="hintText" class="hint" hidden></p>
+    <p id="statusMsg" class="msg" role="status" aria-live="polite"></p>
+
+    <div id="shareBox" class="share" hidden>
+      <p id="shareLine"></p>
+      <button id="copyBtn" class="btn" type="button">COPY SHARE LINE</button>
+    </div>
+  </section>
+</main>
+
+<footer>Signal Board · <a href="../">Back to X-COMIX Arcade</a> · Fiction.</footer>
+<script src="signals.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
