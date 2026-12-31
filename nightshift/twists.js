@@ -68,7 +68,10 @@ window.NS_CONFIG = {
       flags: { twinStreamers: true }, persist: false },
     { date: "2027-01-02", id: "coffee-run", layer: "crew", title: "Crew move: Coffee Run",
       blurb: "First workday of the year and the crew is dragging. Two thermoses of hot coffee ride on the truck tonight. Pick a crew member who's done this turn, tap COFFEE RUN, and they're back out with a fresh walk and one more job. One cup per crew member a turn.",
-      flags: { coffeeRun: 2 }, persist: false }
+      flags: { coffeeRun: 2 }, persist: false },
+    { date: "2027-01-03", id: "snow-squall", layer: "map", title: "Storm type: Snow Squall",
+      blurb: "Real snow at last. The storm crawls only 1 tile a turn, but every turn one white-marked tile drifts shut. Drifts block your crew and wall off the storm. Stand on a mark to stop it, or send Tony or Dkorn to dig a drift out. Roads always stay plowed.",
+      flags: { stormType: "snow" }, persist: false }
   ],
 
   /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
@@ -130,7 +133,10 @@ window.NS_CONFIG = {
       reveal: [9, 11], trail: [[10, 2]] },
     { date: "2027-01-02", kind: "fragment", glyph: "☕", title: "Coffee-ringed work order",
       text: "Pinned under a cold coffee cup on the last pole at the east end of the road: a work order dated the night every clock stopped. JOB: RE-FEED THE TOP FLOOR. RUN THE COPPER SOUTH OFF THIS POLE, PAST THE LONE PINE, INTO THE TIMBER WALL UNDER THE BROKEN PANE. STATUS: OPEN SINCE 12:49. A second cup sits beside it, still full. In the keeper's hand: \"Poured one for whoever finishes the job. Close it out and the hands can move again.\"",
-      reveal: [9, 11], trail: [[11, 2]] }
+      reveal: [9, 11], trail: [[11, 2]] },
+    { date: "2027-01-03", kind: "symbol", glyph: "❄", title: "Bare ring in the snow",
+      text: "Snow covers the whole valley tonight except one spot just past the lone pine. There a ring the size of a big wooden wheel stays bare, as if something under it is still warm and waiting to turn. Twelve spokes are pressed into the snow, and the shadow of one stops just short of one o'clock. Scratched on a fence board beside it in the keeper's hand: \"Water turns it, copper wakes it. Bring both back and the hands move on.\"",
+      reveal: [9, 11] }
   ],
   cluePieces: 24,  /* total slots shown in the Night Log (locked slots show as ???) */
 
@@ -165,6 +171,7 @@ window.NS_CONFIG = {
     { date: "2026-12-30", text: "Hail Squall night: a pale marked tile takes a hail cell when the turn ends unless a fixed pole shields it. The main front spreads 1 tile a turn." },
     { date: "2026-12-31", text: "Stray Fireworks night: dud fireworks hang on the poles, whistling in one lane before they burst. Pass a dud before it bursts, or switch lanes." },
     { date: "2027-01-01", text: "Twin Streamers night: matching streamer marks tie splice wires into pairs. Connecting one wire connects its twin too." },
-    { date: "2027-01-02", text: "Coffee Run night: two thermoses send a crew member who's done this turn back out with a fresh walk and one more job (one cup each a turn). Night Log slots raised to 24." }
+    { date: "2027-01-02", text: "Coffee Run night: two thermoses send a crew member who's done this turn back out with a fresh walk and one more job (one cup each a turn). Night Log slots raised to 24." },
+    { date: "2027-01-03", text: "Snow Squall night: the storm crawls 1 tile a turn, and one white-marked tile drifts shut each turn. Drifts block crew and storm; Tony or Dkorn can dig them out. Roads stay plowed." }
   ]
 };
