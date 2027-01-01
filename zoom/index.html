@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<title>X-COMIX Season 2 Infinite Zoom</title>
+<meta name="theme-color" content="#070814">
+<meta name="description" content="Zoom from Dkorn on the Bristol pole through seven Season 2 worlds. Scroll or pinch. Everything's the same, but everything's different.">
+<link rel="canonical" href="https://petecastic.github.io/xcomix-memory/zoom/">
+<meta property="og:site_name" content="X-COMIX Arcade">
+<meta property="og:title" content="X-COMIX Season 2 Infinite Zoom">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://petecastic.github.io/xcomix-memory/zoom/">
+<meta property="og:description" content="Zoom from Dkorn on the Bristol pole through seven Season 2 worlds. Everything's the same, but everything's different.">
+<meta property="og:image" content="https://petecastic.github.io/xcomix-memory/zoom/img/w1_bristol.jpg">
+<meta property="og:image:width" content="900">
+<meta property="og:image:height" content="1600">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@XComixArcade">
+<meta name="twitter:creator" content="@XComixWorld">
+<meta name="twitter:title" content="X-COMIX Season 2 Infinite Zoom">
+<meta name="twitter:description" content="Zoom from Dkorn on the Bristol pole through seven Season 2 worlds. Everything's the same, but everything's different.">
+<meta name="twitter:image" content="https://petecastic.github.io/xcomix-memory/zoom/img/w1_bristol.jpg">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="Infinite zoom through the Season 2 worlds"></canvas>
+
+<div class="hud" id="hud">
+  <header class="brand">
+    <p class="kicker">X-COMIX · SEASON 2</p>
+    <p class="tagline">Everything's the same, but everything's different.</p>
+  </header>
+
+  <div class="meters" aria-live="polite">
+    <p class="depth" id="depthLabel">ZOOM 0.00</p>
+    <p class="timeline" id="timelineLabel">Timeline 1</p>
+  </div>
+
+  <div class="caption" id="caption">
+    <b id="worldName">Bristol &amp; Route 13</b>
+    <span id="worldLine">Dkorn holds the night shift. The sign holds a whole other sky.</span>
+  </div>
+
+  <p class="hint" id="hint">scroll or pinch to zoom</p>
+
+  <div class="controls">
+    <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+    <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+  </div>
+
+  <nav class="links" aria-label="Links">
+    <a href="../">Arcade</a>
+    <a href="https://x.com/XComixWorld" target="_blank" rel="noopener">X-COMIX on X</a>
+  </nav>
+</div>
+
+<div class="loader" id="loader" role="status">
+  <p>Opening the portal…</p>
+  <div class="bar"><i id="loadBar"></i></div>
+</div>
+
+<noscript>
+  <p class="noscript">This zoom needs JavaScript. <a href="../">Back to the arcade</a>.</p>
+</noscript>
+
+<script src="config.js"></script>
+<script src="zoom.js"></script>
+</body>
+</html>
