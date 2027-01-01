@@ -71,7 +71,10 @@ window.NS_CONFIG = {
       flags: { coffeeRun: 2 }, persist: false },
     { date: "2027-01-03", id: "snow-squall", layer: "map", title: "Storm type: Snow Squall",
       blurb: "Real snow at last. The storm crawls only 1 tile a turn, but every turn one white-marked tile drifts shut. Drifts block your crew and wall off the storm. Stand on a mark to stop it, or send Tony or Dkorn to dig a drift out. Roads always stay plowed.",
-      flags: { stormType: "snow" }, persist: false }
+      flags: { stormType: "snow" }, persist: false },
+    { date: "2027-01-04", id: "spring-steps", layer: "climb", title: "New tool: Spring Steps",
+      blurb: "The day after the snow, every pole has three purple spring steps bolted to it. Climb onto one and it springs you upward, knocking sparks and branches out of the way. Miss one and you just keep climbing.",
+      flags: { springSteps: true }, persist: false }
   ],
 
   /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
@@ -136,7 +139,10 @@ window.NS_CONFIG = {
       reveal: [9, 11], trail: [[11, 2]] },
     { date: "2027-01-03", kind: "symbol", glyph: "❄", title: "Bare ring in the snow",
       text: "Snow covers the whole valley tonight except one spot just past the lone pine. There a ring the size of a big wooden wheel stays bare, as if something under it is still warm and waiting to turn. Twelve spokes are pressed into the snow, and the shadow of one stops just short of one o'clock. Scratched on a fence board beside it in the keeper's hand: \"Water turns it, copper wakes it. Bring both back and the hands move on.\"",
-      reveal: [9, 11] }
+      reveal: [9, 11] },
+    { date: "2027-01-04", kind: "coordinate", glyph: "⇈", title: "Sketch under a spring step",
+      text: "Scratched under an old purple spring step the crew dug out of the snow: a sketch starting at the bare ring just south of the lone pine. A stone water trough runs west from the ring, across the field and under the road, to the riverbank at GRID K-7, STAKE 5-3. Snow has packed it solid. Beside it, in the keeper's hand: \"Clear that trough and the river turns the wheel again. Then all I need is the copper. 12:49, still waiting.\"",
+      reveal: [9, 11], trail: [[5, 3]] }
   ],
   cluePieces: 24,  /* total slots shown in the Night Log (locked slots show as ???) */
 
@@ -172,6 +178,7 @@ window.NS_CONFIG = {
     { date: "2026-12-31", text: "Stray Fireworks night: dud fireworks hang on the poles, whistling in one lane before they burst. Pass a dud before it bursts, or switch lanes." },
     { date: "2027-01-01", text: "Twin Streamers night: matching streamer marks tie splice wires into pairs. Connecting one wire connects its twin too." },
     { date: "2027-01-02", text: "Coffee Run night: two thermoses send a crew member who's done this turn back out with a fresh walk and one more job (one cup each a turn). Night Log slots raised to 24." },
-    { date: "2027-01-03", text: "Snow Squall night: the storm crawls 1 tile a turn, and one white-marked tile drifts shut each turn. Drifts block crew and storm; Tony or Dkorn can dig them out. Roads stay plowed." }
+    { date: "2027-01-03", text: "Snow Squall night: the storm crawls 1 tile a turn, and one white-marked tile drifts shut each turn. Drifts block crew and storm; Tony or Dkorn can dig them out. Roads stay plowed." },
+    { date: "2027-01-04", text: "Spring Steps night: three purple spring plates on every pole spring the climber upward and knock sparks and branches aside." }
   ]
 };

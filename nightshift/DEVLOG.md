@@ -57,6 +57,7 @@ Open twists.js and add one entry to twists:
 | twinStreamers: true | splice | two pairs of circuits share matching streamer marks; connecting one connects its twin, and the fifth wire is spliced on its own. Selecting a paired wire outlines its twin (one night only) |
 | stormType: "snow" | map | storm spreads 1/turn and can't enter drifts; one off-road tile (never a road, pole, house or crew tile, never next to a fixed pole) is marked white a turn ahead and becomes a `drift` hazard when the turn ends unless crew stands on it. Drifts block walking like debris; Tony and Dkorn dig them out (one night only) |
 | fireworks: true | climb | stray dud fireworks hang in one lane each, whistling and sparking for ~1.7 s (safe to climb past), then burst for ~0.8 s and hit a climber in that lane. Hot Stick clears them (one night only) |
+| springSteps: true | climb | three purple spring plates on every pole; each springs the climber 5 units upward and clears sparks and branches along the way. Optional, no penalty for missing one (one night only) |
 
 A new kind of twist (a new crew member, a new storm type) = one config entry + a small code addition: read the flag in newNight() (map), startClimb()/climbSpawn() (climb) or startSplice() (splice). New crew go in CREW_DEF with an SVG sprite in SVG.
 
@@ -78,7 +79,7 @@ Add a clue to clues in twists.js:
 - **Rule:** the pieces point toward the destination, but the UI never names it. Don't put its name in any clue text, title or the changelog until we decide to reveal it.
 
 ## Testing
-- ?date=YYYY-MM-DD plays any night as **practice** (no scores or clues saved). Use it to preview tomorrow's twist.
+- ?date=YYYY-MM-DD plays any night as **practice** (no scores or clues saved). Use it to preview tomorrow's twist. After a finished practice night, the results screen and Night Log preview that date's clue (not saved).
 - window.NS_DEBUG has test hooks (state, finishClimb, solveSplice). The headless Chrome harness lives outside the repo at /workspace/arcade_audit/nightshift/test.mjs.
 
 ## Changelog
@@ -100,6 +101,7 @@ Add a clue to clues in twists.js:
 - 2027-01-01 · Twin Streamers splice pattern (splice layer, `twinStreamers: true`) + clue #19 (Unopened New Year card), one more trail mark.
 - 2027-01-02 · Coffee Run crew move (crew layer, `coffeeRun: 2`) + clue #20 (Coffee-ringed work order), one more trail mark. Night Log slots raised to 24.
 - 2027-01-03 · Snow Squall storm type (map layer, `stormType: "snow"`) + clue #21 (Bare ring in the snow).
+- 2027-01-04 · Spring Steps tool (climb layer, `springSteps: true`) + clue #22 (Sketch under a spring step), one more trail mark. Finished practice nights preview that night's clue without saving it.
 
 ## Known gaps (v1)
 - A night in progress isn't saved; refreshing starts the night over.

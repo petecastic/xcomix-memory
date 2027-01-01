@@ -207,6 +207,7 @@ function newNight() {
     (hail ? 'Hail squalls are coming: the pale marked tile takes a hail cell when you end the turn, unless a fixed pole shields it first. ' : '') +
     (tw.flags.twinStreamers ? 'Happy New Year! In the splice box, connecting one streamer wire connects its twin too. ' : '') +
     (tw.flags.fireworks ? 'Stray fireworks are stuck on the poles: a dud whistles in one lane, then bursts. Climb past a dud before it bursts, or switch lanes. ' : '') +
+    (tw.flags.springSteps ? 'Spring steps are bolted to the poles: climb onto a purple spring plate to spring upward and knock sparks and branches aside. ' : '') +
     (S.coffee ? 'Coffee Run: <b>' + S.coffee + ' cups</b> tonight. When a crew member is done for the turn, tap them, then COFFEE RUN to send them back out. ' : '') +
     (S.lifts ? 'Tony’s second truck is out: <b>' + S.lifts + ' rides</b> tonight. Pick a crew member, tap SECOND TRUCK, then an open tile beside Tony. ' : '') +
     'Tap a crew member to start.');
@@ -900,7 +901,7 @@ function doFix(c, job) {
   if (S.busy) return;
   S.liftOn = false;
   S.busy = true; beep(523, .08); beep(784, .1);
-  startClimb({ who: c.name, sprite: c.climb, sparking: job.sparking, ice: S.flags.stormType === 'ice', gallop: !!S.flags.gallop, blackout: !!S.flags.blackoutClimb, handLine: !!S.flags.handLine, fireworks: !!S.flags.fireworks, shield: S.shield }, cl => {
+  startClimb({ who: c.name, sprite: c.climb, sparking: job.sparking, ice: S.flags.stormType === 'ice', gallop: !!S.flags.gallop, blackout: !!S.flags.blackoutClimb, handLine: !!S.flags.handLine, fireworks: !!S.flags.fireworks, springSteps: !!S.flags.springSteps, shield: S.shield }, cl => {
     S.shield = cl.shieldLeft;
     if (cl.fell) {
       S.turns -= 1; S.stats.falls++;
@@ -947,6 +948,7 @@ function startClimb(opts, done) {
   const r = rngFor('climb|' + night + '|' + (S.climbN++));
   const st = { h: 0, lane: 1, rx: LX[1], hearts: 3, shield: !!opts.shield, inv: 0, slow: 0, haz: [], t: 0, spawn: 1.1, boost: false, hits: 0, target: 46, over: false, flash: 0, poleFlash: 0, shake: 0, opts, r, done };
   if (opts.handLine) layBags(st);
+  if (opts.springSteps) laySprings(st);
   CL.st = st;
   $('#cWho').textContent = opts.who.replace('The ', '');
   $('#cHot').hidden = !(S.hot > 0); $('#cHotN').textContent = S.hot;
@@ -975,6 +977,7 @@ function climbSpawn(st) {
   else if (ty === 'firework') st.haz.push({ ty, lane: Math.floor(st.r() * 3), h: st.h + 19, live: true, warn: FW_WARN, burst: 0, j: st.r() }); /* hangs on the pole; whistles, then bursts */
   else st.haz.push({ ty, lane: Math.floor(st.r() * 3), h: st.h + 19, live: true, j: st.r() });
   if (st.bags && ty !== 'gust') clearBagLane(st, st.haz[st.haz.length - 1]);
+  if (st.springs && ty !== 'gust') clearSpringApproach(st, st.haz[st.haz.length - 1]);
 }
 /* Hand Line: the ground crew hoists tool bags up the pole. Every BAG_SET caught in one climb = shield (or a Hot Stick charge if already shielded). */
 const BAG_SET = 3, BAG_H = [12, 18, 24, 30, 36, 42];
@@ -1060,6 +1063,55 @@ function drawFirework(st, o, x, y) {
   ctx.fillText(hot ? 'BURST!' : 'FZZT', x, y - 24); ctx.textAlign = 'left';
   ctx.restore();
 }
+/* Spring Steps (Jan 4): three spring plates per pole. Each one springs the climber 5 units up
+   and knocks sparks and branches out of the way. Missing one has no penalty. */
+const SPRING_H = [12, 23, 34], SPRING_DIST = 5;
+function laySprings(st) {
+  const r = rngFor('springs|' + night + '|' + S.climbN);
+  let lane = Math.floor(r() * 3);
+  st.springs = SPRING_H.map(h => {
+    const s = { h, lane, used: false };
+    const opts = [lane - 1, lane + 1].filter(l => l >= 0 && l <= 2);
+    lane = opts[Math.floor(r() * opts.length)];
+    return s;
+  });
+  st.springEnd = 0; st.springT = 0;
+}
+/* Keep the approach to a spring plate clear so the player can always choose to use it. */
+function clearSpringApproach(st, o) {
+  if (!st.springs || o.ty === 'gust') return;
+  for (const s of st.springs) {
+    if (s.used || o.lane !== s.lane) continue;
+    if (o.h > s.h - 2.2 && o.h < s.h + 1.5) {
+      const lanes = [0, 1, 2].filter(l => l !== s.lane);
+      o.lane = lanes[(o.j || 0) < .5 ? 0 : 1];
+    }
+  }
+}
+function drawSprings(st) {
+  const ctx = cctx;
+  for (const s of st.springs) {
+    const y = PY - (s.h - st.h) * PPM; if (y < -40 || y > CH + 40) continue;
+    const x = LX[s.lane];
+    ctx.save();
+    if (s.used) ctx.globalAlpha = .35;
+    ctx.fillStyle = 'rgba(220,120,255,.22)'; ctx.beginPath(); ctx.arc(x, y, 25, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#f0c8ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 12, y + 10);
+    for (let i = 0; i < 4; i++) ctx.lineTo(x + (i % 2 ? -12 : 12), y + 6 - i * 4);
+    ctx.lineTo(x, y - 10); ctx.stroke();
+    ctx.fillStyle = '#c56cff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+    ctx.fillRect(x - 24, y - 15, 48, 7); ctx.strokeRect(x - 24, y - 15, 48, 7);
+    ctx.fillRect(x - 18, y + 10, 36, 5);
+    ctx.fillStyle = '#f0c8ff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+    if (!s.used) { const w = ctx.measureText('▲ SPRING ▲').width; ctx.fillStyle = 'rgba(10,5,20,.8)'; ctx.fillRect(x - w / 2 - 3, y - 33, w + 6, 14); ctx.fillStyle = '#f0c8ff'; ctx.fillText('▲ SPRING ▲', x, y - 23); }
+    ctx.restore();
+  }
+  if (st.springT > 0) {
+    ctx.fillStyle = '#f0c8ff'; ctx.font = 'bold 15px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('BOING!', Math.max(40, Math.min(CW - 40, st.rx)), PY + 46);
+    ctx.textAlign = 'left';
+  }
+}
 function climbHit(st) {
   if (st.inv > 0 || st.over) return;
   if (st.shield) { st.shield = false; st.inv = 0.8; st.flash = 0.3; beep(990, .1, 'triangle'); return; }
@@ -1074,7 +1126,25 @@ function climbFinish(st, fell) {
 function climbStep(st, dt) {
   st.t += dt; st.inv -= dt; st.slow -= dt; st.flash -= dt; st.poleFlash -= dt; st.shake -= dt;
   st.rx += (LX[st.lane] - st.rx) * Math.min(1, dt * 18);
-  st.h += (st.boost ? 8 : 5) * (st.slow > 0 ? 0.45 : 1) * dt;
+  let sprang = false;
+  if (st.springs && st.springEnd > 0) {
+    st.h = Math.min(st.target, Math.max(st.h, Math.min(st.springEnd, st.h + 14 * dt)));
+    sprang = true;
+    if (st.h >= st.springEnd) st.springEnd = 0;
+  } else {
+    st.h += (st.boost ? 8 : 5) * (st.slow > 0 ? 0.45 : 1) * dt;
+    if (st.springs && st.h < st.target) {
+      for (const s of st.springs) {
+        if (!s.used && s.lane === st.lane && Math.abs(s.h - st.h) < 0.9) {
+          s.used = true; sprang = true; st.slow = 0; st.springT = 1;
+          st.springEnd = Math.min(st.target, Math.max(st.h, s.h) + SPRING_DIST);
+          beep(520, .1, 'triangle'); beep(780, .12, 'triangle');
+          break;
+        }
+      }
+    }
+  }
+  if (st.springs) st.springT -= dt;
   st.spawn -= dt;
   if (st.spawn <= 0) { climbSpawn(st); st.spawn = (st.opts.sparking ? 0.55 : 0.78) + st.r() * 0.3; }
   for (const o of st.haz) {
@@ -1082,10 +1152,14 @@ function climbStep(st, dt) {
     if (o.ty === 'firework') { stepFirework(st, o, dt); continue; }
     if (o.ty === 'gust') {
       o.warn -= dt;
-      if (o.warn <= 0) { o.live = false; o.blow = 0.4; const nl = st.lane + (o.side === 'L' ? 1 : -1); if (nl < 0 || nl > 2) climbHit(st); else st.lane = nl; beep(240, .15, 'triangle'); }
+      if (o.warn <= 0) { o.live = false; o.blow = 0.4; const nl = st.lane + (o.side === 'L' ? 1 : -1); if (nl < 0 || nl > 2) { if (!sprang) climbHit(st); } else st.lane = nl; beep(240, .15, 'triangle'); }
       continue;
     }
-    if (o.ty === 'branch') o.h -= 6 * dt;
+    if (o.ty === 'branch') {
+      o.h -= 6 * dt;
+      if (st.springs && o.h - st.h > 6) clearSpringApproach(st, o);
+    }
+    if (sprang && (o.h <= st.h + 1.4)) { o.live = false; continue; }
     const inLane = o.ty === 'gallop' ? (st.lane === o.lane || st.lane === o.lane + 1) : o.lane === st.lane;
     if (inLane && Math.abs(o.h - st.h) < 0.9) { o.live = false; if (o.ty === 'ice') { st.slow = 1.2; beep(300, .08, 'triangle'); } else climbHit(st); }
     if (o.h < st.h - 7) o.live = false;
@@ -1159,6 +1233,7 @@ function climbDraw(st) {
     }
   }
   if (st.bags) drawBags(st);
+  if (st.springs) drawSprings(st);
   if (st.opts.blackout) drawBlackout(st);
   ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(st.rx, PY - 2); ctx.quadraticCurveTo((st.rx + 180) / 2, PY + 14, st.rx < 180 ? 166 : 194, PY - 6); ctx.stroke();
   if (st.shield) { ctx.strokeStyle = 'rgba(62,240,255,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(st.rx, PY - 4, 32, 0, 7); ctx.stroke(); }
@@ -1172,11 +1247,12 @@ function climbDraw(st) {
   if (st.slow > 0) { ctx.fillStyle = '#aee6ff'; ctx.font = 'bold 12px monospace'; ctx.fillText('ICY!', st.rx - 14, PY + 36); }
   if (st.flash > 0) { ctx.fillStyle = 'rgba(62,240,255,.25)'; ctx.fillRect(0, 0, CW, CH); }
   if (st.t < 1.6) {
-    const tall = !!(st.opts.blackout || st.opts.handLine || st.opts.fireworks);
+    const tall = !!(st.opts.blackout || st.opts.handLine || st.opts.fireworks || st.opts.springSteps);
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(40, 200, 280, tall ? 86 : 70);
     ctx.fillStyle = '#ffd60a'; ctx.font = 'bold 16px monospace'; ctx.fillText('CLIMB TO THE SPLICE BOX', 60, 230);
     ctx.fillStyle = '#fff'; ctx.font = '12px monospace'; ctx.fillText('◀ ▶ dodge · hold ▲ to climb faster', 62, 252);
-    if (tall) { ctx.fillStyle = '#ffe7a0'; ctx.fillText(st.opts.blackout ? 'HEADLAMP ON · WATCH THE BEAM EDGE' : st.opts.handLine ? 'CATCH 3 GREEN BAGS = SHIELD' : 'DUD FIREWORKS: PASS BEFORE THEY BURST', st.opts.blackout ? 52 : st.opts.handLine ? 62 : 50, 272); }
+    if (tall && st.opts.springSteps) { ctx.fillStyle = '#f0c8ff'; ctx.fillText('PURPLE SPRINGS = JUMP PAST HAZARDS', 62, 272); }
+    else if (tall) { ctx.fillStyle = '#ffe7a0'; ctx.fillText(st.opts.blackout ? 'HEADLAMP ON · WATCH THE BEAM EDGE' : st.opts.handLine ? 'CATCH 3 GREEN BAGS = SHIELD' : 'DUD FIREWORKS: PASS BEFORE THEY BURST', st.opts.blackout ? 52 : st.opts.handLine ? 62 : 50, 272); }
   }
   if (st.over && st.hearts <= 0) { ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0, 220, CW, 60); ctx.fillStyle = '#ff4b3e'; ctx.font = 'bold 22px monospace'; ctx.fillText('SLID OFF THE POLE', 70, 258); }
   ctx.restore();
@@ -1554,6 +1630,7 @@ function endNight(win, line) {
   $('#rGrid').textContent = grid + '🧗 ' + (climbs || '—') + '\n🔌 ' + (splices || '—');
   const rc = $('#rClue');
   if (newClue) { rc.hidden = false; rc.innerHTML = '<span class="gl">' + newClue.glyph + '</span><b>NEW NIGHT LOG PIECE: ' + newClue.title + '</b><p>' + newClue.text + '</p>'; }
+  else if (practice && clueFor(night)) { const pc = clueFor(night); rc.hidden = false; rc.innerHTML = '<span class="gl">' + pc.glyph + '</span><b>PRACTICE PREVIEW · NIGHT LOG PIECE: ' + pc.title + '</b><p>' + pc.text + '</p>'; }
   else if (!practice && store.clues[night]) { rc.hidden = false; rc.innerHTML = '<b>Tonight’s piece is already in your Night Log.</b>'; }
   else rc.hidden = true;
   $('#shareNote').textContent = '';
@@ -1569,7 +1646,9 @@ $('#againBtn').onclick = () => { newNight(); show('map'); };
 
 /* ---------- Night Log (the meta-puzzle) ---------- */
 function renderLog() {
-  const pieces = CFG.clues.filter(c => store.clues[c.date]);
+  const preview = practice && S && S.over ? clueFor(night) : null;
+  const hasClue = c => !!(store.clues[c.date] || (preview && preview.date === c.date));
+  const pieces = CFG.clues.filter(hasClue);
   const lcv = $('#logCv'), ctx = lcv.getContext('2d'); ctx.setTransform(2, 0, 0, 2, 0, 0);
   const M = CFG.hiddenMap, cols = M[0].length, rows = M.length, ts = 24;
   const open = new Set(); pieces.forEach(p => { for (let x = p.reveal[0]; x <= p.reveal[1]; x++) open.add(x); });
@@ -1592,7 +1671,7 @@ function renderLog() {
   let h = '';
   for (let i = 0; i < total; i++) {
     const c = CFG.clues[i];
-    if (c && store.clues[c.date]) h += '<div class="pc"><b>#' + (i + 1) + ' · ' + c.kind.toUpperCase() + '</b><span class="gl">' + c.glyph + '</span><b>' + c.title + '</b><p>' + c.text + '</p></div>';
+    if (c && hasClue(c)) h += '<div class="pc"><b>#' + (i + 1) + ' · ' + c.kind.toUpperCase() + (store.clues[c.date] ? '' : ' · PRACTICE PREVIEW') + '</b><span class="gl">' + c.glyph + '</span><b>' + c.title + '</b><p>' + c.text + '</p></div>';
     else h += '<div class="pc lock"><b>#' + (i + 1) + '</b><span class="gl">?</span><p>Locked. A future night holds this one.</p></div>';
   }
   $('#logPieces').innerHTML = h;
