@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ORBIT 3D · Barnacle Bay Arena · X-COMIX Arcade</title>
+<meta name="theme-color" content="#05060d">
+<meta name="description" content="Swim in 3D inside a glowing water sphere at Barnacle Bay Arena. Play as the Bristol Barnacles and shoot the orbiting hoops. Free, no login.">
+<link rel="canonical" href="https://petecastic.github.io/xcomix-memory/orbit/3d/">
+<meta property="og:site_name" content="X-COMIX Arcade">
+<meta property="og:title" content="ORBIT 3D · Barnacle Bay Arena">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://petecastic.github.io/xcomix-memory/orbit/3d/">
+<meta property="og:description" content="True 3D water-sphere hoops. Swim freely, chase the camera, and shoot the spinning rings. Two-minute matches as the Bristol Barnacles.">
+<meta property="og:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/orbit-3d.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="Low-poly swimmers inside a glowing water sphere over Barnacle Bay">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ORBIT 3D · Barnacle Bay Arena">
+<meta name="twitter:description" content="True 3D water-sphere hoops. Swim freely, chase the camera, and shoot the spinning rings. Two-minute matches as the Bristol Barnacles.">
+<meta name="twitter:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/orbit-3d.jpg">
+<meta name="twitter:image:alt" content="Low-poly swimmers inside a glowing water sphere over Barnacle Bay">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="cv" aria-label="ORBIT 3D Barnacle Bay Arena"></canvas>
+
+<header class="top">
+  <a class="logo" href="../../">X-<span>COMIX</span></a>
+  <nav aria-label="Arcade"><a href="../../">Arcade</a><a href="../">2D Orbit</a></nav>
+  <button id="muteBtn" class="mini" type="button" aria-pressed="false">Sound off</button>
+</header>
+
+<div class="hud" id="hud" hidden>
+  <div class="scoreboard" aria-live="polite">
+    <div class="side home"><small>BARNACLES</small><b id="scHome">0</b></div>
+    <div class="clock"><small>MATCH</small><b id="clock">2:00</b></div>
+    <div class="side away"><small>HARBOR</small><b id="scAway">0</b></div>
+  </div>
+  <p class="hihud">HI <b id="hiHud">—</b></p>
+</div>
+
+<p class="announce" id="announce" hidden></p>
+<p class="hint" id="hint" hidden>Swim to the ball. Shoot any glowing hoop.</p>
+<p class="load" id="loadMsg" hidden></p>
+
+<section class="screen on" id="scr-title" aria-label="Title">
+  <p class="kicker">X-COMIX · ORBIT 3D</p>
+  <h1>ORBIT 3D<span>BARNACLE BAY ARENA</span></h1>
+  <p class="tag" id="matchTag">Bristol Barnacles vs Harbor Watch · 3 vs 3 · 2:00</p>
+  <ol class="how">
+    <li><b>SWIM</b> freely in the sphere and grab the ball.</li>
+    <li><b>SHOOT</b> any of the three spinning hoops.</li>
+    <li>A hoop is <b>2</b>, or <b>3</b> from outside the gold inner shell.</li>
+  </ol>
+  <button id="playBtn" class="btn go big" type="button">PLAY MATCH</button>
+  <p class="fine"><a class="btn" href="../">Play 2D Orbit</a></p>
+  <p class="fine">Hi-score <b id="hiTitle">—</b> · Saves on this device · Free, no login</p>
+  <p class="fine keysdesk">Desktop: WASD swim · mouse look · Space up · Q down · J pass · K shoot</p>
+  <p class="fine keystouch">Phone: left stick swim · right drag look · UP DOWN · PASS SHOOT</p>
+  <p class="fine"><a href="../../">Back to X-COMIX Arcade</a></p>
+</section>
+
+<section class="screen" id="scr-end" aria-label="Final score">
+  <p class="kicker">FINAL</p>
+  <h2 id="endTitle">MATCH OVER</h2>
+  <div class="final">
+    <div><small>BARNACLES</small><b id="endHome">0</b></div>
+    <span>—</span>
+    <div><small>HARBOR</small><b id="endAway">0</b></div>
+  </div>
+  <p class="msg" id="endMsg">The sphere goes quiet.</p>
+  <p class="fine">Hi-score <b id="hiEnd">—</b></p>
+  <button id="againBtn" class="btn go big" type="button">PLAY AGAIN</button>
+  <p class="fine"><a href="../">Back to 2D Orbit</a> · <a href="../../">Arcade</a></p>
+</section>
+
+<div class="touch" id="touch" hidden>
+  <div class="stick" id="stick" aria-label="Swim stick"><i id="knob"></i></div>
+  <div class="acts">
+    <div class="vert">
+      <button id="upBtn" class="btn act" type="button">UP</button>
+      <button id="downBtn" class="btn act" type="button">DOWN</button>
+    </div>
+    <button id="passBtn" class="btn act" type="button">PASS</button>
+    <button id="shootBtn" class="btn act shoot" type="button">SHOOT</button>
+  </div>
+</div>
+
+<noscript>
+  <p class="noscript">ORBIT 3D needs JavaScript. <a href="../../">Back to the arcade</a>.</p>
+</noscript>
+
+<script src="../teams.js"></script>
+<script src="../save.js"></script>
+<script src="../audio.js"></script>
+<script src="sim3d.js"></script>
+<script src="input3d.js"></script>
+<script type="module" src="game3d.js"></script>
+</body>
+</html>
