@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ORBIT · Bristol Barnacles · X-COMIX Arcade</title>
+<meta name="theme-color" content="#05060d">
+<meta name="description" content="Swim, pass, steal, and shoot inside a giant sphere of water. Play as the Bristol Barnacles in ORBIT, the hoop sport from the X-COMIX show. Free, no login.">
+<link rel="canonical" href="https://petecastic.github.io/xcomix-memory/orbit/">
+<meta property="og:site_name" content="X-COMIX Arcade">
+<meta property="og:title" content="ORBIT · Bristol Barnacles">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://petecastic.github.io/xcomix-memory/orbit/">
+<meta property="og:description" content="Water-sphere hoop sport. Swim, pass, steal, and shoot through the glowing rings. Two-minute matches as the Bristol Barnacles.">
+<meta property="og:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/orbit.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="Barnacle swimmers inside a glowing water sphere with neon hoop rings">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ORBIT · Bristol Barnacles">
+<meta name="twitter:description" content="Water-sphere hoop sport. Swim, pass, steal, and shoot through the glowing rings. Two-minute matches as the Bristol Barnacles.">
+<meta name="twitter:image" content="https://petecastic.github.io/xcomix-memory/arcade/promo/orbit.jpg">
+<meta name="twitter:image:alt" content="Barnacle swimmers inside a glowing water sphere with neon hoop rings">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="ORBIT water-sphere arena"></canvas>
+
+<header class="top">
+  <a class="logo" href="../">X-<span>COMIX</span></a>
+  <nav aria-label="Arcade"><a href="../">Arcade</a><a href="../#play">All games</a></nav>
+  <button id="muteBtn" class="mini" type="button" aria-pressed="false">Sound off</button>
+</header>
+
+<div class="hud" id="hud" hidden>
+  <div class="scoreboard" aria-live="polite">
+    <div class="side home"><small id="hudHome">BARNACLES</small><b id="scHome">0</b></div>
+    <div class="clock"><small>MATCH</small><b id="clock">2:00</b></div>
+    <div class="side away"><small id="hudAway">HARBOR</small><b id="scAway">0</b></div>
+  </div>
+  <p class="hihud">HI <b id="hiHud">—</b></p>
+</div>
+
+<p class="announce" id="announce" hidden></p>
+<p class="hint" id="hint" hidden>Swim to the ball. Shoot the gold hoop.</p>
+
+<section class="screen on" id="scr-title" aria-label="Title">
+  <p class="kicker">X-COMIX · ORBIT</p>
+  <h1>ORBIT<span>WATER-SPHERE HOOPS</span></h1>
+  <p class="tag" id="matchTag">Bristol Barnacles vs Harbor Watch · 3 vs 3 · 2:00</p>
+  <ol class="how">
+    <li><b>SWIM</b> to the glowing ball and pick it up.</li>
+    <li><b>PASS</b> to a teammate, or <b>SHOOT</b> the gold hoop.</li>
+    <li>A hoop is <b>2</b>, or <b>3</b> from beyond the neon arc.</li>
+  </ol>
+  <button id="playBtn" class="btn go big" type="button">PLAY MATCH</button>
+  <p class="fine">Hi-score <b id="hiTitle">—</b> · Saves on this device · Free, no login</p>
+  <p class="fine keysdesk">Desktop: WASD or arrows to swim · J or Space to pass · K or Shift to shoot</p>
+  <p class="fine keystouch">Phone: stick to swim · PASS and SHOOT</p>
+  <p class="fine"><a href="../">Back to X-COMIX Arcade</a></p>
+</section>
+
+<section class="screen" id="scr-end" aria-label="Final score">
+  <p class="kicker">FINAL</p>
+  <h2 id="endTitle">MATCH OVER</h2>
+  <div class="final">
+    <div><small id="endHomeName">BARNACLES</small><b id="endHome">0</b></div>
+    <span>—</span>
+    <div><small id="endAwayName">HARBOR</small><b id="endAway">0</b></div>
+  </div>
+  <p class="msg" id="endMsg">The sphere goes quiet.</p>
+  <p class="fine">Hi-score <b id="hiEnd">—</b></p>
+  <button id="againBtn" class="btn go big" type="button">PLAY AGAIN</button>
+  <p class="fine"><a href="../">Back to X-COMIX Arcade</a></p>
+</section>
+
+<div class="touch" id="touch" hidden>
+  <div class="stick" id="stick" aria-label="Swim stick">
+    <i id="knob"></i>
+  </div>
+  <div class="acts">
+    <button id="passBtn" class="btn act" type="button">PASS</button>
+    <button id="shootBtn" class="btn act shoot" type="button">SHOOT</button>
+  </div>
+</div>
+
+<noscript>
+  <p class="noscript">ORBIT needs JavaScript. <a href="../">Back to the arcade</a>.</p>
+</noscript>
+
+<script src="teams.js"></script>
+<script src="save.js"></script>
+<script src="input.js"></script>
+<script src="sim.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
