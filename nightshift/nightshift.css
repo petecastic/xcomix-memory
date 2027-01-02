@@ -140,3 +140,8 @@ footer{text-align:center;color:var(--dim);font-size:11px;margin:18px 0 6px}
 .btn.coffee:disabled{opacity:.45}
 .cb.cup{border-color:#c98b4a}
 @media (max-width:420px){.btn.coffee{flex:1 1 100%;flex-direction:row;gap:6px;font-size:13px;padding:10px 4px}}
+/* Frost Box (2027-01-05) */
+.wire.iced{--wc:#cfeeff !important;background:linear-gradient(135deg,#eaf7ff,#9fd3f2);color:#0b2a40;outline:2px dashed #fff;outline-offset:-5px}
+.wire.chip{animation:ns-chip .35s ease-out}
+@keyframes ns-chip{0%{transform:scale(1.08);box-shadow:0 0 14px #bfe9ff}100%{transform:none}}
+@media (prefers-reduced-motion: reduce){.wire.chip{animation:none}}

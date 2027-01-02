@@ -74,7 +74,10 @@ window.NS_CONFIG = {
       flags: { stormType: "snow" }, persist: false },
     { date: "2027-01-04", id: "spring-steps", layer: "climb", title: "New tool: Spring Steps",
       blurb: "The day after the snow, every pole has three purple spring steps bolted to it. Climb onto one and it springs you upward, knocking sparks and branches out of the way. Miss one and you just keep climbing.",
-      flags: { springSteps: true }, persist: false }
+      flags: { springSteps: true }, persist: false },
+    { date: "2027-01-05", id: "frost-box", layer: "splice", title: "Splice pattern: Frost Box",
+      blurb: "Deep freeze after the snow. In every splice box, two far ends are iced over and you can't see their color or tag. Tap a frosted end once to chip the ice off (no penalty), then make your match. +2 s on the clock.",
+      flags: { frostBox: true }, persist: false }
   ],
 
   /* CLUES — the Night Log. Finishing a night (win or lose) earns that date's piece, once.
@@ -142,7 +145,10 @@ window.NS_CONFIG = {
       reveal: [9, 11] },
     { date: "2027-01-04", kind: "coordinate", glyph: "⇈", title: "Sketch under a spring step",
       text: "Scratched under an old purple spring step the crew dug out of the snow: a sketch starting at the bare ring just south of the lone pine. A stone water trough runs west from the ring, across the field and under the road, to the riverbank at GRID K-7, STAKE 5-3. Snow has packed it solid. Beside it, in the keeper's hand: \"Clear that trough and the river turns the wheel again. Then all I need is the copper. 12:49, still waiting.\"",
-      reveal: [9, 11], trail: [[5, 3]] }
+      reveal: [9, 11], trail: [[5, 3]] },
+    { date: "2027-01-05", kind: "fragment", glyph: "⧖", title: "Thawed splice sleeve",
+      text: "Halfway along the packed trough, where it dips under the road, a frozen splice box is bolted to the stone. Chip the ice and there's one copper pigtail inside, tagged in the keeper's hand: TOP FLOOR FEED. PAIR WITH THE LINE OFF THE EAST POLE. Under the tag, a tiny drawing of the bare ring with its hands stuck just before one. \"The water's nearly free and the copper's right here. Splice them together and I can finally let the bell go past 12:49.\"",
+      reveal: [9, 11], trail: [[7, 4]] }
   ],
   cluePieces: 24,  /* total slots shown in the Night Log (locked slots show as ???) */
 
@@ -179,6 +185,7 @@ window.NS_CONFIG = {
     { date: "2027-01-01", text: "Twin Streamers night: matching streamer marks tie splice wires into pairs. Connecting one wire connects its twin too." },
     { date: "2027-01-02", text: "Coffee Run night: two thermoses send a crew member who's done this turn back out with a fresh walk and one more job (one cup each a turn). Night Log slots raised to 24." },
     { date: "2027-01-03", text: "Snow Squall night: the storm crawls 1 tile a turn, and one white-marked tile drifts shut each turn. Drifts block crew and storm; Tony or Dkorn can dig them out. Roads stay plowed." },
-    { date: "2027-01-04", text: "Spring Steps night: three purple spring plates on every pole spring the climber upward and knock sparks and branches aside." }
+    { date: "2027-01-04", text: "Spring Steps night: three purple spring plates on every pole spring the climber upward and knock sparks and branches aside." },
+    { date: "2027-01-05", text: "Frost Box night: two far ends in every splice box are iced over. Tap one to chip the ice off (no penalty), then match it (+2 s splice timer)." }
   ]
 };

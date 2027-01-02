@@ -207,6 +207,7 @@ function newNight() {
     (hail ? 'Hail squalls are coming: the pale marked tile takes a hail cell when you end the turn, unless a fixed pole shields it first. ' : '') +
     (tw.flags.twinStreamers ? 'Happy New Year! In the splice box, connecting one streamer wire connects its twin too. ' : '') +
     (tw.flags.fireworks ? 'Stray fireworks are stuck on the poles: a dud whistles in one lane, then bursts. Climb past a dud before it bursts, or switch lanes. ' : '') +
+    (tw.flags.frostBox ? 'Deep freeze tonight: in every splice box, two far ends are iced over. Tap a ❄ end once to chip it clear before you match it. ' : '') +
     (tw.flags.springSteps ? 'Spring steps are bolted to the poles: climb onto a purple spring plate to spring upward and knock sparks and branches aside. ' : '') +
     (S.coffee ? 'Coffee Run: <b>' + S.coffee + ' cups</b> tonight. When a crew member is done for the turn, tap them, then COFFEE RUN to send them back out. ' : '') +
     (S.lifts ? 'Tony’s second truck is out: <b>' + S.lifts + ' rides</b> tonight. Pick a crew member, tap SECOND TRUCK, then an open tile beside Tony. ' : '') +
@@ -911,7 +912,7 @@ function doFix(c, job) {
       return;
     }
     const cg = cl.hits === 0 ? 'clean' : cl.hits === 1 ? 'ok' : 'rough';
-    startSplice({ wires: S.flags.wires || 4, tag: !!S.flags.tagMode, rattle: !!S.flags.rattle, surge: !!S.flags.surgePulse, loadOrder: !!S.flags.loadOrder, twinStreamers: !!S.flags.twinStreamers, sparking: job.sparking, job: c.short }, sp => {
+    startSplice({ wires: S.flags.wires || 4, tag: !!S.flags.tagMode, rattle: !!S.flags.rattle, surge: !!S.flags.surgePulse, loadOrder: !!S.flags.loadOrder, twinStreamers: !!S.flags.twinStreamers, frost: !!S.flags.frostBox, sparking: job.sparking, job: c.short }, sp => {
       const sg = sp.timedOut ? 'patch' : sp.mistakes === 0 ? 'clean' : 'ok';
       const bits = [];
       if (cg === 'clean') { S.turns += 1; S.stats.cleanClimb++; bits.push('Clean climb: <b>+1 turn</b>.'); }
@@ -1385,15 +1386,17 @@ function startSplice(opts, done) {
   const n = opts.wires, r = rngFor('splice|' + night + '|' + S.climbN);
   const order = shuffle(r, [...Array(n).keys()]);
   const tags = shuffle(r, TAGS.slice(0, n));
-  const limit = (n >= 5 ? 15 : 12) - (opts.sparking ? 2 : 0) + (opts.rattle ? 3 : 0) + (opts.surge ? 2 : 0) + (opts.loadOrder ? 3 : 0);
+  const limit = (n >= 5 ? 15 : 12) - (opts.sparking ? 2 : 0) + (opts.rattle ? 3 : 0) + (opts.surge ? 2 : 0) + (opts.loadOrder ? 3 : 0) + (opts.frost ? 2 : 0);
   const st = { n, order, tags, linked: new Set(), sel: null, miss: 0, tl: limit, limit, over: false, done, tag: opts.tag, rattle: !!opts.rattle, surge: !!opts.surge, surgeI: null, surgeTid: 0, surgeEndTid: 0, r, seq: opts.loadOrder ? loadSeq(r, n) : null, twins: opts.twinStreamers ? twinPairs(r, n) : null };
+  st.ice = opts.frost ? new Set(shuffle(r, [...Array(n).keys()]).slice(0, 2)) : null;  /* Frost Box: two far ends start iced over */
   SP.st = st;
   $('#sJob').textContent = opts.job;
   $('#sMiss').textContent = '0';
   $('#sBox').classList.toggle('surge', !!opts.surge);
   $('#sBox').classList.toggle('streamers', !!st.twins);
+  $('#sBox').classList.toggle('frosty', !!st.ice);
   $('#sBox').classList.remove('jolt');
-  $('#sMsg').innerHTML = (opts.tag ? 'The far ends are <b>tagged</b>. Match each color to its tag.' : 'Tap a wire on the left, then its match on the right.') + (opts.rattle ? ' The box is <b>rattling</b>: the far ends slide around after every good splice (+3 s).' : '') + (opts.surge ? ' A <b>voltage surge</b> hops between unmatched wires. Wait for a wire to cool, or splice a safe one first (+2 s).' : '') + (st.twins ? '<br><b>Twin Streamers:</b> connect one marked wire and the wire with the same mark connects too. The unmarked wire needs its own splice.' : '') + (st.seq ? ' Follow the <b>load order</b> on the left: 1ST, then 2ND, and on down (+3 s).' : '');
+  $('#sMsg').innerHTML = (opts.tag ? 'The far ends are <b>tagged</b>. Match each color to its tag.' : 'Tap a wire on the left, then its match on the right.') + (opts.rattle ? ' The box is <b>rattling</b>: the far ends slide around after every good splice (+3 s).' : '') + (opts.surge ? ' A <b>voltage surge</b> hops between unmatched wires. Wait for a wire to cool, or splice a safe one first (+2 s).' : '') + (st.twins ? '<br><b>Twin Streamers:</b> connect one marked wire and the wire with the same mark connects too. The unmarked wire needs its own splice.' : '') + (st.seq ? ' Follow the <b>load order</b> on the left: 1ST, then 2ND, and on down (+3 s).' : '') + (st.ice ? '<br><b>Frost Box:</b> two far ends are <b>iced over</b>. Tap a ❄ end once to chip the ice off and see what it is. No penalty (+2 s).' : '');
   const lg = $('#sLegend'); lg.hidden = !opts.tag;
   lg.innerHTML = opts.tag ? WIRES.slice(0, n).map((w, i) => '<span><i style="background:' + w.c + '"></i>' + w.n + ' = <b>' + tags[i] + '</b></span>').join('') : '';
   $('#sLeft').innerHTML = WIRES.slice(0, n).map((w, i) => '<button class="wire" data-side="L" data-i="' + i + '" style="--wc:' + w.c + '" aria-label="' + w.n + ' wire, left ' + (i + 1) + (st.seq ? ', splice ' + ORD[st.seq.indexOf(i)] : '') + '"><span class="stub"></span>' + (i + 1) + (opts.tag ? '' : ' ' + w.s) + (st.seq ? '<span class="ord">' + ORD[st.seq.indexOf(i)] + '</span>' : '') + '</button>').join('');
@@ -1415,8 +1418,28 @@ function renderSpliceRight(st) {
   const tag = st.tag, tags = st.tags;
   $('#sRight').innerHTML = st.order.map((wi, k) => { const w = WIRES[wi]; return '<button class="wire" data-side="R" data-i="' + wi + '" style="--wc:' + (tag ? '#8a8f99' : w.c) + '" aria-label="' + (tag ? 'tag ' + tags[wi] : w.n) + ' end, right ' + (k + 1) + '"><span class="stub"></span>' + (tag ? tags[wi] : w.s + ' ' + (k + 1)) + '</button>'; }).join('');
   for (const i of st.linked) document.querySelectorAll('#sRight .wire[data-i="' + i + '"]').forEach(b => b.classList.add('ok'));
+  paintIce(st);
   paintSurge(st);
   paintStreamers(st);
+}
+/* Frost Box twist: iced far ends hide their color or tag until chipped with one tap (no penalty). */
+function paintIce(st) {
+  if (!st || !st.ice) return;
+  document.querySelectorAll('#sRight .wire').forEach((b, k) => {
+    const i = +b.dataset.i; if (!st.ice.has(i)) return;
+    b.classList.add('iced');
+    b.innerHTML = '<span class="stub"></span>❄ ' + (k + 1);
+    b.setAttribute('aria-label', 'iced end, right ' + (k + 1) + ', tap to chip the ice');
+  });
+}
+function chipIce(st, i) {
+  st.ice.delete(i);
+  beep(1100, .05, 'triangle', .03);
+  renderSpliceRight(st);
+  const b = document.querySelector('#sRight .wire[data-i="' + i + '"]');
+  if (b) { b.classList.add('chip'); setTimeout(() => b.classList.remove('chip'), 350); }
+  $('#sMsg').innerHTML = 'You chip the ice off. ' + (st.sel === null ? 'Tap a wire on the <b>left</b>, then its match on the right.' : 'Now tap the matching end on the <b>right</b>.');
+  drawSpliceLines(st);
 }
 /* Twin Streamers twist: two pairs of circuits are tied together; connecting either one connects both. */
 function twinPairs(r, n) {
@@ -1531,6 +1554,7 @@ function orderTrip(st, el) {
 function spliceTap(side, i, el) {
   const st = SP.st; if (!st || st.over || st.linked.has(i)) return;
   if (st.surge && st.surgeI === i) { surgeJolt(st, el); return; }
+  if (side === 'R' && st.ice && st.ice.has(i)) { chipIce(st, i); return; }
   if (side === 'L' && st.seq && st.seq[st.linked.size] !== i) { orderTrip(st, el); return; }
   if (side === 'L') { st.sel = i; document.querySelectorAll('#sLeft .wire').forEach(b => b.classList.toggle('sel', +b.dataset.i === i)); paintStreamers(st); beep(500, .04); return; }
   if (st.sel === null) { $('#sMsg').innerHTML = 'Pick a wire on the <b>left</b> first.'; return; }
